@@ -44,7 +44,7 @@ test("advance vacuum public API keeps map defaults and admin-only webhooks", () 
   assert.equal(config.routines.length, 0);
 });
 
-test("advance vacuum setConfig renders without missing helper imports", () => {
+function createAdvanceVacuumCard() {
   const registry = new Map();
   class FakeHTMLElement {
     constructor() { this.isConnected = true; }
@@ -75,7 +75,12 @@ test("advance vacuum setConfig renders without missing helper imports", () => {
   const Host = registry.get("nodalia-advance-vacuum-card");
   assert.ok(Host, "advance vacuum host should register");
   const card = new Host();
-  card._commitPersistentVacuumShadow=markup=>{card.shadowRoot.innerHTML=markup;};
+  card._commitPersistentVacuumShadow = markup => { card.shadowRoot.innerHTML = markup; };
+  return card;
+}
+
+test("advance vacuum setConfig renders without missing helper imports", () => {
+  const card = createAdvanceVacuumCard();
   assert.doesNotThrow(() => card.setConfig({ entity: "vacuum.test" }));
   card.hass = {
     language: "es",
@@ -94,36 +99,7 @@ test("advance vacuum setConfig renders without missing helper imports", () => {
 });
 
 test("advance vacuum setConfig keeps calibration when the card is configured again", () => {
-  const registry = new Map();
-  class FakeHTMLElement {
-    constructor() { this.isConnected = true; }
-    attachShadow() {
-      this.shadowRoot = {
-        addEventListener() {}, removeEventListener() {}, innerHTML: "", get firstChild() { return this.innerHTML ? {} : null; }, replaceChildren() {this.innerHTML="";},
-        querySelector() { return null; }, querySelectorAll() { return []; },
-      };
-      return this.shadowRoot;
-    }
-    dispatchEvent() { return true; }
-  }
-  const sandbox = {
-    console,
-    URL,
-    window: null,
-    customElements: {
-      define(name, klass) { registry.set(name, klass); },
-      get(name) { return registry.get(name); },
-    },
-    HTMLElement: FakeHTMLElement,
-    queueMicrotask,requestAnimationFrame(){return 0;},cancelAnimationFrame(){},setTimeout(){return 0;},clearTimeout(){},
-  };
-  sandbox.window = sandbox;
-  vm.createContext(sandbox);
-  vm.runInContext(read("nodalia-utils.js"), sandbox);
-  vm.runInContext(read("nodalia-advance-vacuum-card.js"), sandbox);
-  const Host = registry.get("nodalia-advance-vacuum-card");
-  const card = new Host();
-  card._commitPersistentVacuumShadow=markup=>{card.shadowRoot.innerHTML=markup;};
+  const card = createAdvanceVacuumCard();
   const config = {
     entity: "vacuum.test",
     calibration_source: {
