@@ -44,7 +44,7 @@ test("advance vacuum public API keeps map defaults and admin-only webhooks", () 
   assert.equal(config.routines.length, 0);
 });
 
-test("advance vacuum setConfig renders without missing helper imports", () => {
+function createAdvanceVacuumCard() {
   const registry = new Map();
   class FakeHTMLElement {
     constructor() { this.isConnected = true; }
@@ -75,7 +75,12 @@ test("advance vacuum setConfig renders without missing helper imports", () => {
   const Host = registry.get("nodalia-advance-vacuum-card");
   assert.ok(Host, "advance vacuum host should register");
   const card = new Host();
-  card._commitPersistentVacuumShadow=markup=>{card.shadowRoot.innerHTML=markup;};
+  card._commitPersistentVacuumShadow = markup => { card.shadowRoot.innerHTML = markup; };
+  return card;
+}
+
+test("advance vacuum setConfig renders without missing helper imports", () => {
+  const card = createAdvanceVacuumCard();
   assert.doesNotThrow(() => card.setConfig({ entity: "vacuum.test" }));
   card.hass = {
     language: "es",
@@ -91,4 +96,71 @@ test("advance vacuum setConfig renders without missing helper imports", () => {
     config: {},
   };
   assert.ok(card.shadowRoot?.innerHTML?.length > 0);
+});
+
+test("advance vacuum calibrates goto coordinates from map_source.image", () => {
+  const card = createAdvanceVacuumCard();
+  const points = [
+    { vacuum: [0, 0], map: [0, 0] },
+    { vacuum: [2000, 0], map: [1000, 0] },
+    { vacuum: [0, 2000], map: [0, 1000] },
+  ];
+  card.setConfig({
+    entity: "vacuum.test",
+    map_source: { image: "image.roborock_map" },
+    calibration_source: { camera: true },
+  });
+  card.hass = {
+    states: {
+      "vacuum.test": { state: "docked", attributes: { friendly_name: "Vac" } },
+      "image.roborock_map": { state: "ready", attributes: { entity_picture: "/map.png", calibration_points: points } },
+    },
+  };
+  assert.equal(card._converter.calibrated, true);
+  const mapped = card._converter.vacuumToMap(2000, 0);
+  const command = card._converter.mapToVacuum(1000, 0);
+  assert.ok(Math.abs(mapped.x - 1000) < 1e-6 && Math.abs(mapped.y) < 1e-6);
+  assert.ok(Math.abs(command.x - 2000) < 1e-6 && Math.abs(command.y) < 1e-6);
+  card.hass = {
+    states: {
+      "vacuum.test": { state: "docked", attributes: { friendly_name: "Vac" } },
+      "image.roborock_map": {
+        state: "ready",
+        attributes: {
+          entity_picture: "/map.png",
+          calibration_points: [
+            { vacuum: [0, 0], map: [0, 0] },
+            { vacuum: [4000, 0], map: [1000, 0] },
+            { vacuum: [0, 4000], map: [0, 1000] },
+          ],
+        },
+      },
+    },
+  };
+  const updated = card._converter.mapToVacuum(1000, 0);
+  assert.ok(Math.abs(updated.x - 4000) < 1e-6 && Math.abs(updated.y) < 1e-6);
+});
+
+test("advance vacuum setConfig keeps calibration when the card is configured again", () => {
+  const card = createAdvanceVacuumCard();
+  const config = {
+    entity: "vacuum.test",
+    calibration_source: {
+      calibration_points: [
+        { vacuum: { x: 0, y: 0 }, map: { x: 0, y: 0 } },
+        { vacuum: { x: 2000, y: 0 }, map: { x: 1000, y: 0 } },
+        { vacuum: { x: 0, y: 2000 }, map: { x: 0, y: 1000 } },
+      ],
+    },
+  };
+  const point = mapped => ({ x: mapped.x, y: mapped.y });
+  card.setConfig(config);
+  assert.equal(card._converter.calibrated, true);
+  assert.deepEqual(point(card._converter.vacuumToMap(2000, 0)), { x: 1000, y: 0 });
+  // Lovelace calls setConfig again for an unrelated edit. The stamp must not
+  // keep the discarded converter from being rebuilt.
+  card.setConfig({ ...config, name: "Renamed robot" });
+  assert.equal(card._converter.calibrated, true);
+  assert.deepEqual(point(card._converter.vacuumToMap(2000, 0)), { x: 1000, y: 0 });
+  assert.deepEqual(point(card._converter.mapToVacuum(1000, 0)), { x: 2000, y: 0 });
 });

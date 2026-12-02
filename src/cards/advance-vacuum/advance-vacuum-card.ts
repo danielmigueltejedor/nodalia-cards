@@ -56,6 +56,7 @@ import {
   normalizeRoutineItems,
   parseCalibrationPoints,
   readReportedMapSize,
+  resolveMapEntityId,
   parseNumber,
   parseSizeToPixels,
   parseZoneRect,
@@ -296,6 +297,9 @@ class NodaliaAdvanceVacuumCard extends HTMLElement {
   connectedCallback() {
     this._animateContentOnNextRender = true;
     this._lastRenderSignature = "";
+    // hass may be assigned while disconnected; refresh calibration before the
+    // first connected paint so valid room markers are not left in the fallback list.
+    this._syncCalibrationIfNeeded();
     this._render();
     if (typeof window !== "undefined") {
       window.addEventListener("nodalia-i18n-ready", this._onNodaliaI18nReady);
@@ -446,7 +450,7 @@ class NodaliaAdvanceVacuumCard extends HTMLElement {
 
   setConfig(config:unknown) {
     this._releaseViewWork();
-    this._mapImageWidth=1024;this._mapImageHeight=1024;this._mapImageDimensionsReady=false;this._decodedMapSize=null;this._mapImageFailureUrl="";this._decodingMapImage=false;this._converter=new CoordinatesConverter([]);this._lastNonSmartModeSelection={suction:"",mop:""};this.shadowRoot?.replaceChildren();
+    this._mapImageWidth=1024;this._mapImageHeight=1024;this._mapImageDimensionsReady=false;this._decodedMapSize=null;this._mapImageFailureUrl="";this._decodingMapImage=false;this._converter=new CoordinatesConverter([]);this._calibrationSignatureStamp="";this._lastNonSmartModeSelection={suction:"",mop:""};this.shadowRoot?.replaceChildren();
     this._config = normalizeConfig(config || {});
     window.NodaliaUtils?.applyDefaultConfigNameFromEntity?.(this._config, this._hass);
     this._lastRenderSignature = "";
@@ -896,7 +900,7 @@ class NodaliaAdvanceVacuumCard extends HTMLElement {
   }
 
   _getMapEntityId() {
-    return vacuumText(vacuumRecord(this._config?.map_source).camera || vacuumRecord(this._config?.map_source).image || this._config?.map_camera || "");
+    return resolveMapEntityId(this._config);
   }
 
   _getMapState() {
@@ -2196,7 +2200,7 @@ class NodaliaAdvanceVacuumCard extends HTMLElement {
     if (calibration.camera === false) {
       return { kind: "disabled", len: 0 };
     }
-    const mapEntityId = String(vacuumRecord(config?.map_source).camera || config?.map_camera || "");
+    const mapEntityId = resolveMapEntityId(config);
     const mapPoints = mapEntityId ? hass?.states?.[mapEntityId]?.attributes?.calibration_points : [];
     const mapLen = Array.isArray(mapPoints) ? mapPoints.length : 0;
     return {
