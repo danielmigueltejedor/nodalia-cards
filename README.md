@@ -479,6 +479,8 @@ Including:
 [@Scraft08YT](https://github.com/Scraft08YT) ·
 [@ryatesKT](https://github.com/ryatesKT)
 
+The [Nodalia Development Fund](https://getnodalia.com/sponsor/) supports the wider Nodalia ecosystem. Sponsorship is voluntary.
+
 ## License
 
 Nodalia Cards is distributed under the [MIT License](LICENSE).
