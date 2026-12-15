@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/cards/entity/entity-constants.ts
   var CARD_TAG = "nodalia-entity-card";
@@ -2435,8 +2435,11 @@
         return String(this._config?.[urlKey] ?? "").trim();
       }
       _navigateToPath(path) {
-        const navigationPath = String(path || "").trim();
-        if (!navigationPath) {
+        const navigationPath = window.NodaliaUtils?.sanitizeActionUrl?.(path, {
+          allowRelative: true,
+          allowHash: true
+        }) || "";
+        if (!navigationPath || navigationPath.includes("://") || /^(?:https?:)?\/\//i.test(navigationPath)) {
           return;
         }
         if (this._hass?.navigate) {

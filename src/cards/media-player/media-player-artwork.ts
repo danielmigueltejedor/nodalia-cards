@@ -197,8 +197,11 @@ async function loadArtworkPalette(url: string): Promise<ArtworkPalette | null> {
     image.crossOrigin = "anonymous";
     const loaded = await new Promise<boolean>(resolve => {
       // A stalled cover must never hold the player UI indefinitely.
-      const timeout = setTimeout(() => settle(false), 4000);
+      let settled = false;
+      const timeout = setTimeout(() => { settle(false); image.src = ""; }, 4000);
       const settle = (success: boolean) => {
+        if (settled) return;
+        settled = true;
         clearTimeout(timeout);
         image.onload = null;
         image.onerror = null;
@@ -287,7 +290,13 @@ export class MediaPlayerArtworkController {
     const next = rememberRecentArtwork(id ? this.recentFor(id) : this.recent, url, maxItems);
     this.recent = next;
     if (id) {
+      this.recentByEntity.delete(id);
       this.recentByEntity.set(id, next);
+      while (this.recentByEntity.size > 32) {
+        const oldest = this.recentByEntity.keys().next().value;
+        if (oldest === undefined) break;
+        this.recentByEntity.delete(oldest);
+      }
     }
   }
 

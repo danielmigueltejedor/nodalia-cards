@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/shared/date-time-format.ts
   var CACHE_LIMIT = 48;
@@ -108,6 +108,30 @@
   var clamp = utils.clamp.bind(utils);
   var escapeHtml = utils.escapeHtml.bind(utils);
   var mergeConfig = utils.mergeDeep.bind(utils);
+
+  // src/shared/css-sanitize.ts
+  var UNSAFE_CSS_CHAR_RE = /[<>;"'{}\\]/;
+  var UNSAFE_CSS_FUNCTION_RE = /(?:^|[^a-z-])(?:url|expression)\s*\(/i;
+  var UNSAFE_CSS_IMPORT_RE = /@import\b/i;
+  function hasControlChar(value) {
+    for (let index = 0; index < value.length; index += 1) {
+      const code = value.charCodeAt(index);
+      if (code < 32 || code === 127) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function isUnsafeCssValue(raw) {
+    return hasControlChar(raw) || UNSAFE_CSS_CHAR_RE.test(raw) || raw.includes("/*") || raw.includes("*/") || UNSAFE_CSS_FUNCTION_RE.test(raw) || UNSAFE_CSS_IMPORT_RE.test(raw);
+  }
+  function sanitizeCssRuntimeText(value, fallback) {
+    const raw = String(value ?? "").trim();
+    if (!raw || isUnsafeCssValue(raw)) {
+      return fallback;
+    }
+    return raw;
+  }
 
   // src/shared/weather-condition-icons.ts
   function trimEdgeUnderscores(value) {
@@ -357,14 +381,7 @@
 ${metadata}` : metadata;
   }
   function sanitizeCssRuntimeValue(value) {
-    const raw = String(value ?? "").trim();
-    if (!raw) {
-      return "";
-    }
-    if ([...raw].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) || /[<>{};"']/.test(raw) || raw.includes("/*") || raw.includes("*/") || /<\/style/i.test(raw) || /\burl\s*\(/i.test(raw) || /\b@import\b/i.test(raw)) {
-      return "";
-    }
-    return raw;
+    return sanitizeCssRuntimeText(value, "");
   }
   function daysFromTimeRange(tr) {
     return (/* @__PURE__ */ new Map([["3d", 3], ["1w", 7], ["2w", 14], ["1m", 31]])).get(String(tr)) || 7;

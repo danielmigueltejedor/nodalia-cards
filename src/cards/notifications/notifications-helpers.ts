@@ -1,4 +1,5 @@
 import type { HomeAssistant, HassEntity } from "../../core/types/home-assistant";
+import { sanitizeCssRuntimeText } from "../../shared/css-sanitize";
 import { getDateTimeFormatter } from "../../shared/date-time-format";
 import { parseFiniteNumericValue } from "../../shared/numeric-values";
 import { setByPath as setArrayPath } from "../../shared/editor-array-paths";
@@ -69,20 +70,7 @@ export function escapeSelectorValue(value: unknown) {
 }
 
 export function sanitizeCssRuntimeValue<T>(value: unknown, fallback: T): string | T {
-  const raw = String(value ?? "").trim();
-  if (!raw) {
-    return fallback;
-  }
-  if (
-    /[<>{};"']/.test(raw)
-    || raw.includes("/*")
-    || raw.includes("*/")
-    || /\burl\s*\(/i.test(raw)
-    || /\b@import\b/i.test(raw)
-  ) {
-    return fallback;
-  }
-  return raw;
+  return sanitizeCssRuntimeText(value, fallback);
 }
 
 export function getEditorColorFallbackValue(field: unknown) {

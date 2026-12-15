@@ -29,6 +29,31 @@
     };
   }
 
+  // src/shared/css-sanitize.ts
+  var UNSAFE_CSS_CHAR_RE = /[<>;"'{}\\]/;
+  var UNSAFE_CSS_FUNCTION_RE = /(?:^|[^a-z-])(?:url|expression)\s*\(/i;
+  var UNSAFE_CSS_IMPORT_RE = /@import\b/i;
+  function hasControlChar(value) {
+    for (let index = 0; index < value.length; index += 1) {
+      const code = value.charCodeAt(index);
+      if (code < 32 || code === 127) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function isUnsafeCssValue(raw) {
+    return hasControlChar(raw) || UNSAFE_CSS_CHAR_RE.test(raw) || raw.includes("/*") || raw.includes("*/") || UNSAFE_CSS_FUNCTION_RE.test(raw) || UNSAFE_CSS_IMPORT_RE.test(raw);
+  }
+  function sanitizeCssText(value, fallback = "") {
+    const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
+    const safeFallback = String(fallback ?? "").trim();
+    if (!raw || isUnsafeCssValue(raw)) {
+      return safeFallback;
+    }
+    return raw;
+  }
+
   // src/shared/utils-empty-state.css
   var utils_empty_state_default = ":host{display:block}*{box-sizing:border-box}[class$=--empty]{display:grid;gap:8px}[class$=__empty-title]{color:var(--primary-text-color);font-size:15px;font-weight:700}[class$=__empty-text]{color:var(--secondary-text-color);font-size:13px;line-height:1.5}";
 
@@ -131,15 +156,7 @@
       return value !== null && typeof value === "object" && !Array.isArray(value);
     }
     function sanitizeCssValue(value, fallback = "") {
-      const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
-      const safeFallback = String(fallback ?? "").trim();
-      if (!raw) {
-        return safeFallback;
-      }
-      if (/[<>;"'{}\\]/.test(raw) || Array.from(raw).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127) || raw.includes("/*") || raw.includes("*/") || /(?:^|[^a-z-])(?:url|expression)\s*\(/i.test(raw) || /@import\b/i.test(raw)) {
-        return safeFallback;
-      }
-      return raw;
+      return sanitizeCssText(value, fallback);
     }
     function sanitizeStyleTree(candidate, fallback) {
       if (isObject(fallback)) {

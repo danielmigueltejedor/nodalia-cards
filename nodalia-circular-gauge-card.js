@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/cards/circular-gauge/circular-gauge-constants.ts
   var CARD_TAG = "nodalia-circular-gauge-card";
@@ -173,6 +173,31 @@
 
   // src/shared/card-focus.css
   var card_focus_default = "[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}";
+
+  // src/shared/css-sanitize.ts
+  var UNSAFE_CSS_CHAR_RE = /[<>;"'{}\\]/;
+  var UNSAFE_CSS_FUNCTION_RE = /(?:^|[^a-z-])(?:url|expression)\s*\(/i;
+  var UNSAFE_CSS_IMPORT_RE = /@import\b/i;
+  function hasControlChar(value) {
+    for (let index = 0; index < value.length; index += 1) {
+      const code = value.charCodeAt(index);
+      if (code < 32 || code === 127) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function isUnsafeCssValue(raw) {
+    return hasControlChar(raw) || UNSAFE_CSS_CHAR_RE.test(raw) || raw.includes("/*") || raw.includes("*/") || UNSAFE_CSS_FUNCTION_RE.test(raw) || UNSAFE_CSS_IMPORT_RE.test(raw);
+  }
+  function sanitizeCssText(value, fallback = "") {
+    const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
+    const safeFallback = String(fallback ?? "").trim();
+    if (!raw || isUnsafeCssValue(raw)) {
+      return safeFallback;
+    }
+    return raw;
+  }
 
   // src/shared/static-color-cache.ts
   var STATIC_COLOR_CACHE_LIMIT = 256;
@@ -393,15 +418,7 @@
     return config;
   }
   function sanitizeCssValue(value, fallback) {
-    const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
-    const safeFallback = String(fallback ?? "").trim();
-    if (!raw) {
-      return safeFallback;
-    }
-    if ([...raw].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) || /[<>;"'{}]/.test(raw) || raw.includes("/*") || raw.includes("*/")) {
-      return safeFallback;
-    }
-    return raw;
+    return sanitizeCssText(value, String(fallback ?? ""));
   }
   function getSafeStyles(styles = DEFAULT_CONFIG.styles) {
     return normalizeControlStyles(styles, DEFAULT_CONFIG.styles);

@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/cards/graph/graph-constants.ts
   var CARD_TAG = "nodalia-graph-card";
@@ -100,6 +100,23 @@
   var escapeHtml = utils.escapeHtml.bind(utils);
   var fireEvent = utils.fireEvent.bind(utils);
   var normalizeTextKey = utils.normalizeTextKey.bind(utils);
+
+  // src/shared/date-time-format.ts
+  var CACHE_LIMIT = 48;
+  var dateTimeFormatterCache = /* @__PURE__ */ new Map();
+  function getDateTimeFormatter(locale, options) {
+    const key = `${String(locale || "default")}|${JSON.stringify(options)}`;
+    let formatter = dateTimeFormatterCache.get(key);
+    if (!formatter) {
+      formatter = new Intl.DateTimeFormat(locale, options);
+      dateTimeFormatterCache.set(key, formatter);
+      if (dateTimeFormatterCache.size > CACHE_LIMIT) {
+        const oldest = dateTimeFormatterCache.keys().next().value;
+        if (oldest !== void 0) dateTimeFormatterCache.delete(oldest);
+      }
+    }
+    return formatter;
+  }
 
   // src/shared/render-signature.ts
   function toKey(value) {
@@ -441,17 +458,18 @@
     }
     return "var(--info-color, #71c0ff)";
   }
+  var HOVER_TIMESTAMP_FORMAT = {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit"
+  };
   function formatHoverTimestamp(value, locale = void 0) {
     const date = value instanceof Date ? value : typeof value === "string" || typeof value === "number" ? new Date(value) : new Date(Number.NaN);
     if (Number.isNaN(date.getTime())) {
       return "";
     }
-    return date.toLocaleString(locale, {
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit"
-    });
+    return getDateTimeFormatter(locale, HOVER_TIMESTAMP_FORMAT).format(date);
   }
   function resolveEntityEntries(value, { preserveEmpty = false } = {}) {
     const config = isObject(value) ? value : {};

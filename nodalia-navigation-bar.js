@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/cards/navigation/navigation-constants.ts
   var CARD_TAG = "nodalia-navigation-bar";
@@ -434,6 +434,30 @@
     return `${base}${base.includes("?") ? "&" : "?"}${encodedKey}=${encodedValue}${fragment}`;
   }
 
+  // src/shared/css-sanitize.ts
+  var UNSAFE_CSS_CHAR_RE = /[<>;"'{}\\]/;
+  var UNSAFE_CSS_FUNCTION_RE = /(?:^|[^a-z-])(?:url|expression)\s*\(/i;
+  var UNSAFE_CSS_IMPORT_RE = /@import\b/i;
+  function hasControlChar(value) {
+    for (let index = 0; index < value.length; index += 1) {
+      const code = value.charCodeAt(index);
+      if (code < 32 || code === 127) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function isUnsafeCssValue(raw) {
+    return hasControlChar(raw) || UNSAFE_CSS_CHAR_RE.test(raw) || raw.includes("/*") || raw.includes("*/") || UNSAFE_CSS_FUNCTION_RE.test(raw) || UNSAFE_CSS_IMPORT_RE.test(raw);
+  }
+  function sanitizeCssRuntimeText(value, fallback) {
+    const raw = String(value ?? "").trim();
+    if (!raw || isUnsafeCssValue(raw)) {
+      return fallback;
+    }
+    return raw;
+  }
+
   // src/shared/render-signature.ts
   function toKey(value) {
     if (value === null || value === void 0) return "";
@@ -571,14 +595,7 @@
     return String(value || "").trim().toLowerCase();
   }
   function sanitizeCssRuntimeValue(value) {
-    const raw = String(value ?? "").trim();
-    if (!raw) {
-      return "";
-    }
-    if ([...raw].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) || /[<>{};"']/.test(raw) || raw.includes("/*") || raw.includes("*/") || /\burl\s*\(/i.test(raw) || /\b@import\b/i.test(raw)) {
-      return "";
-    }
-    return raw;
+    return sanitizeCssRuntimeText(value, "");
   }
   function getRenderSignatureRuntime() {
     return window.NodaliaRenderSignature || renderSignature;
@@ -718,8 +735,14 @@
       image.decoding = "async";
       image.crossOrigin = "anonymous";
       const loaded = await new Promise((resolve) => {
-        const timeout = setTimeout(() => settle(false), 4e3);
+        let settled = false;
+        const timeout = setTimeout(() => {
+          settle(false);
+          image.src = "";
+        }, 4e3);
         const settle = (success) => {
+          if (settled) return;
+          settled = true;
           clearTimeout(timeout);
           image.onload = null;
           image.onerror = null;

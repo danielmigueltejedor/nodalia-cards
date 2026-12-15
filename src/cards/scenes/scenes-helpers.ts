@@ -1,4 +1,5 @@
 export { formatEditorHexChannel, resolveEditorColorValue, formatEditorColorFromHex, getEditorColorModel } from "../../shared/editor-color";
+import { sanitizeCssText } from "../../shared/css-sanitize";
 import type { HassEntity, HomeAssistant } from "../../core/types/home-assistant";
 import type { SceneRow, ScenesInput, SceneNormalizationOptions, DashboardScrollSnapshot } from "./scenes-types";
 import { DEFAULT_SCENE_ACCENT } from "./scenes-constants";
@@ -233,18 +234,7 @@ export function cancelDashboardScrollRestore() {
 }
 
 export function sanitizeCssValue(value: unknown, fallback: unknown) {
-  // Multi-line YAML (> or |) yields line breaks; in CSS they are plain whitespace.
-  const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
-  const safeFallback = String(fallback ?? "").trim();
-  if (!raw) {
-    return safeFallback;
-  }
-  // Reject control characters intentionally at the CSS input boundary.
-  // eslint-disable-next-line no-control-regex
-  if (/[\u0000-\u001f\u007f<>;"'{}]/.test(raw) || raw.includes("/*") || raw.includes("*/")) {
-    return safeFallback;
-  }
-  return raw;
+  return sanitizeCssText(value, String(fallback ?? ""));
 }
 
 export function getDefaultSceneAccent(styles: unknown = DEFAULT_CONFIG.styles) {

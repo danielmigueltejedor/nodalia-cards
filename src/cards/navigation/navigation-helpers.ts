@@ -1,4 +1,5 @@
 import { appendUrlQueryParam } from "../../shared/url-query";
+import { sanitizeCssRuntimeText } from "../../shared/css-sanitize";
 import { renderSignature } from "../../shared/render-signature";
 export { setByPath, deleteByPath } from "../../shared/editor-object-paths";
 
@@ -29,21 +30,7 @@ export function normalizeTextKey(value: unknown) {
 }
 
 export function sanitizeCssRuntimeValue(value: unknown) {
-  const raw = String(value ?? "").trim();
-  if (!raw) {
-    return "";
-  }
-  if (
-    [...raw].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
-    || /[<>{};"']/.test(raw)
-    || raw.includes("/*")
-    || raw.includes("*/")
-    || /\burl\s*\(/i.test(raw)
-    || /\b@import\b/i.test(raw)
-  ) {
-    return "";
-  }
-  return raw;
+  return sanitizeCssRuntimeText(value, "");
 }
 
 export function getRenderSignatureRuntime() {

@@ -519,13 +519,13 @@ class NodaliaInsigniaCard extends HTMLElement {
     }
 
     if (action === "navigate" && navigationPath) {
-      const path = window.NodaliaUtils.sanitizeActionUrl(navigationPath, { allowRelative: true });
-      if (!path) return;
+      const path = window.NodaliaUtils.sanitizeActionUrl(navigationPath, { allowRelative: true, allowHash: true });
+      if (!path || path.includes("://") || /^(?:https?:)?\/\//i.test(path)) return;
       if (this._hass?.navigate) {
         this._hass.navigate(path);
         return;
       }
-      if (window?.history?.pushState && !path.includes("://")) {
+      if (window?.history?.pushState) {
         window.history.pushState(null, "", path);
         fireEvent(this, "location-changed", { replace: false });
         return;
@@ -583,13 +583,13 @@ class NodaliaInsigniaCard extends HTMLElement {
     }
 
     if (action === "navigate" && navigationPath) {
-      const path = window.NodaliaUtils.sanitizeActionUrl(navigationPath, { allowRelative: true });
-      if (!path) return;
+      const path = window.NodaliaUtils.sanitizeActionUrl(navigationPath, { allowRelative: true, allowHash: true });
+      if (!path || path.includes("://") || /^(?:https?:)?\/\//i.test(path)) return;
       if (this._hass?.navigate) {
         this._hass.navigate(path);
         return;
       }
-      if (window?.history?.pushState && !path.includes("://")) {
+      if (window?.history?.pushState) {
         window.history.pushState(null, "", path);
         fireEvent(this, "location-changed", { replace: false });
         return;

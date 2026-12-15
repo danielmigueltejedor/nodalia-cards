@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/cards/media-player/media-player-constants.ts
   var CARD_TAG = "nodalia-media-player";
@@ -792,8 +792,14 @@
       image.decoding = "async";
       image.crossOrigin = "anonymous";
       const loaded = await new Promise((resolve) => {
-        const timeout = setTimeout(() => settle(false), 4e3);
+        let settled = false;
+        const timeout = setTimeout(() => {
+          settle(false);
+          image.src = "";
+        }, 4e3);
         const settle = (success) => {
+          if (settled) return;
+          settled = true;
           clearTimeout(timeout);
           image.onload = null;
           image.onerror = null;
@@ -874,7 +880,13 @@
       const next = rememberRecentArtwork(id ? this.recentFor(id) : this.recent, url, maxItems);
       this.recent = next;
       if (id) {
+        this.recentByEntity.delete(id);
         this.recentByEntity.set(id, next);
+        while (this.recentByEntity.size > 32) {
+          const oldest = this.recentByEntity.keys().next().value;
+          if (oldest === void 0) break;
+          this.recentByEntity.delete(oldest);
+        }
       }
     }
     clear() {

@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/cards/room-summary/room-summary-constants.ts
   var CARD_TAG = "nodalia-room-summary-card";
@@ -1213,8 +1213,10 @@
         }
         if (action === "navigate") {
           const pathValue = prefix === "tap" ? cfg.navigation_path : cfg[`${prefix}_navigation_path`];
-          const path = window.NodaliaUtils?.sanitizeActionUrl?.(pathValue, { allowRelative: true });
-          if (path) fireEvent(this, "hass-navigate", { path });
+          const path = window.NodaliaUtils?.sanitizeActionUrl?.(pathValue, { allowRelative: true, allowHash: true }) || "";
+          if (path && !path.includes("://") && !/^(?:https?:)?\/\//i.test(path)) {
+            fireEvent(this, "hass-navigate", { path });
+          }
           return;
         }
         if (action === "url") {

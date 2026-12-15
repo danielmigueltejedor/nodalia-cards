@@ -4370,8 +4370,11 @@ class NodaliaAdvanceVacuumCard extends HTMLElement {
   }
 
   _navigate(rawPath:unknown) {
-    const path=typeof rawPath === "string" ? rawPath : "";
-    if (!path) {
+    const path = window.NodaliaUtils?.sanitizeActionUrl?.(rawPath, {
+      allowRelative: true,
+      allowHash: true,
+    }) || "";
+    if (!path || path.includes("://") || /^(?:https?:)?\/\//i.test(path)) {
       return;
     }
     if (this._hass?.navigate) {

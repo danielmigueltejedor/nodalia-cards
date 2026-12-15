@@ -1,4 +1,5 @@
 import type { HassEntity, HomeAssistant } from "../../core/types/home-assistant";
+import { hasBalancedCssDelimiters, sanitizeCssText } from "../../shared/css-sanitize";
 import { parseFiniteNumericValue } from "../../shared/numeric-values";
 import { normalizeControlStyles } from "../../shared/control-config";
 import { appendUrlQueryParam } from "../../shared/url-query";
@@ -77,25 +78,12 @@ export function parseNumber(value: unknown): number | null {
 }
 
 export function sanitizeCssValue(value: unknown, fallback: unknown) {
-  // Multi-line YAML (> or |) yields line breaks; in CSS they are plain whitespace.
-  const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
   const safeFallback = String(fallback ?? "").trim();
-  if (!raw) {
+  const sanitized = sanitizeCssText(value, "");
+  if (!sanitized || !hasBalancedCssDelimiters(sanitized)) {
     return safeFallback;
   }
-  if ((/[<>;"'{}]/.test(raw) || [...raw].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) || raw.includes("/*") || raw.includes("*/")) {
-    return safeFallback;
-  }
-  // Unclosed functions can consume the rest of an interpolated stylesheet.
-  const delimiters:string[]=[];
-  for(const character of raw) {
-    if(character==="(" || character==="[") delimiters.push(character);
-    else if(character===")" || character==="]") {
-      if(delimiters.pop()!==(character===")"?"(":"[")) return safeFallback;
-    }
-  }
-  if(delimiters.length) return safeFallback;
-  return raw;
+  return sanitized;
 }
 
 export function getSafeStyles(styles: unknown = DEFAULT_CONFIG.styles) {

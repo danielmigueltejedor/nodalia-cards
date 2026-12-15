@@ -1,4 +1,5 @@
 import type { HassEntity, HomeAssistant } from "../../core/types/home-assistant";
+import { getDateTimeFormatter } from "../../shared/date-time-format";
 import { parseFiniteNumericValue } from "../../shared/numeric-values";
 export { compactConfig } from "../../shared/config-values";
 export { setByPath, deleteByPath } from "../../shared/editor-object-paths";
@@ -643,6 +644,13 @@ export function getLocaleTag(hass: HomeAssistant | null | undefined, language: s
   return (lang === undefined ? undefined : window.NodaliaI18n?.localeTag?.(lang)) || hass?.locale?.language || "en";
 }
 
+const PUBLISHED_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+};
+
 export function formatRelativePublished(ms: number | null | undefined, ui: (key: string, fallback: string, parameters?: Record<string, number>) => string, locale: string) {
   if (ms === null || ms === undefined || dateTimestamp(ms) === null) {
     return "";
@@ -665,12 +673,7 @@ export function formatRelativePublished(ms: number | null | undefined, ui: (key:
     return ui("publishedDaysAgo", "{count} d ago", { count: days });
   }
   try {
-    return new Date(ms).toLocaleString(locale, {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return getDateTimeFormatter(locale, PUBLISHED_DATE_FORMAT).format(new Date(ms));
   } catch (_err) {
     return "";
   }

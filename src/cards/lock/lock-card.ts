@@ -73,7 +73,16 @@ export function loadNodaliaLockCard(): CustomElementConstructor {
       const state = this.state;
       if (this.pending && (state === (this.pending === "lock" ? "locked" : "unlocked")
         || ["jammed", "unavailable", "unknown"].includes(state))) this.clearPending();
-      const signature = JSON.stringify([this.entity, hass.language, hass.locale]);
+      const entity = this.entity;
+      const signature = [
+        entity ? "1" : "0",
+        entity?.state ?? "",
+        String(entity?.attributes?.friendly_name ?? ""),
+        hass.callService ? "1" : "0",
+        window.NodaliaI18n?.resolveLanguage?.(hass) || "",
+        hass.language || "",
+        hass.locale?.language || "",
+      ].join("\u001f");
       if (signature !== this.signature) {
         this.signature = signature; this.cancelGesture(); this.render();
       }

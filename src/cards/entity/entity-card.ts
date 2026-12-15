@@ -1367,8 +1367,11 @@ class NodaliaEntityCard extends HTMLElement {
   }
 
   _navigateToPath(path: string) {
-    const navigationPath = String(path || "").trim();
-    if (!navigationPath) {
+    const navigationPath = window.NodaliaUtils?.sanitizeActionUrl?.(path, {
+      allowRelative: true,
+      allowHash: true,
+    }) || "";
+    if (!navigationPath || navigationPath.includes("://") || /^(?:https?:)?\/\//i.test(navigationPath)) {
       return;
     }
 

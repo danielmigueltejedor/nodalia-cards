@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/cards/news/news-constants.ts
   var CARD_TAG = "nodalia-news-card";
@@ -181,6 +181,23 @@
       }).filter((entry) => entry.entity),
       styles: normalizeControlStyles(merged.styles, DEFAULT_CONFIG.styles)
     };
+  }
+
+  // src/shared/date-time-format.ts
+  var CACHE_LIMIT = 48;
+  var dateTimeFormatterCache = /* @__PURE__ */ new Map();
+  function getDateTimeFormatter(locale, options) {
+    const key = `${String(locale || "default")}|${JSON.stringify(options)}`;
+    let formatter = dateTimeFormatterCache.get(key);
+    if (!formatter) {
+      formatter = new Intl.DateTimeFormat(locale, options);
+      dateTimeFormatterCache.set(key, formatter);
+      if (dateTimeFormatterCache.size > CACHE_LIMIT) {
+        const oldest = dateTimeFormatterCache.keys().next().value;
+        if (oldest !== void 0) dateTimeFormatterCache.delete(oldest);
+      }
+    }
+    return formatter;
   }
 
   // src/shared/numeric-values.ts
@@ -819,6 +836,12 @@
     const lang = window.NodaliaI18n?.resolveLanguage?.(hass, language ?? "auto");
     return (lang === void 0 ? void 0 : window.NodaliaI18n?.localeTag?.(lang)) || hass?.locale?.language || "en";
   }
+  var PUBLISHED_DATE_FORMAT = {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  };
   function formatRelativePublished(ms, ui, locale) {
     if (ms === null || ms === void 0 || dateTimestamp(ms) === null) {
       return "";
@@ -841,12 +864,7 @@
       return ui("publishedDaysAgo", "{count} d ago", { count: days });
     }
     try {
-      return new Date(ms).toLocaleString(locale, {
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
+      return getDateTimeFormatter(locale, PUBLISHED_DATE_FORMAT).format(new Date(ms));
     } catch (_err) {
       return "";
     }

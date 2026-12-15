@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/cards/vacuum/vacuum-constants.ts
   var CARD_TAG = "nodalia-vacuum-card";
@@ -1120,15 +1120,18 @@
         });
       }
       _navigate(path) {
-        const navigationPath = String(path || "").trim();
-        if (!navigationPath) {
+        const navigationPath = window.NodaliaUtils?.sanitizeActionUrl?.(path, {
+          allowRelative: true,
+          allowHash: true
+        }) || "";
+        if (!navigationPath || navigationPath.includes("://") || /^(?:https?:)?\/\//i.test(navigationPath)) {
           return;
         }
         if (this._hass?.navigate) {
           this._hass.navigate(navigationPath);
           return;
         }
-        if (window?.history?.pushState && !navigationPath.includes("://")) {
+        if (window?.history?.pushState) {
           window.history.pushState(null, "", navigationPath);
           window.dispatchEvent(new CustomEvent("location-changed", {
             detail: { replace: false }

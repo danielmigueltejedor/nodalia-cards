@@ -63,7 +63,7 @@
   }
 
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/cards/lock/lock-config.ts
   var CARD_TAG = "nodalia-lock-card";
@@ -279,7 +279,16 @@
         this.stateHass = hass;
         const state = this.state;
         if (this.pending && (state === (this.pending === "lock" ? "locked" : "unlocked") || ["jammed", "unavailable", "unknown"].includes(state))) this.clearPending();
-        const signature = JSON.stringify([this.entity, hass.language, hass.locale]);
+        const entity = this.entity;
+        const signature = [
+          entity ? "1" : "0",
+          entity?.state ?? "",
+          String(entity?.attributes?.friendly_name ?? ""),
+          hass.callService ? "1" : "0",
+          window.NodaliaI18n?.resolveLanguage?.(hass) || "",
+          hass.language || "",
+          hass.locale?.language || ""
+        ].join("");
         if (signature !== this.signature) {
           this.signature = signature;
           this.cancelGesture();

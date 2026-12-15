@@ -587,8 +587,11 @@ class NodaliaVacuumCard extends HTMLElement {
   }
 
   _navigate(path: unknown) {
-    const navigationPath = String(path || "").trim();
-    if (!navigationPath) {
+    const navigationPath = window.NodaliaUtils?.sanitizeActionUrl?.(path, {
+      allowRelative: true,
+      allowHash: true,
+    }) || "";
+    if (!navigationPath || navigationPath.includes("://") || /^(?:https?:)?\/\//i.test(navigationPath)) {
       return;
     }
 
@@ -597,7 +600,7 @@ class NodaliaVacuumCard extends HTMLElement {
       return;
     }
 
-    if (window?.history?.pushState && !navigationPath.includes("://")) {
+    if (window?.history?.pushState) {
       window.history.pushState(null, "", navigationPath);
       window.dispatchEvent(new CustomEvent("location-changed", {
         detail: { replace: false },
