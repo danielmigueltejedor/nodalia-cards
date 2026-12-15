@@ -8,6 +8,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [3.0.8] - 2026-12-15
+
+Maintenance and security release **3.0.8** consolidates a two-pass security, reliability, and performance audit across all cards and shared helpers (previously tested in `3.0.8-alpha.1` and `3.0.8-alpha.2`). Existing YAML, resource paths, and controls stay the same.
+
+### Security
+
+- **Unified CSS sanitization:** consolidate duplicated CSS sanitizers into `src/shared/css-sanitize.ts` across Shared Utils, Calendar, Navigation Bar, Notifications, Scenes, Circular Gauge, and Advance Vacuum. Reject CSS backslash escapes (`\`), `url(...)`, `expression(...)`, `@import` (fixing the broken `\b@import\b` word-boundary check), and ASCII control characters consistently — including untrusted external calendar event color metadata — while keeping valid `var(...)`, `color-mix(...)`, `calc(...)`, and gradient values working.
+- **Navigation and URL hardening:** harden `sanitizeActionUrl`, `sanitizeIframeUrl`, and News URL checks to reject ASCII control characters, `/\` backslash protocol-relative bypasses, and empty-host HTTP(S) URLs, and sanitize in-app navigation targets across Entity, Vacuum, Advance Vacuum, Insignia, Room Summary, Navigation Bar, and Power Flow before calling `hass.navigate`, `history.pushState`, or dispatching `hass-navigate`.
+- **Markup and CSS `url(...)` escaping:** percent-encode unsafe characters in CSS `url(...)` values (`encodeCssUrl`) in Room Summary, Navigation Bar, and Media Player; escape single quotes in News `escapeHtml`; escape class/toggle attributes in shared utils; and guard `decodeURIComponent` in webhook URL normalization against malformed `%` sequences.
+- **Dependencies:** update `minimatch` (`>=11.0.8`) and `cross-spawn` (`>=7.1.1`) overrides to resolve all five open Dependabot advisories.
+
+### Fixed
+
+- **Advance Vacuum:** rebuild map calibration cleanly when `setConfig` runs again (#394).
+- **go2rtc Player:** encode UTF-8 HLS playlists safely without `window.btoa` failures, fall back cleanly on HLS setup errors, and evict stale MSE buffer segments when buffered playback exceeds 30 s even under continuous frame queues.
+- **Media Player Artwork:** guard `loadArtworkPalette` against duplicate settlement, abort stalled image loads on timeout, and bound `MediaPlayerArtworkController.recentByEntity` to 32 entries with LRU eviction.
+- **Shared Utils:** check own-property presence in `deepEqual` so objects with distinct `undefined` keys (`{ x: undefined }` vs `{ y: undefined }`) are no longer treated as equal.
+
+### Performance
+
+- **Lower update overhead:** reuse normalized configuration in Room Summary `_getRenderSignature`, reuse per-entity revisions in Power Flow `_syncTrackedEntitiesStamp`, skip redundant `JSON.stringify({})` work in Entity Card for unconfigured Air Quality/Battery/Network sections, replace `JSON.stringify` in Lock Card `set hass` with a lightweight direct string signature, scan `zone.*` states with zero array allocations in Person Card, and check `hass.states` hydration in O(1) without allocating `Object.keys(hass.states)`.
+- **Cached locale formatting and color probes:** reuse cached `Intl.NumberFormat`, `Intl.DateTimeFormat`, and `Intl.RelativeTimeFormat` instances across Graph (`formatHoverTimestamp`), News (`formatRelativePublished`), Notifications, and Camera; avoid rescheduling Notifications background-sync timers on unchanged `set hass` ticks; and cache static non-theme CSS color probe resolutions across Circular Gauge, Climate, Media Player, and Bubble Contrast.
+
 ## [3.0.7] - 2026-11-20
 
 Maintenance release **3.0.7** places Advance Vacuum room buttons on the map when the integration already publishes calibration, room centers and map dimensions. Existing YAML, resource paths and controls stay the same.
