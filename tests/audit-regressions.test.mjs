@@ -45,6 +45,10 @@ function createSandbox(extra = {}) {
         this.type = type;
       }
     },
+    ResizeObserver: class ResizeObserver {
+      observe() {}
+      disconnect() {}
+    },
     HTMLElement: class HTMLElement {
       attachShadow() {
         return { innerHTML: "", addEventListener() {}, removeEventListener() {}, querySelector() { return null; } };
@@ -67,6 +71,7 @@ function createSandbox(extra = {}) {
   windowObj.customElements = sandbox.customElements;
   windowObj.CustomEvent = sandbox.CustomEvent;
   windowObj.Event = sandbox.Event;
+  windowObj.ResizeObserver = sandbox.ResizeObserver;
   return { sandbox, pushed, dispatched };
 }
 
@@ -217,4 +222,117 @@ test("news-helpers escapes single quotes and rejects protocol-relative and contr
     { ...getNewsSourceHealth({ connected: true, states: { "sensor.other": { state: "ok" } } }, { sources: [{ entity: "sensor.feed" }] }) },
     { hasSources: true, unavailable: true, loading: false },
   );
+  // Cached Intl formatter path for older dates (> 14 days)
+  const oldTs = Date.now() - 20 * 24 * 60 * 60 * 1000;
+  assert.ok(sandbox.__newsHelpers.formatRelativePublished(oldTs, (_k, fallback) => fallback, "en").length > 0);
+  assert.equal(sandbox.__newsHelpers.formatRelativePublished(Number.NaN, (_k, fallback) => fallback, "en"), "");
+});
+
+test("Pass 2: all card CSS sanitizers block @import, backslash escapes, url(), expression(), and control chars", async () => {
+  const { sandbox } = createSandbox();
+  runArtifact(sandbox, "nodalia-utils.js");
+  runArtifact(sandbox, "nodalia-notifications-mobile-policy.js");
+  async function loadHelper(relPath, globalName) {
+    const result = await build({
+      entryPoints: [path.join(root, relPath)],
+      bundle: true,
+      write: false,
+      format: "iife",
+      globalName,
+      platform: "browser",
+    });
+    vm.runInNewContext(result.outputFiles[0].text, sandbox, { filename: relPath });
+    return sandbox[globalName];
+  }
+
+  const calendar = await loadHelper("src/cards/calendar/calendar-helpers.ts", "__calendarHelpers");
+  const navigation = await loadHelper("src/cards/navigation/navigation-helpers.ts", "__navigationHelpers");
+  const notifications = await loadHelper("src/cards/notifications/notifications-helpers.ts", "__notificationsHelpers");
+  const scenes = await loadHelper("src/cards/scenes/scenes-helpers.ts", "__scenesHelpers");
+  const gauge = await loadHelper("src/cards/circular-gauge/circular-gauge-helpers.ts", "__gaugeHelpers");
+  const advVacuum = await loadHelper("src/cards/advance-vacuum/advance-vacuum-helpers.ts", "__advVacuumHelpers");
+
+  const payloads = [
+    "@import https://evil.example/a.css",
+    "red\\3b color:blue",
+    "url(https://evil.example/leak)",
+    "URL(https://evil.example/leak)",
+    "expression(alert(1))",
+    "red\u0000blue",
+  ];
+
+  for (const payload of payloads) {
+    assert.equal(calendar.sanitizeCssRuntimeValue(payload), "", `calendar rejected ${payload}`);
+    assert.equal(navigation.sanitizeCssRuntimeValue(payload), "", `navigation rejected ${payload}`);
+    assert.equal(notifications.sanitizeCssRuntimeValue(payload, "fallback"), "fallback", `notifications rejected ${payload}`);
+    assert.equal(scenes.sanitizeCssValue(payload, "fallback"), "fallback", `scenes rejected ${payload}`);
+    assert.equal(gauge.sanitizeCssValue(payload, "fallback"), "fallback", `gauge rejected ${payload}`);
+    assert.equal(advVacuum.sanitizeCssValue(payload, "fallback"), "fallback", `advVacuum rejected ${payload}`);
+  }
+
+  // Untrusted external calendar event description metadata must not inject @import or escapes
+  assert.equal(calendar.extractNodaliaEventColor('<!-- nodalia:event color="@import https://evil.example/x.css" -->'), "");
+  assert.equal(calendar.extractNodaliaEventColor('<!-- nodalia:event color="red\\3b color:blue" -->'), "");
+  assert.equal(calendar.extractNodaliaEventColor('<!-- nodalia:event color="#71c0ff" -->'), "#71c0ff");
+
+  // advance-vacuum keeps balanced delimiter verification
+  assert.equal(advVacuum.sanitizeCssValue("calc(100% - 10px)", "fallback"), "calc(100% - 10px)");
+  assert.equal(advVacuum.sanitizeCssValue("calc(100% - 10px", "fallback"), "fallback");
+});
+
+test("Pass 2: entity, vacuum, and advance-vacuum navigation methods block external and javascript URLs", () => {
+  const { sandbox, pushed } = createSandbox();
+  runArtifact(sandbox, "nodalia-utils.js");
+  runArtifact(sandbox, "nodalia-i18n.js");
+  runArtifact(sandbox, "nodalia-entity-card.js");
+  runArtifact(sandbox, "nodalia-vacuum-card.js");
+  runArtifact(sandbox, "nodalia-advance-vacuum-card.js");
+
+  const entity = new (sandbox.customElements.get("nodalia-entity-card"))();
+  const vacuum = new (sandbox.customElements.get("nodalia-vacuum-card"))();
+  const advVacuum = new (sandbox.customElements.get("nodalia-advance-vacuum-card"))();
+
+  const hassNavCalls = [];
+  const mockHass = { navigate: p => hassNavCalls.push(p) };
+  entity._hass = mockHass;
+  vacuum._hass = mockHass;
+  advVacuum._hass = mockHass;
+
+  for (const bad of ["javascript:alert(1)", "https://evil.example/phish", "//evil.example/phish", "/\\evil.example/phish"]) {
+    entity._navigateToPath(bad);
+    vacuum._navigate(bad);
+    advVacuum._navigate(bad);
+  }
+  assert.deepEqual(hassNavCalls, []);
+  assert.deepEqual(pushed, []);
+
+  entity._navigateToPath("/lovelace/living");
+  vacuum._navigate("/lovelace/vacuum");
+  advVacuum._navigate("#rooms");
+  assert.deepEqual(hassNavCalls, ["/lovelace/living", "/lovelace/vacuum", "#rooms"]);
+});
+
+test("Pass 2: graph formatHoverTimestamp uses cached formatter and MediaPlayerArtworkController bounds recentByEntity", async () => {
+  const { sandbox } = createSandbox();
+  runArtifact(sandbox, "nodalia-utils.js");
+  const graphResult = await build({
+    entryPoints: [path.join(root, "src/cards/graph/graph-helpers.ts")],
+    bundle: true,
+    write: false,
+    format: "iife",
+    globalName: "__graphHelpers",
+    platform: "browser",
+  });
+  vm.runInNewContext(graphResult.outputFiles[0].text, sandbox, { filename: "graph-helpers.ts" });
+  assert.ok(sandbox.__graphHelpers.formatHoverTimestamp(Date.UTC(2026, 0, 15, 10, 30), "en-US").length > 0);
+  assert.equal(sandbox.__graphHelpers.formatHoverTimestamp("not-a-date", "en-US"), "");
+
+  const { MediaPlayerArtworkController } = await importTsModule("src/cards/media-player/media-player-artwork.ts");
+  const controller = new MediaPlayerArtworkController();
+  for (let i = 0; i < 40; i += 1) {
+    controller.remember(`https://ha.local/cover-${i}.jpg`, 4, `media_player.room_${i}`);
+  }
+  // Oldest 8 entities evicted beyond 32-entry cap, newest retained
+  assert.deepEqual(controller.recentFor("media_player.room_0"), []);
+  assert.deepEqual(controller.recentFor("media_player.room_39"), ["https://ha.local/cover-39.jpg"]);
 });

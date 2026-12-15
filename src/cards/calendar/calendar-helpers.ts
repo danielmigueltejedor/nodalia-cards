@@ -1,4 +1,5 @@
 import type { HassEntity } from "../../core/types/home-assistant";
+import { sanitizeCssRuntimeText } from "../../shared/css-sanitize";
 import { parseFiniteNumericValue } from "../../shared/numeric-values";
 export { compactConfig as compactCalendarConfig } from "../../shared/config-values";
 export { weatherConditionIcon } from "../../shared/weather-condition-icons";
@@ -73,22 +74,7 @@ export function appendNodaliaEventMetadata(description: unknown, { color = "" }:
 }
 
 export function sanitizeCssRuntimeValue(value: unknown) {
-  const raw = String(value ?? "").trim();
-  if (!raw) {
-    return "";
-  }
-  if (
-    [...raw].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
-    || /[<>{};"']/.test(raw)
-    || raw.includes("/*")
-    || raw.includes("*/")
-    || /<\/style/i.test(raw)
-    || /\burl\s*\(/i.test(raw)
-    || /\b@import\b/i.test(raw)
-  ) {
-    return "";
-  }
-  return raw;
+  return sanitizeCssRuntimeText(value, "");
 }
 
 export function daysFromTimeRange(tr: unknown) {

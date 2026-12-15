@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/cards/scenes/scenes-constants.ts
   var CARD_TAG = "nodalia-scenes-card";
@@ -133,6 +133,31 @@
     const channels = parseEditorColorChannels(resolved) || parseEditorColorChannels(source) || browserColorChannels(resolved) || parseEditorColorChannels(resolveEditorColorValue(fallbackValue)) || parseEditorColorChannels(fallbackValue) || { red: 113, green: 192, blue: 255, alpha: 1 };
     const hex = `#${formatEditorHexChannel(channels.red)}${formatEditorHexChannel(channels.green)}${formatEditorHexChannel(channels.blue)}`;
     return { alpha: channels.alpha, hex, label: source, resolved, source, value: formatEditorColorFromHex(hex, channels.alpha) };
+  }
+
+  // src/shared/css-sanitize.ts
+  var UNSAFE_CSS_CHAR_RE = /[<>;"'{}\\]/;
+  var UNSAFE_CSS_FUNCTION_RE = /(?:^|[^a-z-])(?:url|expression)\s*\(/i;
+  var UNSAFE_CSS_IMPORT_RE = /@import\b/i;
+  function hasControlChar(value) {
+    for (let index = 0; index < value.length; index += 1) {
+      const code = value.charCodeAt(index);
+      if (code < 32 || code === 127) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function isUnsafeCssValue(raw) {
+    return hasControlChar(raw) || UNSAFE_CSS_CHAR_RE.test(raw) || raw.includes("/*") || raw.includes("*/") || UNSAFE_CSS_FUNCTION_RE.test(raw) || UNSAFE_CSS_IMPORT_RE.test(raw);
+  }
+  function sanitizeCssText(value, fallback = "") {
+    const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
+    const safeFallback = String(fallback ?? "").trim();
+    if (!raw || isUnsafeCssValue(raw)) {
+      return safeFallback;
+    }
+    return raw;
   }
 
   // src/cards/scenes/scenes-defaults.ts
@@ -375,15 +400,7 @@
     dashboardScrollRestoreGeneration += 1;
   }
   function sanitizeCssValue(value, fallback) {
-    const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
-    const safeFallback = String(fallback ?? "").trim();
-    if (!raw) {
-      return safeFallback;
-    }
-    if (/[\u0000-\u001f\u007f<>;"'{}]/.test(raw) || raw.includes("/*") || raw.includes("*/")) {
-      return safeFallback;
-    }
-    return raw;
+    return sanitizeCssText(value, String(fallback ?? ""));
   }
   function getDefaultSceneAccent(styles = DEFAULT_CONFIG.styles) {
     const input = isObject(styles) ? styles : {};

@@ -1,4 +1,5 @@
 import { normalizeCardLayoutWrapper } from "./card-layout-notifier";
+import { sanitizeCssText } from "./css-sanitize";
 import emptyStateStyles from "./utils-empty-state.css";
 import cardFocusStyles from "./card-focus.css";
 import {compactConfig as compactConfigValue} from "./config-values";
@@ -95,23 +96,7 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
   }
 
   function sanitizeCssValue(value:unknown, fallback = "") {
-    // Multi-line YAML (> or |) yields line breaks; in CSS they are plain whitespace.
-    const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
-    const safeFallback = String(fallback ?? "").trim();
-    if (!raw) {
-      return safeFallback;
-    }
-    if (
-      /[<>;"'{}\\]/.test(raw)
-      || Array.from(raw).some(char=>char.charCodeAt(0)<32 || char.charCodeAt(0)===127)
-      || raw.includes("/*")
-      || raw.includes("*/")
-      || /(?:^|[^a-z-])(?:url|expression)\s*\(/i.test(raw)
-      || /@import\b/i.test(raw)
-    ) {
-      return safeFallback;
-    }
-    return raw;
+    return sanitizeCssText(value, fallback);
   }
 
   function sanitizeStyleTree<T extends CssStyleDefaults>(candidate:unknown,fallback:T):SanitizedCssStyles<T>;

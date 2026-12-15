@@ -1,4 +1,5 @@
 import type { HassEntity, HomeAssistant } from "../../core/types/home-assistant";
+import { sanitizeCssText } from "../../shared/css-sanitize";
 import { getCachedStaticColor, setCachedStaticColor } from "../../shared/static-color-cache";
 export { parseRgbColor, getRelativeLuminance } from "../../shared/color-luminance";
 import { normalizeControlStyles } from "../../shared/control-config";
@@ -62,16 +63,7 @@ export function escapeSelectorValue(value: unknown) {
 }
 
 export function sanitizeCssValue(value: unknown, fallback: unknown) {
-  // Multi-line YAML (> or |) yields line breaks; in CSS they are plain whitespace.
-  const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
-  const safeFallback = String(fallback ?? "").trim();
-  if (!raw) {
-    return safeFallback;
-  }
-  if (([...raw].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) || /[<>;"'{}]/.test(raw)) || raw.includes("/*") || raw.includes("*/")) {
-    return safeFallback;
-  }
-  return raw;
+  return sanitizeCssText(value, String(fallback ?? ""));
 }
 
 export function getSafeStyles(styles: unknown = DEFAULT_CONFIG.styles) {

@@ -1,4 +1,5 @@
 import type { HassEntity, HomeAssistant } from "../../core/types/home-assistant";
+import { getDateTimeFormatter } from "../../shared/date-time-format";
 import { renderSignature } from "../../shared/render-signature";
 import { parseFiniteNumericValue } from "../../shared/numeric-values";
 import { parseSizeToPixels } from "../../shared/editor-entity-helpers";
@@ -132,18 +133,20 @@ export function getEditorColorFallbackValue(field: unknown) {
   return "var(--info-color, #71c0ff)";
 }
 
+const HOVER_TIMESTAMP_FORMAT: Intl.DateTimeFormatOptions = {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+};
+
 export function formatHoverTimestamp(value: unknown, locale: string | undefined = undefined) {
   const date = value instanceof Date ? value : typeof value === "string" || typeof value === "number" ? new Date(value) : new Date(Number.NaN);
   if (Number.isNaN(date.getTime())) {
     return "";
   }
 
-  return date.toLocaleString(locale, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return getDateTimeFormatter(locale, HOVER_TIMESTAMP_FORMAT).format(date);
 }
 
 export function resolveEntityEntries(value: unknown, { preserveEmpty = false } = {}) {

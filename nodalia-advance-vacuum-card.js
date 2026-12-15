@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.1";
+  var CARD_VERSION = "3.0.8-alpha.2";
 
   // src/cards/advance-vacuum/advance-vacuum-constants.ts
   var CARD_TAG = "nodalia-advance-vacuum-card";
@@ -311,6 +311,45 @@
   var escapeHtml = utils.escapeHtml.bind(utils);
   var fireEvent = utils.fireEvent.bind(utils);
 
+  // src/shared/css-sanitize.ts
+  var UNSAFE_CSS_CHAR_RE = /[<>;"'{}\\]/;
+  var UNSAFE_CSS_FUNCTION_RE = /(?:^|[^a-z-])(?:url|expression)\s*\(/i;
+  var UNSAFE_CSS_IMPORT_RE = /@import\b/i;
+  function hasControlChar(value) {
+    for (let index = 0; index < value.length; index += 1) {
+      const code = value.charCodeAt(index);
+      if (code < 32 || code === 127) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function hasBalancedCssDelimiters(raw) {
+    const delimiters = [];
+    for (let index = 0; index < raw.length; index += 1) {
+      const character = raw[index];
+      if (character === "(" || character === "[") {
+        delimiters.push(character);
+      } else if (character === ")" || character === "]") {
+        if (delimiters.pop() !== (character === ")" ? "(" : "[")) {
+          return false;
+        }
+      }
+    }
+    return delimiters.length === 0;
+  }
+  function isUnsafeCssValue(raw) {
+    return hasControlChar(raw) || UNSAFE_CSS_CHAR_RE.test(raw) || raw.includes("/*") || raw.includes("*/") || UNSAFE_CSS_FUNCTION_RE.test(raw) || UNSAFE_CSS_IMPORT_RE.test(raw);
+  }
+  function sanitizeCssText(value, fallback = "") {
+    const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
+    const safeFallback = String(fallback ?? "").trim();
+    if (!raw || isUnsafeCssValue(raw)) {
+      return safeFallback;
+    }
+    return raw;
+  }
+
   // src/shared/numeric-values.ts
   function parseFiniteNumericValue(value) {
     if (typeof value !== "number" && typeof value !== "string" || typeof value === "string" && !value.trim()) return null;
@@ -510,23 +549,12 @@
     return parseFiniteNumericValue(typeof value === "string" ? value.replace(",", ".") : value);
   }
   function sanitizeCssValue(value, fallback) {
-    const raw = String(value ?? "").replace(/[\t\n\f\r]+/g, " ").trim();
     const safeFallback = String(fallback ?? "").trim();
-    if (!raw) {
+    const sanitized = sanitizeCssText(value, "");
+    if (!sanitized || !hasBalancedCssDelimiters(sanitized)) {
       return safeFallback;
     }
-    if (/[<>;"'{}]/.test(raw) || [...raw].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) || raw.includes("/*") || raw.includes("*/")) {
-      return safeFallback;
-    }
-    const delimiters = [];
-    for (const character of raw) {
-      if (character === "(" || character === "[") delimiters.push(character);
-      else if (character === ")" || character === "]") {
-        if (delimiters.pop() !== (character === ")" ? "(" : "[")) return safeFallback;
-      }
-    }
-    if (delimiters.length) return safeFallback;
-    return raw;
+    return sanitized;
   }
   function getSafeStyles(styles = DEFAULT_CONFIG.styles) {
     return normalizeControlStyles(styles, DEFAULT_CONFIG.styles, sanitizeCssValue);
@@ -4987,8 +5015,11 @@
         }
       }
       _navigate(rawPath) {
-        const path = typeof rawPath === "string" ? rawPath : "";
-        if (!path) {
+        const path = window.NodaliaUtils?.sanitizeActionUrl?.(rawPath, {
+          allowRelative: true,
+          allowHash: true
+        }) || "";
+        if (!path || path.includes("://") || /^(?:https?:)?\/\//i.test(path)) {
           return;
         }
         if (this._hass?.navigate) {

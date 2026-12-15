@@ -658,8 +658,10 @@ class NodaliaRoomSummaryCard extends HTMLElement {
     }
     if (action === "navigate") {
       const pathValue = prefix === "tap" ? cfg.navigation_path : cfg[`${prefix}_navigation_path`];
-      const path = window.NodaliaUtils?.sanitizeActionUrl?.(pathValue, { allowRelative: true });
-      if (path) fireEvent(this, "hass-navigate", { path });
+      const path = window.NodaliaUtils?.sanitizeActionUrl?.(pathValue, { allowRelative: true, allowHash: true }) || "";
+      if (path && !path.includes("://") && !/^(?:https?:)?\/\//i.test(path)) {
+        fireEvent(this, "hass-navigate", { path });
+      }
       return;
     }
     if (action === "url") {

@@ -8,6 +8,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.0.8-alpha.2] - 2026-12-15
+
+### Security
+
+- **Shared CSS Sanitizer (Calendar, Navigation Bar, Notifications, Scenes, Circular Gauge, Advance Vacuum & Shared Utils):** consolidate duplicated CSS sanitizers into `src/shared/css-sanitize.ts`, fixing the broken `\b@import\b` word-boundary regex and rejecting CSS backslash escapes (`\`), `url(...)`, `expression(...)`, `@import`, and ASCII control characters consistently across all card helpers (including untrusted calendar event color metadata) while preserving balanced delimiter checks in Advance Vacuum.
+- **Entity, Vacuum, Advance Vacuum, Insignia & Room Summary:** sanitize in-app navigation targets through `NodaliaUtils.sanitizeActionUrl` and reject external origins (`://`, protocol-relative `//`, and `/\`) and unsafe schemes (`javascript:`) before calling `hass.navigate`, `history.pushState`, or dispatching `hass-navigate`.
+
+### Fixed
+
+- **Media Player Artwork:** guard `loadArtworkPalette` against duplicate settlement, abort stalled image loads (`image.src = ""`) on timeout, and bound `MediaPlayerArtworkController.recentByEntity` to 32 entries with LRU eviction so long-lived dashboards cannot grow unbounded.
+
+### Performance
+
+- **Graph & News Cards:** reuse cached `Intl.DateTimeFormat` instances via `getDateTimeFormatter` in `formatHoverTimestamp` (pointer hover hot path) and `formatRelativePublished` instead of constructing a new formatter per call via `Date#toLocaleString`.
+- **Lock Card:** replace `JSON.stringify([this.entity, hass.language, hass.locale])` on every `set hass` tick with a lightweight direct string signature of rendered entity state, friendly name, service availability, and resolved locale.
+
+### Tests
+
+- Expand `tests/audit-regressions.test.mjs` with Pass 2 coverage for all six card CSS sanitizers (including calendar event metadata), safe in-app navigation across Entity/Vacuum/Advance Vacuum, cached date formatting in Graph/News, and bounded `MediaPlayerArtworkController` entity history.
+- Strengthen `tests/release-candidate-smoke.test.mjs` CSS sanitizer guards to verify the hardened `(?:url|expression)\s*\(` and `/@import\b/i` patterns.
+
 ## [3.0.8-alpha.1] - 2026-12-15
 
 ### Security

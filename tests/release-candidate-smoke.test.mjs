@@ -438,8 +438,8 @@ test("drag listeners stay attach-on-drag only", () => {
 test("navigation runtime css sanitizer guard is present in source", () => {
   const source = read("nodalia-navigation-bar.js");
   assert.match(source, /function sanitizeCssRuntimeValue\(value\)/);
-  assert.ok(source.includes("\\burl\\s*\\("));
-  assert.ok(source.includes("\\b@import\\b"));
+  assert.ok(source.includes("(?:url|expression)\\s*\\("));
+  assert.ok(source.includes("/@import\\b/i"));
 });
 
 test("navigation media player status chip stays in title flow", () => {
@@ -461,8 +461,8 @@ test("light card default on icon color follows current light tint with contrast"
 test("calendar runtime css sanitizer and webhook admin guard are present", () => {
   const source = read("nodalia-calendar-card.js");
   assert.match(source, /function sanitizeCssRuntimeValue\(value\)/);
-  assert.ok(source.includes("\\burl\\s*\\("));
-  assert.ok(source.includes("\\b@import\\b"));
+  assert.ok(source.includes("(?:url|expression)\\s*\\("));
+  assert.ok(source.includes("/@import\\b/i"));
   assert.match(source, /security\.allow_webhooks_for_non_admin/);
   assert.match(source, /webhookBlockedNonAdmin|webhook blocked for non-admin user/);
   assert.match(source, /window\.NodaliaUtils\.setByPath\(targetConfig, field, value\)/);
