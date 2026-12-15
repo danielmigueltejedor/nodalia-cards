@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8-alpha.2";
+  var CARD_VERSION = "3.0.8";
 
   // src/cards/person/person-constants.ts
   var CARD_TAG = "nodalia-person-card";
