@@ -1,4 +1,5 @@
 import type { HassEntity, HomeAssistant } from "../../core/types/home-assistant";
+import { getCachedStaticColor, setCachedStaticColor } from "../../shared/static-color-cache";
 export { parseRgbColor, getRelativeLuminance } from "../../shared/color-luminance";
 import { normalizeControlStyles } from "../../shared/control-config";
 import { getStubEntityId } from "../../shared/editor-entity-helpers";
@@ -121,6 +122,10 @@ export function resolveColorInContext(contextNode: Node | null | undefined, valu
   if (!rawValue || typeof document === "undefined") {
     return rawValue;
   }
+  const cached = getCachedStaticColor(rawValue);
+  if (cached !== undefined) {
+    return cached;
+  }
 
   const probe = document.createElement("span");
   probe.style.position = "fixed";
@@ -130,7 +135,9 @@ export function resolveColorInContext(contextNode: Node | null | undefined, valu
   probe.style.color = rawValue;
   (contextNode || document.body || document.documentElement).appendChild(probe);
   try {
-    return getComputedStyle(probe).color || rawValue;
+    const resolved = getComputedStyle(probe).color || rawValue;
+    setCachedStaticColor(rawValue, resolved);
+    return resolved;
   } finally {
     probe.remove();
   }

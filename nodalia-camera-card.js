@@ -996,8 +996,9 @@
           if (this._video && this._video.currentTime < end - 5) {
             this._video.currentTime = end - 1;
           }
-          if (trimBefore > sourceBuffer.buffered.start(0) && !this._bufferQueue.length) {
-            sourceBuffer.remove(sourceBuffer.buffered.start(0), trimBefore);
+          const start = sourceBuffer.buffered.start(0);
+          if (trimBefore > start && (!this._bufferQueue.length || end - start > 30)) {
+            sourceBuffer.remove(start, trimBefore);
             return;
           }
         }
@@ -1024,17 +1025,22 @@
         if (message.type !== "hls") {
           return;
         }
-        const sourceUrl = new URL(this._source);
-        sourceUrl.protocol = sourceUrl.protocol === "wss:" ? "https:" : "http:";
-        sourceUrl.pathname = `${sourceUrl.pathname.replace(/\/ws$/, "")}/hls/`;
-        sourceUrl.search = "";
-        const playlist = String(message.value || "").replaceAll("hls/", sourceUrl.toString());
-        this._stopAudioPrime();
-        this._connectElementAudioOutput();
-        this._playbackStream = null;
-        video.srcObject = null;
-        video.src = `data:application/vnd.apple.mpegurl;base64,${window.btoa(playlist)}`;
-        void this._play();
+        try {
+          const sourceUrl = new URL(this._source);
+          sourceUrl.protocol = sourceUrl.protocol === "wss:" ? "https:" : "http:";
+          sourceUrl.pathname = `${sourceUrl.pathname.replace(/\/ws$/, "")}/hls/`;
+          sourceUrl.search = "";
+          const playlist = String(message.value || "").replaceAll("hls/", sourceUrl.toString());
+          const encoded = typeof TextEncoder === "function" ? window.btoa(Array.from(new TextEncoder().encode(playlist), (byte) => String.fromCharCode(byte)).join("")) : window.btoa(playlist);
+          this._stopAudioPrime();
+          this._connectElementAudioOutput();
+          this._playbackStream = null;
+          video.srcObject = null;
+          video.src = `data:application/vnd.apple.mpegurl;base64,${encoded}`;
+          void this._play();
+        } catch (error) {
+          this._fallback(error);
+        }
       });
       this._send({ type: "hls", value: this._supportedCodecs((type) => video.canPlayType(type)) });
     }
@@ -1065,7 +1071,7 @@
   }
 
   // src/version.ts
-  var CARD_VERSION = "3.0.7";
+  var CARD_VERSION = "3.0.8-alpha.1";
 
   // src/cards/camera/camera-constants.ts
   var CARD_TAG = "nodalia-camera-card";
@@ -1300,6 +1306,21 @@
       return { entityId: "", accessToken: "" };
     }
   }
+  var relativeTimeFormatCache = /* @__PURE__ */ new Map();
+  var RELATIVE_TIME_FORMAT_CACHE_LIMIT = 32;
+  function getRelativeTimeFormatter(locale, numeric) {
+    const key = `${locale}|${numeric}`;
+    let formatter = relativeTimeFormatCache.get(key);
+    if (!formatter) {
+      formatter = new Intl.RelativeTimeFormat(locale, { numeric, style: "short" });
+      if (relativeTimeFormatCache.size >= RELATIVE_TIME_FORMAT_CACHE_LIMIT) {
+        const oldest = relativeTimeFormatCache.keys().next().value;
+        if (oldest !== void 0) relativeTimeFormatCache.delete(oldest);
+      }
+      relativeTimeFormatCache.set(key, formatter);
+    }
+    return formatter;
+  }
   function formatRelativeAge(timestamp, locale = "en", now = Date.now()) {
     const value = (timestamp instanceof Date ? timestamp : typeof timestamp === "string" || typeof timestamp === "number" ? new Date(timestamp) : new Date(Number.NaN)).getTime();
     if (!Number.isFinite(value) || !Number.isFinite(now)) {
@@ -1319,10 +1340,7 @@
       unit = "minute";
     }
     try {
-      return new Intl.RelativeTimeFormat(locale || "en", {
-        numeric: unit === "second" ? "always" : "auto",
-        style: "short"
-      }).format(-amount, unit);
+      return getRelativeTimeFormatter(locale || "en", unit === "second" ? "always" : "auto").format(-amount, unit);
     } catch (_error) {
       if (amount === 0) return "now";
       const suffix = amount === 1 ? unit : `${unit}s`;
@@ -1781,6 +1799,23 @@
   // src/cards/camera/camera-expanded.css
   var camera_expanded_default = ".camera-card__expanded{display:none;inset:0;position:fixed;z-index:2147483001}.camera-card__expanded.is-open{display:block}.camera-card__expanded-backdrop{background:rgba(0,0,0,0.62);border:0;cursor:pointer;height:100%;inset:0;margin:0;padding:0;position:absolute;width:100%}.camera-card__expanded-panel{background:var(--ha-card-background, #1c1c1c);border:1px solid var(--divider-color);border-radius:24px;box-shadow:var(--ha-card-box-shadow, 0 18px 48px rgba(0, 0, 0, 0.35));display:grid;gap:12px;inset:auto;left:50%;max-height:min(88vh,920px);max-width:min(96vw,1080px);overflow:auto;padding:14px;position:absolute;top:50%;transform:translate(-50%,-50%);width:min(96vw,1080px)}.camera-card__expanded-toolbar{align-items:center;display:flex;gap:12px;justify-content:space-between}.camera-card__expanded-title{font-size:16px;font-weight:700;min-width:0}.camera-card__expanded-close{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:0;border-radius:999px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;height:36px;justify-content:center;width:36px}.camera-card__expanded-stage{aspect-ratio:16 / 9;background:#000;border-radius:18px;overflow:hidden;position:relative}.camera-card__expanded-poster,.camera-card__expanded-stream,.camera-card__expanded-stream-frame{inset:0;position:absolute}.camera-card__expanded-poster{height:100%;object-fit:contain;width:100%}.camera-card__expanded-stream,.camera-card__expanded-stream>*,.camera-card__expanded-stream-frame{border:0;display:block;height:100%;width:100%}.camera-card__expanded-stream ha-camera-stream{background:#000;object-fit:contain}.camera-card__stream-status{align-items:center;backdrop-filter:blur(12px);background:color-mix(in srgb,#111 76%,transparent);border:1px solid rgba(255,255,255,0.18);border-radius:999px;bottom:14px;color:#fff;display:inline-flex;font-size:12px;font-weight:650;gap:7px;left:14px;max-width:calc(100% - 28px);padding:7px 10px;position:absolute;z-index:2}.camera-card__stream-status[hidden]{display:none}.camera-card__stream-indicator{display:grid;flex:0 0 auto;height:17px;place-items:center;width:17px}.camera-card__stream-spinner{animation:camera-card-stream-spin 760ms linear infinite;background:conic-gradient(from 0deg,transparent 0 62%,currentColor 84% 100%);border-radius:50%;height:16px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);transform-origin:50% 50%;width:16px}.camera-card__stream-indicator ha-icon{height:17px;width:17px}.camera-card__stream-indicator ha-icon[hidden],.camera-card__stream-status.is-error .camera-card__stream-spinner{display:none}.camera-card__stream-status.is-error .camera-card__stream-indicator ha-icon{color:var(--error-color, #db4437)}.camera-card__stream-status [data-camera-stream-status-label]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-card__expanded-actions{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}.camera-card__expanded-card-host,.camera-card__expanded-card-host>*{display:block;min-width:0;width:100%}@keyframes camera-card-fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes camera-card-stream-spin{to{transform:rotate(360deg)}}@media(max-width:720px){.camera-card__expanded-panel{border-radius:18px 18px 0 0;bottom:0;max-height:92vh;max-height:92dvh;top:auto;transform:translateX(-50%);width:100%}}";
 
+  // src/shared/date-time-format.ts
+  var CACHE_LIMIT = 48;
+  var dateTimeFormatterCache = /* @__PURE__ */ new Map();
+  function getDateTimeFormatter(locale, options) {
+    const key = `${String(locale || "default")}|${JSON.stringify(options)}`;
+    let formatter = dateTimeFormatterCache.get(key);
+    if (!formatter) {
+      formatter = new Intl.DateTimeFormat(locale, options);
+      dateTimeFormatterCache.set(key, formatter);
+      if (dateTimeFormatterCache.size > CACHE_LIMIT) {
+        const oldest = dateTimeFormatterCache.keys().next().value;
+        if (oldest !== void 0) dateTimeFormatterCache.delete(oldest);
+      }
+    }
+    return formatter;
+  }
+
   // src/shared/home-assistant-services.ts
   function callHassService(hass, domain, service, data = {}, target = null) {
     if (!hass?.callService) return;
@@ -2174,7 +2209,7 @@
           if (Number.isNaN(date.getTime())) {
             return "";
           }
-          return new Intl.DateTimeFormat(locale, {
+          return getDateTimeFormatter(locale, {
             hour: "2-digit",
             minute: "2-digit",
             second: "2-digit"

@@ -484,7 +484,11 @@ class NodaliaNotificationsCard extends HTMLElement {
     this._syncSharedDismissedFromHass();
     const nextSignature = this._getRenderSignature(hass);
     if (this.shadowRoot?.firstChild && nextSignature === this._lastRenderSignature) {
-      this._scheduleBackgroundMobileSync(this._pendingBackgroundMobileSync ? 0 : 320);
+      const nativeHealthFresh = Boolean(this._lastBackgroundMobileNativeSignature)
+        && Date.now() - this._lastBackgroundMobileNativeCheckAt < BACKGROUND_MOBILE_NATIVE_HEALTH_TTL_MS;
+      if (this._pendingBackgroundMobileSync || !nativeHealthFresh) {
+        this._scheduleBackgroundMobileSync(this._pendingBackgroundMobileSync ? 0 : 320);
+      }
       return;
     }
     this._refreshCalendarEventsSoon();

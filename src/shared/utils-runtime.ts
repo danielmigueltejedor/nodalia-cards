@@ -102,10 +102,12 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
       return safeFallback;
     }
     if (
-      /[<>;"'{}]/.test(raw)
+      /[<>;"'{}\\]/.test(raw)
       || Array.from(raw).some(char=>char.charCodeAt(0)<32 || char.charCodeAt(0)===127)
       || raw.includes("/*")
       || raw.includes("*/")
+      || /(?:^|[^a-z-])(?:url|expression)\s*\(/i.test(raw)
+      || /@import\b/i.test(raw)
     ) {
       return safeFallback;
     }
@@ -224,7 +226,7 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     if (keysA.length !== keysB.length) {
       return false;
     }
-    return keysA.every(key => deepEqual(a[key], b[key]));
+    return keysA.every(key => Object.prototype.hasOwnProperty.call(b, key) && deepEqual(a[key], b[key]));
   }
 
   /**
@@ -519,7 +521,11 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     }
     const pathSeg = raw.match(/(?:^|\/)api\/webhook\/([^/?#]+)/i);
     if (pathSeg) {
-      return decodeURIComponent(pathSeg[1]??"");
+      try {
+        return decodeURIComponent(pathSeg[1]??"");
+      } catch (_err) {
+        return "";
+      }
     }
     return raw;
   }
@@ -930,7 +936,13 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
    */
   function sanitizeActionUrl(value:unknown, options:{allowRelative?:boolean;allowHash?:boolean} = {}) {
     const raw = String(value ?? "").trim();
-    if (!raw) {
+    if (
+      !raw
+      || raw.startsWith("//")
+      || raw.startsWith("/\\")
+      || raw.startsWith("\\")
+      || Array.from(raw).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)
+    ) {
       return "";
     }
     const allowRelative = options.allowRelative !== false;
@@ -938,7 +950,7 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     if (allowHash && raw.startsWith("#")) {
       return raw;
     }
-    if (allowRelative && (/^\/(?!\/)/.test(raw) || raw.startsWith("./") || raw.startsWith("../"))) {
+    if (allowRelative && (/^\/(?![/\\])/.test(raw) || raw.startsWith("./") || raw.startsWith("../"))) {
       return raw;
     }
     try {
@@ -1345,7 +1357,15 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
       return false;
     }
     const states = hass.states;
-    return Boolean(states && typeof states === "object" && Object.keys(states).length > 0);
+    if (!states || typeof states !== "object") {
+      return false;
+    }
+    for (const key in states) {
+      if (Object.prototype.hasOwnProperty.call(states, key)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   function isLovelaceEntityKnown(hass:HomeAssistant|null|undefined, entityId:unknown) {
@@ -1422,7 +1442,7 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
       return null;
     }
     const cardClass = String(options.cardClass ?? "").trim();
-    const classAttr = cardClass ? ` class="${cardClass.replace(/"/g, "")}"` : "";
+    const classAttr = cardClass ? ` class="${escapeHtml(cardClass)}"` : "";
     return `<ha-card${classAttr}>${markup}</ha-card>`;
   }
 
@@ -1444,7 +1464,7 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
 
   function renderEditorCollapsibleToggleHtml(options:Partial<Parameters<NodaliaUtilsApi["renderEditorCollapsibleToggleHtml"]>[0]> = {}) {
     const escapeHtml = options.escapeHtml;
-    const toggleId = String(options.toggleId ?? "").trim().replace(/"/g, "");
+    const toggleId = String(options.toggleId ?? "").trim();
     if (typeof escapeHtml !== "function" || !toggleId) {
       return "";
     }
@@ -1452,7 +1472,7 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     const showLabel = escapeHtml(String(options.showLabel ?? "Show"));
     const hideLabel = escapeHtml(String(options.hideLabel ?? "Hide"));
     const label = expanded ? hideLabel : showLabel;
-    return `<button type="button" class="editor-section__toggle-button" data-editor-toggle="${toggleId}" aria-expanded="${expanded ? "true" : "false"}"><ha-icon icon="${expanded ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon><span>${label}</span></button>`;
+    return `<button type="button" class="editor-section__toggle-button" data-editor-toggle="${escapeHtml(toggleId)}" aria-expanded="${expanded ? "true" : "false"}"><ha-icon icon="${expanded ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon><span>${label}</span></button>`;
   }
 
   /**

@@ -1,4 +1,5 @@
 import type { HomeAssistant, HassEntity } from "../../core/types/home-assistant";
+import { getDateTimeFormatter } from "../../shared/date-time-format";
 import { parseFiniteNumericValue } from "../../shared/numeric-values";
 import { setByPath as setArrayPath } from "../../shared/editor-array-paths";
 export { formatEditorHexChannel, formatEditorColorFromHex, parseEditorColorChannels, resolveEditorColorValue, getEditorColorModel } from "../../shared/editor-color";
@@ -379,12 +380,21 @@ export function minutesSinceChanged(stateObj: HassEntity | null | undefined) {
   return Number.isFinite(changed) ? (Date.now() - changed) / 60000 : 0;
 }
 
+let cachedNotificationNumberFormatter: Intl.NumberFormat | null = null;
+const NOTIFICATION_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  hour: "2-digit",
+  minute: "2-digit",
+};
+
 export function formatNumber(value: unknown, unit: unknown = "") {
   const number = parseFiniteNumericValue(value);
   if (number === null) {
     return "";
   }
-  const formatted = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(number);
+  if (!cachedNotificationNumberFormatter) {
+    cachedNotificationNumberFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+  }
+  const formatted = cachedNotificationNumberFormatter.format(number);
   return `${formatted}${unit || ""}`;
 }
 
@@ -421,10 +431,7 @@ export function formatTime(date: unknown) {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
     return "";
   }
-  return new Intl.DateTimeFormat(undefined, {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
+  return getDateTimeFormatter(undefined, NOTIFICATION_TIME_OPTIONS).format(date);
 }
 
 export function normalizeCalendarFetchResult(raw: unknown): Record<string, unknown>[] {

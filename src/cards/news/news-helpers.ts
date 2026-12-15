@@ -20,12 +20,18 @@ export function escapeHtml(text: unknown) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 export function isSafeHttpUrl(url: unknown) {
   const raw = String(url ?? "").trim();
-  if (!raw) {
+  if (
+    !raw
+    || raw.startsWith("//")
+    || raw.startsWith("/\\")
+    || Array.from(raw).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)
+  ) {
     return false;
   }
   try {
@@ -40,7 +46,21 @@ export function isSafeHttpUrl(url: unknown) {
 }
 
 export function sanitizeImageUrl(url: unknown) {
-  return isSafeHttpUrl(url) ? String(url).trim() : "";
+  const raw = String(url ?? "").trim();
+  if (!isSafeHttpUrl(raw)) {
+    return "";
+  }
+  if (/^\/(?![/\\])/.test(raw)) {
+    return raw;
+  }
+  try {
+    const base = typeof window !== "undefined" && window.location?.origin
+      ? window.location.origin
+      : undefined;
+    return (base ? new URL(raw, base) : new URL(raw)).toString();
+  } catch (_err) {
+    return "";
+  }
 }
 
 export function pickFirstString(source: unknown, keys: readonly string[]) {
@@ -267,9 +287,15 @@ export function getNewsSourceHealth(hass: HomeAssistant | null | undefined, conf
   const hasAnySourceState = sourceStates.some(Boolean);
   if (!hasAnySourceState) {
     const states = hass.states;
-    const statesPopulated = Boolean(
-      states && typeof states === "object" && Object.keys(states).length > 0,
-    );
+    let statesPopulated = false;
+    if (states && typeof states === "object") {
+      for (const key in states) {
+        if (Object.prototype.hasOwnProperty.call(states, key)) {
+          statesPopulated = true;
+          break;
+        }
+      }
+    }
     if (!statesPopulated && !isLovelaceHassStatesHydrated(hass)) {
       return { hasSources: true, unavailable: false, loading: true };
     }

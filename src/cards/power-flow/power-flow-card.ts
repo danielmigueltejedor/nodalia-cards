@@ -432,11 +432,15 @@ class NodaliaPowerFlowCard extends HTMLElement {
   }
 
   _navigate(path: string) {
-    if (!path) {
+    const target = window.NodaliaUtils?.sanitizeActionUrl?.(path, {
+      allowRelative: true,
+      allowHash: true,
+    }) || "";
+    if (!target || /^(?:https?:)?\/\//i.test(target)) {
       return;
     }
 
-    window.history.pushState(null, "", path);
+    window.history.pushState(null, "", target);
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
   }
 
@@ -832,7 +836,10 @@ class NodaliaPowerFlowCard extends HTMLElement {
     }
 
     if (dirty || !this._trackedEntitiesStamp) {
-      this._trackedEntitiesStamp = this._buildTrackedEntitiesStamp(hass);
+      const revisions = this._trackedEntityRevision;
+      this._trackedEntitiesStamp = ids
+        .map(entityId => `${entityId}:${revisions.get(entityId) ?? ""}`)
+        .join("|");
     }
   }
 

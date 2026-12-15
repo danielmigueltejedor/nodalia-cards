@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.7";
+  var CARD_VERSION = "3.0.8-alpha.1";
 
   // src/cards/climate/climate-constants.ts
   var CARD_TAG = "nodalia-climate-card";
@@ -839,6 +839,28 @@ ${weekdayYaml}
   // src/cards/climate/climate-static-0.css
   var climate_static_0_default = "@keyframes climate-card-button-bounce{0%{transform:scale(1)}45%{transform:scale(1.1)}72%{transform:scale(1.03)}100%{transform:scale(1)}}@keyframes climate-card-fade-up{0%{opacity:0;transform:translateY(14px) scale(0.965)}100%{opacity:1;transform:translateY(0) scale(1)}}@keyframes climate-card-dial-bloom{0%{opacity:0;transform:translateZ(0) scale(0.95);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 2%,transparent),0 10px 24px rgba(0,0,0,0.08)}55%{opacity:1;transform:translateZ(0) scale(1.015);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 6%,transparent),0 22px 42px rgba(0,0,0,0.16)}100%{opacity:1;transform:translateZ(0) scale(1);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 5%,transparent),0 18px 38px rgba(0,0,0,0.16)}}@keyframes climate-card-dial-center-bloom{0%{opacity:0;transform:scale(0.96)}100%{opacity:1;transform:scale(1)}}@keyframes climate-card-dial-thumb-pop{0%{transform:translate(-50%,-50%) scale(1)}48%{transform:translate(-50%,-50%) scale(1.24)}72%{transform:translate(-50%,-50%) scale(1.09)}100%{transform:translate(-50%,-50%) scale(1.15)}}";
 
+  // src/shared/static-color-cache.ts
+  var STATIC_COLOR_CACHE_LIMIT = 256;
+  var staticColorCache = /* @__PURE__ */ new Map();
+  function isStaticCssColor(rawValue) {
+    return !/\bvar\(|\bcurrentcolor\b|\blight-dark\(/i.test(rawValue) && !["inherit", "unset", "revert", "revert-layer"].includes(rawValue.toLowerCase());
+  }
+  function getCachedStaticColor(rawValue) {
+    return isStaticCssColor(rawValue) ? staticColorCache.get(rawValue) : void 0;
+  }
+  function setCachedStaticColor(rawValue, resolved) {
+    if (!isStaticCssColor(rawValue)) {
+      return;
+    }
+    if (staticColorCache.size >= STATIC_COLOR_CACHE_LIMIT) {
+      const oldest = staticColorCache.keys().next().value;
+      if (oldest !== void 0) {
+        staticColorCache.delete(oldest);
+      }
+    }
+    staticColorCache.set(rawValue, resolved);
+  }
+
   // src/shared/date-time-format.ts
   var CACHE_LIMIT = 48;
   var dateTimeFormatterCache = /* @__PURE__ */ new Map();
@@ -1002,6 +1024,10 @@ ${weekdayYaml}
     if (!rawValue || typeof document === "undefined") {
       return rawValue;
     }
+    const cached = getCachedStaticColor(rawValue);
+    if (cached !== void 0) {
+      return cached;
+    }
     const probe = document.createElement("span");
     probe.style.position = "fixed";
     probe.style.opacity = "0";
@@ -1011,8 +1037,9 @@ ${weekdayYaml}
     const context = typeof Element !== "undefined" && contextNode instanceof Element ? contextNode.shadowRoot || contextNode : contextNode;
     try {
       (context || document.body || document.documentElement).appendChild(probe);
-      const resolved = getComputedStyle(probe).color;
-      return resolved || rawValue;
+      const resolved = getComputedStyle(probe).color || rawValue;
+      setCachedStaticColor(rawValue, resolved);
+      return resolved;
     } finally {
       probe.remove();
     }

@@ -374,34 +374,41 @@ class NodaliaEntityCard extends HTMLElement {
     const aq = this._config?.air_quality || {};
     const aqParts = AIR_QUALITY_METRIC_KEYS.map(key => {
       const metricEntity = entityScalar(aq[key]);
-      const metricState = metricEntity ? hass?.states?.[metricEntity] : null;
+      if (!metricEntity) {
+        return `${key}====`;
+      }
+      const metricState = hass?.states?.[metricEntity];
       return [
         key,
         metricEntity,
         String(metricState?.state ?? ""),
         String(metricState?.last_updated || metricState?.last_changed || ""),
-        JSON.stringify(metricState?.attributes ?? {}),
+        metricState?.attributes ? JSON.stringify(metricState.attributes) : "{}",
       ].join("=");
     });
-    const overviewParts = (["battery", "network"] as const).flatMap(layout => (
-      (this._config?.[layout]?.entities || []).map((item, index) => {
-        const overviewState = item.entity ? hass?.states?.[item.entity] : null;
-        const attrs = overviewState?.attributes || {};
-        return [
-          layout,
-          index,
-          item.entity,
-          item.name,
-          item.icon,
-          item.role || "",
-          String(overviewState?.state ?? ""),
-          String(attrs.battery_level ?? attrs.battery ?? ""),
-          String(attrs.unit_of_measurement ?? ""),
-          String(overviewState?.last_updated || overviewState?.last_changed || ""),
-          JSON.stringify(attrs),
-        ].join("=");
-      })
-    ));
+    const batteryEntities = this._config?.battery?.entities || [];
+    const networkEntities = this._config?.network?.entities || [];
+    const overviewParts = batteryEntities.length || networkEntities.length
+      ? (["battery", "network"] as const).flatMap(layout => (
+        (this._config?.[layout]?.entities || []).map((item, index) => {
+          const overviewState = item.entity ? hass?.states?.[item.entity] : null;
+          const overviewAttrs = overviewState?.attributes || {};
+          return [
+            layout,
+            index,
+            item.entity,
+            item.name,
+            item.icon,
+            item.role || "",
+            String(overviewState?.state ?? ""),
+            String(overviewAttrs.battery_level ?? overviewAttrs.battery ?? ""),
+            String(overviewAttrs.unit_of_measurement ?? ""),
+            String(overviewState?.last_updated || overviewState?.last_changed || ""),
+            overviewState?.attributes ? JSON.stringify(overviewAttrs) : "{}",
+          ].join("=");
+        })
+      ))
+      : [];
     return [
       `l:${window.NodaliaI18n?.resolveLanguage?.(hass, this._config?.language)}`,
       `e:${entityId}`,

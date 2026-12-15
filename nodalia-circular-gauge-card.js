@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.7";
+  var CARD_VERSION = "3.0.8-alpha.1";
 
   // src/cards/circular-gauge/circular-gauge-constants.ts
   var CARD_TAG = "nodalia-circular-gauge-card";
@@ -173,6 +173,28 @@
 
   // src/shared/card-focus.css
   var card_focus_default = "[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}";
+
+  // src/shared/static-color-cache.ts
+  var STATIC_COLOR_CACHE_LIMIT = 256;
+  var staticColorCache = /* @__PURE__ */ new Map();
+  function isStaticCssColor(rawValue) {
+    return !/\bvar\(|\bcurrentcolor\b|\blight-dark\(/i.test(rawValue) && !["inherit", "unset", "revert", "revert-layer"].includes(rawValue.toLowerCase());
+  }
+  function getCachedStaticColor(rawValue) {
+    return isStaticCssColor(rawValue) ? staticColorCache.get(rawValue) : void 0;
+  }
+  function setCachedStaticColor(rawValue, resolved) {
+    if (!isStaticCssColor(rawValue)) {
+      return;
+    }
+    if (staticColorCache.size >= STATIC_COLOR_CACHE_LIMIT) {
+      const oldest = staticColorCache.keys().next().value;
+      if (oldest !== void 0) {
+        staticColorCache.delete(oldest);
+      }
+    }
+    staticColorCache.set(rawValue, resolved);
+  }
 
   // src/shared/editor-color.ts
   var clamp2 = (value, max) => Math.max(0, Math.min(max, value));
@@ -417,6 +439,10 @@
     if (!rawValue || typeof document === "undefined") {
       return rawValue;
     }
+    const cached = getCachedStaticColor(rawValue);
+    if (cached !== void 0) {
+      return cached;
+    }
     const probe = document.createElement("span");
     probe.style.position = "fixed";
     probe.style.opacity = "0";
@@ -425,7 +451,9 @@
     probe.style.color = rawValue;
     (contextNode || document.body || document.documentElement).appendChild(probe);
     try {
-      return getComputedStyle(probe).color || rawValue;
+      const resolved = getComputedStyle(probe).color || rawValue;
+      setCachedStaticColor(rawValue, resolved);
+      return resolved;
     } finally {
       probe.remove();
     }

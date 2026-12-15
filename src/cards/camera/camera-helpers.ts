@@ -86,6 +86,23 @@ export function parseCameraProxyAuth(url: unknown) {
   }
 }
 
+const relativeTimeFormatCache = new Map<string, Intl.RelativeTimeFormat>();
+const RELATIVE_TIME_FORMAT_CACHE_LIMIT = 32;
+
+function getRelativeTimeFormatter(locale: string, numeric: "always" | "auto") {
+  const key = `${locale}|${numeric}`;
+  let formatter = relativeTimeFormatCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.RelativeTimeFormat(locale, { numeric, style: "short" });
+    if (relativeTimeFormatCache.size >= RELATIVE_TIME_FORMAT_CACHE_LIMIT) {
+      const oldest = relativeTimeFormatCache.keys().next().value;
+      if (oldest !== undefined) relativeTimeFormatCache.delete(oldest);
+    }
+    relativeTimeFormatCache.set(key, formatter);
+  }
+  return formatter;
+}
+
 export function formatRelativeAge(timestamp: unknown, locale = "en", now = Date.now()) {
   const value = (timestamp instanceof Date ? timestamp : typeof timestamp === "string" || typeof timestamp === "number" ? new Date(timestamp) : new Date(Number.NaN)).getTime();
   if (!Number.isFinite(value) || !Number.isFinite(now)) {
@@ -105,10 +122,7 @@ export function formatRelativeAge(timestamp: unknown, locale = "en", now = Date.
     unit = "minute";
   }
   try {
-    return new Intl.RelativeTimeFormat(locale || "en", {
-      numeric: unit === "second" ? "always" : "auto",
-      style: "short",
-    }).format(-amount, unit);
+    return getRelativeTimeFormatter(locale || "en", unit === "second" ? "always" : "auto").format(-amount, unit);
   } catch (_error) {
     if (amount === 0) return "now";
     const suffix = amount === 1 ? unit : `${unit}s`;

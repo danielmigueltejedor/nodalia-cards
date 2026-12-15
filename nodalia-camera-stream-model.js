@@ -25,7 +25,21 @@
   }
   function sanitizeIframeUrl(rawValue) {
     const value = String(rawValue || "").trim();
-    return /^(?:https?:\/\/|\/(?!\/))/i.test(value) ? value : "";
+    if (!value || Array.from(value).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) {
+      return "";
+    }
+    if (/^\/(?![/\\])/.test(value)) {
+      return value;
+    }
+    if (!/^https?:\/\//i.test(value)) {
+      return "";
+    }
+    try {
+      const parsed = new URL(value);
+      return (parsed.protocol === "http:" || parsed.protocol === "https:") && Boolean(parsed.host) ? value : "";
+    } catch (_error) {
+      return "";
+    }
   }
   function buildGo2rtcWebSocketEndpoint(baseUrl, streamName) {
     const base = String(baseUrl || "").trim();

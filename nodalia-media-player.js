@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.7";
+  var CARD_VERSION = "3.0.8-alpha.1";
 
   // src/cards/media-player/media-player-constants.ts
   var CARD_TAG = "nodalia-media-player";
@@ -600,6 +600,26 @@
     return normalized;
   }
 
+  // src/shared/css-url.ts
+  var CSS_URL_UNSAFE_CHARS = /* @__PURE__ */ new Set(['"', "'", "(", ")", "\\"]);
+  function encodeCssUrl(rawUrl) {
+    const value = String(rawUrl ?? "").trim();
+    if (!value) {
+      return "";
+    }
+    let encoded = "";
+    for (let index = 0; index < value.length; index += 1) {
+      const char = value[index] ?? "";
+      const code = value.charCodeAt(index);
+      if (code <= 32 || code === 127 || CSS_URL_UNSAFE_CHARS.has(char)) {
+        encoded += `%${code.toString(16).toUpperCase().padStart(2, "0")}`;
+      } else {
+        encoded += char;
+      }
+    }
+    return encoded;
+  }
+
   // src/cards/media-player/media-player-artwork.ts
   var PALETTE_CACHE = /* @__PURE__ */ new Map();
   var PRELOAD_CACHE = /* @__PURE__ */ new Map();
@@ -908,7 +928,7 @@
       const reduceMotion = prefersReducedMotion() || options.crossfade === false;
       const duration = Math.max(0, Number(options.duration) || 500);
       host.incoming.classList.remove("is-ready");
-      host.incoming.style.backgroundImage = `url("${nextUrl.replace(/"/g, "%22")}")`;
+      host.incoming.style.backgroundImage = `url("${encodeCssUrl(nextUrl)}")`;
       host.incoming.classList.add("is-visible");
       if (reduceMotion || !this.currentUrl) {
         host.current.style.backgroundImage = host.incoming.style.backgroundImage;
@@ -1116,6 +1136,28 @@
     return { alpha: channels.alpha, hex, label: source, resolved, source, value: formatEditorColorFromHex(hex, channels.alpha) };
   }
 
+  // src/shared/static-color-cache.ts
+  var STATIC_COLOR_CACHE_LIMIT = 256;
+  var staticColorCache = /* @__PURE__ */ new Map();
+  function isStaticCssColor(rawValue) {
+    return !/\bvar\(|\bcurrentcolor\b|\blight-dark\(/i.test(rawValue) && !["inherit", "unset", "revert", "revert-layer"].includes(rawValue.toLowerCase());
+  }
+  function getCachedStaticColor(rawValue) {
+    return isStaticCssColor(rawValue) ? staticColorCache.get(rawValue) : void 0;
+  }
+  function setCachedStaticColor(rawValue, resolved) {
+    if (!isStaticCssColor(rawValue)) {
+      return;
+    }
+    if (staticColorCache.size >= STATIC_COLOR_CACHE_LIMIT) {
+      const oldest = staticColorCache.keys().next().value;
+      if (oldest !== void 0) {
+        staticColorCache.delete(oldest);
+      }
+    }
+    staticColorCache.set(rawValue, resolved);
+  }
+
   // src/shared/url-query.ts
   function appendUrlQueryParam(url, key, value, replaceExisting = false) {
     const rawUrl = String(url || "").trim();
@@ -1302,6 +1344,10 @@
     if (!rawValue || typeof document === "undefined") {
       return "";
     }
+    const cached = getCachedStaticColor(rawValue);
+    if (cached !== void 0) {
+      return cached;
+    }
     const probe = document.createElement("span");
     probe.style.position = "fixed";
     probe.style.opacity = "0";
@@ -1309,12 +1355,15 @@
     probe.style.color = "";
     probe.style.color = rawValue;
     if (!probe.style.color) {
+      setCachedStaticColor(rawValue, rawValue);
       return rawValue;
     }
     const root = typeof ShadowRoot !== "undefined" && contextNode?.shadowRoot instanceof ShadowRoot ? contextNode.shadowRoot : document.body || document.documentElement;
     root.appendChild(probe);
     try {
-      return getComputedStyle(probe).color || rawValue;
+      const resolved = getComputedStyle(probe).color || rawValue;
+      setCachedStaticColor(rawValue, resolved);
+      return resolved;
     } finally {
       probe.remove();
     }

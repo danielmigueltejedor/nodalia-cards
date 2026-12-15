@@ -8,6 +8,38 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.0.8-alpha.1] - 2026-12-15
+
+### Security
+
+- **Shared Utils:** harden `sanitizeCssValue` to reject CSS backslash escapes (`\`), `url(...)`, `expression(...)`, and `@import`, preventing style-based resource loading or CSS injection while keeping `var(...)`, `color-mix(...)`, and gradient functions working.
+- **Shared Utils & Camera:** harden `sanitizeActionUrl` and `sanitizeIframeUrl` to reject ASCII control characters, `/\` backslash protocol-relative bypasses before WHATWG `URL` resolution, and empty-host HTTP(S) URLs.
+- **Room Summary, Navigation Bar & Media Player:** percent-encode unsafe characters in CSS `url(...)` values via `encodeCssUrl` so entity pictures or artwork URLs containing quotes, parentheses, or backslashes cannot break out of inline `style` attributes after HTML decoding.
+- **News Card:** escape single quotes (`&#39;`) in `escapeHtml`, reject protocol-relative and control-character URLs in `isSafeHttpUrl`, and return normalized safe URLs from `sanitizeImageUrl`.
+- **Navigation Bar & Power Flow:** sanitize target paths in `_navigate` before calling `history.pushState`, blocking cross-origin, protocol-relative, and unsafe scheme URLs.
+- **Shared Utils:** HTML-escape class/toggle attributes in entity-guard and collapsible-toggle markup, and guard `decodeURIComponent` in webhook URL normalization against malformed `%` sequences.
+- **Dependencies:** bump `minimatch` (`>=11.0.8`) and `cross-spawn` (`>=7.1.1`) overrides to resolve all five open Dependabot security advisories.
+
+### Fixed
+
+- **Advance Vacuum:** rebuild map calibration cleanly when `setConfig` runs again (#394).
+- **Shared Utils:** check own-property presence in `deepEqual` so objects with distinct `undefined` keys (`{ x: undefined }` vs `{ y: undefined }`) are no longer treated as equal.
+- **go2rtc Player:** encode UTF-8 HLS playlists safely without `window.btoa` failures, fall back cleanly on HLS setup errors, and evict stale MSE buffer segments when buffered playback exceeds 30 s even under continuous frame queues.
+
+### Performance
+
+- **Room Summary:** reuse the already-normalized configuration in `_getRenderSignature` instead of deep-cloning `normalizeConfig` on every Home Assistant state update.
+- **Power Flow:** reuse per-entity revisions computed in `_syncTrackedEntitiesStamp` instead of serializing every tracked entity's attributes twice whenever one entity updates.
+- **Entity Card:** skip redundant `JSON.stringify({})` work on every `set hass` for unconfigured Air Quality metrics and empty Battery/Network overview lists.
+- **Person Card:** scan `zone.*` states with a zero-allocation loop instead of allocating all `Object.entries(hass.states)` tuples on renders while a person is away.
+- **Shared Utils & News:** check `hass.states` hydration in O(1) without allocating `Object.keys(hass.states)` arrays.
+- **Notifications & Camera:** reuse cached `Intl.NumberFormat`, `Intl.DateTimeFormat`, and `Intl.RelativeTimeFormat` instances instead of constructing new formatters on render loops and 1-second age ticks, and avoid rescheduling background-sync timers on unchanged `set hass` ticks while native health is fresh.
+- **Circular Gauge, Climate, Media Player & Bubble Contrast:** cache static non-theme CSS color probe resolutions (avoiding repeated DOM probe mutations and synchronous `getComputedStyle` reflows) and hoist the neutral background `Set` to module scope.
+
+### Tests
+
+- Add regression tests covering CSS/URL/iframe/news sanitization, `deepEqual` key ownership, webhook percent-encoding errors, O(1) hydration checks, safe `_navigate` guards, and static color caching.
+
 ## [3.0.7-alpha.2] - 2026-11-20
 
 ### Fixed

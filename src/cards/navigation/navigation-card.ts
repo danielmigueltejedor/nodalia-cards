@@ -1,4 +1,5 @@
 import cardFocusStyles from "../../shared/card-focus.css";
+import { encodeCssUrl } from "../../shared/css-url";
 import {
   EDITOR_TAG,
   HAPTIC_PATTERNS,
@@ -831,11 +832,15 @@ class NodaliaNavigationBarCard extends HTMLElement {
   }
 
   _navigate(path: unknown) {
-    if (!path) {
+    const target = window.NodaliaUtils?.sanitizeActionUrl?.(navText(path), {
+      allowRelative: true,
+      allowHash: true,
+    }) || "";
+    if (!target || /^(?:https?:)?\/\//i.test(target)) {
       return;
     }
 
-    window.history.pushState(null, "", navText(path));
+    window.history.pushState(null, "", target);
     window.dispatchEvent(new Event("location-changed"));
   }
 
@@ -2343,7 +2348,7 @@ class NodaliaNavigationBarCard extends HTMLElement {
       >
         ${
           albumCoverBackground
-            ? `<div class="media-player__album-bg" style="background-image:url('${escapeHtml(artwork)}');"></div>`
+            ? `<div class="media-player__album-bg" style="background-image:url('${escapeHtml(encodeCssUrl(artwork))}');"></div>`
             : ""
         }
         ${
