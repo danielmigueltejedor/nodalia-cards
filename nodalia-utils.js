@@ -136,7 +136,7 @@
       if (!raw) {
         return safeFallback;
       }
-      if (/[<>;"'{}]/.test(raw) || Array.from(raw).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127) || raw.includes("/*") || raw.includes("*/")) {
+      if (/[<>;"'{}\\]/.test(raw) || Array.from(raw).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127) || raw.includes("/*") || raw.includes("*/") || /(?:^|[^a-z-])(?:url|expression)\s*\(/i.test(raw) || /@import\b/i.test(raw)) {
         return safeFallback;
       }
       return raw;
@@ -245,7 +245,7 @@
       if (keysA.length !== keysB.length) {
         return false;
       }
-      return keysA.every((key) => deepEqual(a[key], b[key]));
+      return keysA.every((key) => Object.prototype.hasOwnProperty.call(b, key) && deepEqual(a[key], b[key]));
     }
     function mergeDeep(base, override) {
       if (Array.isArray(base)) {
@@ -462,7 +462,11 @@
       }
       const pathSeg = raw.match(/(?:^|\/)api\/webhook\/([^/?#]+)/i);
       if (pathSeg) {
-        return decodeURIComponent(pathSeg[1] ?? "");
+        try {
+          return decodeURIComponent(pathSeg[1] ?? "");
+        } catch (_err) {
+          return "";
+        }
       }
       return raw;
     }
@@ -779,7 +783,7 @@
     }
     function sanitizeActionUrl(value, options = {}) {
       const raw = String(value ?? "").trim();
-      if (!raw) {
+      if (!raw || raw.startsWith("//") || raw.startsWith("/\\") || raw.startsWith("\\") || Array.from(raw).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) {
         return "";
       }
       const allowRelative = options.allowRelative !== false;
@@ -787,7 +791,7 @@
       if (allowHash && raw.startsWith("#")) {
         return raw;
       }
-      if (allowRelative && (/^\/(?!\/)/.test(raw) || raw.startsWith("./") || raw.startsWith("../"))) {
+      if (allowRelative && (/^\/(?![/\\])/.test(raw) || raw.startsWith("./") || raw.startsWith("../"))) {
         return raw;
       }
       try {
@@ -1126,7 +1130,15 @@
         return false;
       }
       const states = hass.states;
-      return Boolean(states && typeof states === "object" && Object.keys(states).length > 0);
+      if (!states || typeof states !== "object") {
+        return false;
+      }
+      for (const key in states) {
+        if (Object.prototype.hasOwnProperty.call(states, key)) {
+          return true;
+        }
+      }
+      return false;
     }
     function isLovelaceEntityKnown(hass, entityId) {
       const id = String(entityId ?? "").trim();
@@ -1191,7 +1203,7 @@
         return null;
       }
       const cardClass = String(options.cardClass ?? "").trim();
-      const classAttr = cardClass ? ` class="${cardClass.replace(/"/g, "")}"` : "";
+      const classAttr = cardClass ? ` class="${escapeHtml(cardClass)}"` : "";
       return `<ha-card${classAttr}>${markup}</ha-card>`;
     }
     function renderLovelaceEntityGuardForEntities(hass, entityIds, options = {}) {
@@ -1209,7 +1221,7 @@
     }
     function renderEditorCollapsibleToggleHtml(options = {}) {
       const escapeHtml2 = options.escapeHtml;
-      const toggleId = String(options.toggleId ?? "").trim().replace(/"/g, "");
+      const toggleId = String(options.toggleId ?? "").trim();
       if (typeof escapeHtml2 !== "function" || !toggleId) {
         return "";
       }
@@ -1217,7 +1229,7 @@
       const showLabel = escapeHtml2(String(options.showLabel ?? "Show"));
       const hideLabel = escapeHtml2(String(options.hideLabel ?? "Hide"));
       const label = expanded ? hideLabel : showLabel;
-      return `<button type="button" class="editor-section__toggle-button" data-editor-toggle="${toggleId}" aria-expanded="${expanded ? "true" : "false"}"><ha-icon icon="${expanded ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon><span>${label}</span></button>`;
+      return `<button type="button" class="editor-section__toggle-button" data-editor-toggle="${escapeHtml2(toggleId)}" aria-expanded="${expanded ? "true" : "false"}"><ha-icon icon="${expanded ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon><span>${label}</span></button>`;
     }
     function renderEditorCollapsibleSectionHeaderHtml(options = {}) {
       const escapeHtml2 = options.escapeHtml;

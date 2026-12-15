@@ -1,4 +1,5 @@
 import type { HassEntity } from "../../core/types/home-assistant";
+import { encodeCssUrl } from "../../shared/css-url";
 
 import type { ArtworkPalette, MediaPlayerIdleArtworkConfig } from "./media-player-types";
 
@@ -355,7 +356,7 @@ export class MediaPlayerArtworkController {
     const reduceMotion = prefersReducedMotion() || options.crossfade === false;
     const duration = Math.max(0, Number(options.duration) || 500);
     host.incoming.classList.remove("is-ready");
-    host.incoming.style.backgroundImage = `url("${nextUrl.replace(/"/g, "%22")}")`;
+    host.incoming.style.backgroundImage = `url("${encodeCssUrl(nextUrl)}")`;
     host.incoming.classList.add("is-visible");
     if (reduceMotion || !this.currentUrl) {
       host.current.style.backgroundImage = host.incoming.style.backgroundImage;

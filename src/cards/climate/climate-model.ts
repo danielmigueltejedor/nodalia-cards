@@ -1,4 +1,5 @@
 import type { HassEntity, HomeAssistant } from "../../core/types/home-assistant";
+import { getCachedStaticColor, setCachedStaticColor } from "../../shared/static-color-cache";
 import { formatFiniteNumericValue, parseFiniteNumericValue } from "../../shared/numeric-values";
 import { getDateTimeFormatter } from "../../shared/date-time-format";
 export { parseSizeToPixels } from "../../shared/editor-entity-helpers";
@@ -58,6 +59,10 @@ export function resolveColorInContext(contextNode: ParentNode | null | undefined
   if (!rawValue || typeof document === "undefined") {
     return rawValue;
   }
+  const cached = getCachedStaticColor(rawValue);
+  if (cached !== undefined) {
+    return cached;
+  }
 
   const probe = document.createElement("span");
   probe.style.position = "fixed";
@@ -69,8 +74,9 @@ export function resolveColorInContext(contextNode: ParentNode | null | undefined
     ? contextNode.shadowRoot || contextNode : contextNode;
   try {
     (context || document.body || document.documentElement).appendChild(probe);
-    const resolved = getComputedStyle(probe).color;
-    return resolved || rawValue;
+    const resolved = getComputedStyle(probe).color || rawValue;
+    setCachedStaticColor(rawValue, resolved);
+    return resolved;
   } finally {
     probe.remove();
   }

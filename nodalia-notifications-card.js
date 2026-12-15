@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.7";
+  var CARD_VERSION = "3.0.8-alpha.1";
 
   // src/cards/notifications/notifications-constants.ts
   var CARD_TAG = "nodalia-notifications-card";
@@ -567,6 +567,23 @@
   // src/cards/notifications/notifications-motion.css
   var notifications_motion_default = ".notifications-footer{align-items:center;display:flex;justify-content:center;margin-top:-7px;position:relative;z-index:8}.notifications-stack-toggle{background:color-mix(in srgb,var(--primary-text-color) 12%,var(--nodalia-user-card-bg, var(--nodalia-surface-soft)));border-color:color-mix(in srgb,var(--primary-text-color) 14%,var(--nodalia-border, rgba(255, 255, 255, 0.12)));box-shadow:0 8px 18px rgba(0,0,0,0.16);gap:4px;font-size:11px;font-weight:700;height:28px;min-height:28px;padding:0 9px}.notifications-stack-toggle ha-icon{--mdc-icon-size: 16px}.notifications-card--animated.notifications-card--enter .notifications-empty-inline,.notifications-card--animated.notifications-card--enter .notification-item{animation:notifications-card-fade-up calc(var(--notifications-content-duration, 420ms) * 0.96) cubic-bezier(0.22,0.84,0.26,1) both;animation-delay:calc(70ms + (var(--notification-index, 0) * 40ms))}.notifications-card--animated.notifications-card--enter .notification-item__icon{animation:notifications-card-bubble-bloom calc(var(--notifications-content-duration, 420ms) * 0.92) cubic-bezier(0.2,0.9,0.24,1) both;animation-delay:calc(40ms + (var(--notification-index, 0) * 40ms))}.notifications-card--animated.notifications-card--enter .notification-item__title,.notifications-card--animated.notifications-card--enter .notification-item__message,.notifications-card--animated.notifications-card--enter .notification-item__actions{animation:notifications-card-fade-up calc(var(--notifications-content-duration, 420ms) * 0.72) cubic-bezier(0.22,0.84,0.26,1) both;animation-delay:calc(92ms + (var(--notification-index, 0) * 40ms))}.notifications-card--animated.notifications-card--enter .notification-item__chip{animation:notifications-card-chip-pop calc(var(--notifications-content-duration, 420ms) * 0.58) cubic-bezier(0.18,0.9,0.22,1.18) both;animation-delay:calc(116ms + (var(--notification-index, 0) * 40ms))}.notifications-card--animated.notifications-card--stack-expand .notifications-list,.notifications-card--animated.notifications-card--stack-collapse-final .notifications-list{animation:notifications-stack-reflow calc(var(--notifications-content-duration, 420ms) * 0.72) cubic-bezier(0.18,0.9,0.22,1.08) both}.notifications-card--animated.notifications-card--stack-expand .notification-item{animation:notifications-card-item-rise calc(var(--notifications-content-duration, 420ms) * 0.74) cubic-bezier(0.18,0.9,0.22,1.08) both;animation-delay:calc(var(--notification-index, 0) * 34ms)}.notifications-card--animated.notifications-card--stack-collapse .notification-item--collapsing-tail{animation:notifications-stack-tail-out calc(var(--notifications-content-duration, 420ms) * 0.62) cubic-bezier(0.22,0.84,0.26,1) both;animation-delay:calc(var(--notification-exit-index, 0) * 28ms);transform-origin:center top}.notifications-card--animated.notifications-card--stack-collapse-final .notification-stack-card,.notifications-card--animated.notifications-card--stack-collapse-final .notifications-stack-toggle{animation:notifications-stack-collapse calc(var(--notifications-content-duration, 420ms) * 0.66) cubic-bezier(0.22,0.84,0.26,1) both}.notifications-card--animated .notifications-stack-toggle.is-pressing,.notifications-card--animated .notification-item__dismiss.is-pressing,.notifications-card--animated .notification-item__action.is-pressing{animation:notifications-button-bounce var(--notifications-button-bounce-duration, 320ms) cubic-bezier(0.2,0.9,0.25,1.35) both}@keyframes notifications-card-fade-up{0%{opacity:0;transform:translateY(12px) scale(0.97)}100%{opacity:1;transform:translateY(0) scale(1)}}@keyframes notifications-card-item-rise{0%{opacity:0;transform:translateY(8px) scale(0.94)}62%{opacity:1;transform:translateY(0) scale(1.018)}100%{opacity:1;transform:translateY(0) scale(1)}}@keyframes notifications-card-chip-pop{0%{opacity:0;transform:translateY(-4px) scale(0.86)}70%{opacity:1;transform:translateY(1px) scale(1.05)}100%{opacity:1;transform:translateY(0) scale(1)}}@keyframes notifications-card-bubble-bloom{0%{opacity:0;transform:scale(0.92)}58%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}@keyframes notifications-stack-reflow{0%{opacity:0.7;transform:translateY(-6px) scaleY(0.985)}100%{opacity:1;transform:translateY(0) scaleY(1)}}@keyframes notifications-stack-collapse{0%{opacity:0;transform:translateY(8px) scale(0.94)}100%{opacity:1;transform:translateY(0) scale(1)}}@keyframes notifications-stack-tail-out{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-10px) scale(0.965)}}@keyframes notifications-button-bounce{0%{transform:scale(1)}45%{transform:scale(0.94)}100%{transform:scale(1)}}";
 
+  // src/shared/date-time-format.ts
+  var CACHE_LIMIT = 48;
+  var dateTimeFormatterCache = /* @__PURE__ */ new Map();
+  function getDateTimeFormatter(locale, options) {
+    const key = `${String(locale || "default")}|${JSON.stringify(options)}`;
+    let formatter = dateTimeFormatterCache.get(key);
+    if (!formatter) {
+      formatter = new Intl.DateTimeFormat(locale, options);
+      dateTimeFormatterCache.set(key, formatter);
+      if (dateTimeFormatterCache.size > CACHE_LIMIT) {
+        const oldest = dateTimeFormatterCache.keys().next().value;
+        if (oldest !== void 0) dateTimeFormatterCache.delete(oldest);
+      }
+    }
+    return formatter;
+  }
+
   // src/shared/editor-array-paths.ts
   var isObject2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   var isUnsafeConfigPathKey2 = (key) => key === "__proto__" || key === "constructor" || key === "prototype";
@@ -989,12 +1006,20 @@
     const changed = Date.parse(stateObj?.last_changed || stateObj?.last_updated || "");
     return Number.isFinite(changed) ? (Date.now() - changed) / 6e4 : 0;
   }
+  var cachedNotificationNumberFormatter = null;
+  var NOTIFICATION_TIME_OPTIONS = {
+    hour: "2-digit",
+    minute: "2-digit"
+  };
   function formatNumber(value, unit = "") {
     const number = parseFiniteNumericValue(value);
     if (number === null) {
       return "";
     }
-    const formatted = new Intl.NumberFormat(void 0, { maximumFractionDigits: 1 }).format(number);
+    if (!cachedNotificationNumberFormatter) {
+      cachedNotificationNumberFormatter = new Intl.NumberFormat(void 0, { maximumFractionDigits: 1 });
+    }
+    const formatted = cachedNotificationNumberFormatter.format(number);
     return `${formatted}${unit || ""}`;
   }
   function calendarEventDate(value) {
@@ -1022,10 +1047,7 @@
     if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
       return "";
     }
-    return new Intl.DateTimeFormat(void 0, {
-      hour: "2-digit",
-      minute: "2-digit"
-    }).format(date);
+    return getDateTimeFormatter(void 0, NOTIFICATION_TIME_OPTIONS).format(date);
   }
   function normalizeCalendarFetchResult(raw) {
     if (Array.isArray(raw)) {
@@ -1683,7 +1705,10 @@
         this._syncSharedDismissedFromHass();
         const nextSignature = this._getRenderSignature(hass);
         if (this.shadowRoot?.firstChild && nextSignature === this._lastRenderSignature) {
-          this._scheduleBackgroundMobileSync(this._pendingBackgroundMobileSync ? 0 : 320);
+          const nativeHealthFresh = Boolean(this._lastBackgroundMobileNativeSignature) && Date.now() - this._lastBackgroundMobileNativeCheckAt < BACKGROUND_MOBILE_NATIVE_HEALTH_TTL_MS;
+          if (this._pendingBackgroundMobileSync || !nativeHealthFresh) {
+            this._scheduleBackgroundMobileSync(this._pendingBackgroundMobileSync ? 0 : 320);
+          }
           return;
         }
         this._refreshCalendarEventsSoon();

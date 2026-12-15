@@ -223,28 +223,28 @@
     const accentWeight = shouldDarkenBubbleIconGlyph(state, accent) ? 42 : 72;
     return `color-mix(in srgb, ${accent} ${accentWeight}%, var(--primary-text-color))`;
   }
+  var LEGACY_FLAT_BACKGROUNDS = /* @__PURE__ */ new Set([
+    "var(--ha-card-background)",
+    "var(--card-background-color)",
+    "var(--paper-card-background-color)",
+    "#fff",
+    "#ffffff",
+    "rgb(255,255,255)",
+    "rgba(255,255,255,1)",
+    "rgba(255,255,255,0.05)",
+    "rgba(255,255,255,.05)",
+    "rgba(255,255,255,0.06)",
+    "rgba(255,255,255,.06)",
+    "rgba(255,255,255,0.08)",
+    "rgba(255,255,255,.08)",
+    "color-mix(insrgb,var(--primary-text-color)5%,transparent)",
+    "color-mix(insrgb,var(--primary-text-color)6%,transparent)",
+    "color-mix(insrgb,var(--primary-text-color)8%,transparent)"
+  ]);
   function normalizeNeutralBubbleBackground(value, fallback = "color-mix(in srgb, var(--primary-text-color) 6%, transparent)") {
     const raw = String(value ?? "").trim();
     const compact = raw.toLowerCase().replace(/\s+/g, "");
-    const legacyFlatBackgrounds = /* @__PURE__ */ new Set([
-      "var(--ha-card-background)",
-      "var(--card-background-color)",
-      "var(--paper-card-background-color)",
-      "#fff",
-      "#ffffff",
-      "rgb(255,255,255)",
-      "rgba(255,255,255,1)",
-      "rgba(255,255,255,0.05)",
-      "rgba(255,255,255,.05)",
-      "rgba(255,255,255,0.06)",
-      "rgba(255,255,255,.06)",
-      "rgba(255,255,255,0.08)",
-      "rgba(255,255,255,.08)",
-      "color-mix(insrgb,var(--primary-text-color)5%,transparent)",
-      "color-mix(insrgb,var(--primary-text-color)6%,transparent)",
-      "color-mix(insrgb,var(--primary-text-color)8%,transparent)"
-    ]);
-    return !raw || legacyFlatBackgrounds.has(compact) ? fallback : raw;
+    return !raw || LEGACY_FLAT_BACKGROUNDS.has(compact) ? fallback : raw;
   }
   var bubbleContrast = {
     resolveEditorColorValue,

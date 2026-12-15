@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.7";
+  var CARD_VERSION = "3.0.8-alpha.1";
 
   // src/cards/entity/entity-constants.ts
   var CARD_TAG = "nodalia-entity-card";
@@ -1605,18 +1605,23 @@
         const aq = this._config?.air_quality || {};
         const aqParts = AIR_QUALITY_METRIC_KEYS.map((key) => {
           const metricEntity = entityScalar(aq[key]);
-          const metricState = metricEntity ? hass?.states?.[metricEntity] : null;
+          if (!metricEntity) {
+            return `${key}====`;
+          }
+          const metricState = hass?.states?.[metricEntity];
           return [
             key,
             metricEntity,
             String(metricState?.state ?? ""),
             String(metricState?.last_updated || metricState?.last_changed || ""),
-            JSON.stringify(metricState?.attributes ?? {})
+            metricState?.attributes ? JSON.stringify(metricState.attributes) : "{}"
           ].join("=");
         });
-        const overviewParts = ["battery", "network"].flatMap((layout) => (this._config?.[layout]?.entities || []).map((item, index) => {
+        const batteryEntities = this._config?.battery?.entities || [];
+        const networkEntities = this._config?.network?.entities || [];
+        const overviewParts = batteryEntities.length || networkEntities.length ? ["battery", "network"].flatMap((layout) => (this._config?.[layout]?.entities || []).map((item, index) => {
           const overviewState = item.entity ? hass?.states?.[item.entity] : null;
-          const attrs2 = overviewState?.attributes || {};
+          const overviewAttrs = overviewState?.attributes || {};
           return [
             layout,
             index,
@@ -1625,12 +1630,12 @@
             item.icon,
             item.role || "",
             String(overviewState?.state ?? ""),
-            String(attrs2.battery_level ?? attrs2.battery ?? ""),
-            String(attrs2.unit_of_measurement ?? ""),
+            String(overviewAttrs.battery_level ?? overviewAttrs.battery ?? ""),
+            String(overviewAttrs.unit_of_measurement ?? ""),
             String(overviewState?.last_updated || overviewState?.last_changed || ""),
-            JSON.stringify(attrs2)
+            overviewState?.attributes ? JSON.stringify(overviewAttrs) : "{}"
           ].join("=");
-        }));
+        })) : [];
         return [
           `l:${window.NodaliaI18n?.resolveLanguage?.(hass, this._config?.language)}`,
           `e:${entityId}`,

@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.7";
+  var CARD_VERSION = "3.0.8-alpha.1";
 
   // src/cards/person/person-constants.ts
   var CARD_TAG = "nodalia-person-card";
@@ -734,29 +734,40 @@
       }
       _getMatchingZoneState(state) {
         const target = normalizeTextKey(state?.state);
-        if (!target || !this._hass?.states) {
+        const states = this._hass?.states;
+        if (!target || !states) {
           return null;
         }
         if (this._cachedZoneTarget === target) {
           if (this._cachedZoneEntityId) {
-            const cachedZone = this._hass.states[this._cachedZoneEntityId] || null;
+            const cachedZone = states[this._cachedZoneEntityId] || null;
             const cachedObjectId = this._cachedZoneEntityId.split(".")[1] || "";
             if (cachedZone && (normalizeTextKey(cachedObjectId) === target || normalizeTextKey(cachedZone.attributes.friendly_name) === target)) {
               return cachedZone;
             }
           }
         }
-        const zoneEntry = Object.entries(this._hass.states).find(([entityId, entityState]) => {
-          if (!entityId.startsWith("zone.")) {
-            return false;
+        let matchedId = "";
+        let matchedState = null;
+        for (const entityId in states) {
+          if (!entityId.startsWith("zone.") || !Object.prototype.hasOwnProperty.call(states, entityId)) {
+            continue;
+          }
+          const entityState = states[entityId];
+          if (!entityState) {
+            continue;
           }
           const objectId = entityId.split(".")[1] || "";
-          const friendlyName = String(entityState?.attributes?.friendly_name || "").trim();
-          return normalizeTextKey(objectId) === target || normalizeTextKey(friendlyName) === target;
-        });
+          const friendlyName = String(entityState.attributes?.friendly_name || "").trim();
+          if (normalizeTextKey(objectId) === target || normalizeTextKey(friendlyName) === target) {
+            matchedId = entityId;
+            matchedState = entityState;
+            break;
+          }
+        }
         this._cachedZoneTarget = target;
-        this._cachedZoneEntityId = zoneEntry ? zoneEntry[0] : "";
-        return zoneEntry?.[1] || null;
+        this._cachedZoneEntityId = matchedId;
+        return matchedState;
       }
       _getBadgeDescriptor(state) {
         if (this._config?.show_zone_badge === false) {

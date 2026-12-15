@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.7";
+  var CARD_VERSION = "3.0.8-alpha.1";
 
   // src/cards/news/news-constants.ts
   var CARD_TAG = "nodalia-news-card";
@@ -261,11 +261,11 @@
     return isObject(value) && newsTextFields.every((key) => typeof value[key] === "string") && typeof value.hasUrl === "boolean" && (value.publishedMs === null || typeof value.publishedMs === "number" && dateTimestamp(value.publishedMs) !== null) && (!value.url || isSafeHttpUrl(value.url)) && (!value.image || isSafeHttpUrl(value.image));
   }
   function escapeHtml(text) {
-    return String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function isSafeHttpUrl(url) {
     const raw = String(url ?? "").trim();
-    if (!raw) {
+    if (!raw || raw.startsWith("//") || raw.startsWith("/\\") || Array.from(raw).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) {
       return false;
     }
     try {
@@ -277,7 +277,19 @@
     }
   }
   function sanitizeImageUrl(url) {
-    return isSafeHttpUrl(url) ? String(url).trim() : "";
+    const raw = String(url ?? "").trim();
+    if (!isSafeHttpUrl(raw)) {
+      return "";
+    }
+    if (/^\/(?![/\\])/.test(raw)) {
+      return raw;
+    }
+    try {
+      const base = typeof window !== "undefined" && window.location?.origin ? window.location.origin : void 0;
+      return (base ? new URL(raw, base) : new URL(raw)).toString();
+    } catch (_err) {
+      return "";
+    }
   }
   function pickFirstString(source, keys) {
     if (!isObject(source)) {
@@ -478,9 +490,15 @@
     const hasAnySourceState = sourceStates.some(Boolean);
     if (!hasAnySourceState) {
       const states = hass.states;
-      const statesPopulated = Boolean(
-        states && typeof states === "object" && Object.keys(states).length > 0
-      );
+      let statesPopulated = false;
+      if (states && typeof states === "object") {
+        for (const key in states) {
+          if (Object.prototype.hasOwnProperty.call(states, key)) {
+            statesPopulated = true;
+            break;
+          }
+        }
+      }
       if (!statesPopulated && !isLovelaceHassStatesHydrated(hass)) {
         return { hasSources: true, unavailable: false, loading: true };
       }

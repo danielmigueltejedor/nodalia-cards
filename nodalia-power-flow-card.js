@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.7";
+  var CARD_VERSION = "3.0.8-alpha.1";
 
   // src/cards/power-flow/power-flow-constants.ts
   var CARD_TAG = "nodalia-power-flow-card";
@@ -1323,10 +1323,14 @@
         return darken ? `color-mix(in srgb, var(--primary-text-color) 56%, ${accent})` : defaultColor;
       }
       _navigate(path) {
-        if (!path) {
+        const target = window.NodaliaUtils?.sanitizeActionUrl?.(path, {
+          allowRelative: true,
+          allowHash: true
+        }) || "";
+        if (!target || /^(?:https?:)?\/\//i.test(target)) {
           return;
         }
-        window.history.pushState(null, "", path);
+        window.history.pushState(null, "", target);
         window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
       }
       _getNodeSourceState(source) {
@@ -1653,7 +1657,8 @@
           dirty = true;
         }
         if (dirty || !this._trackedEntitiesStamp) {
-          this._trackedEntitiesStamp = this._buildTrackedEntitiesStamp(hass);
+          const revisions = this._trackedEntityRevision;
+          this._trackedEntitiesStamp = ids.map((entityId) => `${entityId}:${revisions.get(entityId) ?? ""}`).join("|");
         }
       }
       _getLayoutConfigStamp() {

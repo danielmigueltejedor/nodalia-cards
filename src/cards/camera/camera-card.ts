@@ -30,6 +30,7 @@ import {
 } from "./camera-helpers";
 
 import type { HomeAssistant, HassEntity } from "../../core/types/home-assistant";
+import { getDateTimeFormatter } from "../../shared/date-time-format";
 import { invokeHassService } from "../../shared/home-assistant-services";
 import { isLovelaceEditorElement } from "../../shared/card-elements";
 import type { LovelaceEditorElement } from "../../shared/card-elements";
@@ -457,7 +458,7 @@ class NodaliaCameraCard extends HTMLElement {
       if (Number.isNaN(date.getTime())) {
         return "";
       }
-      return new Intl.DateTimeFormat(locale, {
+      return getDateTimeFormatter(locale, {
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",

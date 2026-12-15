@@ -1,4 +1,5 @@
 import cardFocusStyles from "../../shared/card-focus.css";
+import { encodeCssUrl } from "../../shared/css-url";
 import roomMetricStyles from "./room-summary-metrics.css";
 import {
   EDITOR_TAG,
@@ -226,9 +227,8 @@ class NodaliaRoomSummaryCard extends HTMLElement {
     return String(text).replace(/\{(\w+)\}/g, (_, t) => String(values[t] ?? ""));
   }
 
-  _getRenderSignature(hass = this._hass) {
-    const config = normalizeConfig(this._config);
-    const ids = [
+  _trackedEntityIds(config: RoomConfig) {
+    return [...new Set([
       config.temperature, config.humidity, config.presence, config.climate,
       config.camera, config.power, config.air_quality,
       ...hubMediaPlayerIds(config), ...(config.lights || []), ...(config.covers || []),
@@ -236,8 +236,13 @@ class NodaliaRoomSummaryCard extends HTMLElement {
       ...(config.humidifiers || []), ...(config.others || []),
       ...(config.locks || []), ...(config.doors || []),
       ...(config.windows || []), ...(config.alerts || []), ...(config.alarms || []),
-    ].filter(Boolean);
-    const states = [...new Set(ids)].map(id => {
+    ].filter(Boolean))];
+  }
+
+  _getRenderSignature(hass = this._hass) {
+    const config = this._config || normalizeConfig({});
+    const ids = this._trackedEntityIds(config);
+    const states = ids.map(id => {
       const state = hass?.states?.[id];
       return state ? JSON.stringify([id, state.state, state.last_updated || state.last_changed, state.attributes]) : `${id}:missing`;
     }).join("|");
@@ -1263,7 +1268,7 @@ class NodaliaRoomSummaryCard extends HTMLElement {
     const image = collapsed ? "" : window.NodaliaUtils?.sanitizeActionUrl?.(config.image, { allowRelative: true }) || "";
     const contextual = this._getContextualActions(summary, config);
     const homeClass = image ? "room-hub__home room-hub__home--image" : "room-hub__home";
-    const homeStyle = image ? ` style="--room-hub-bg-image:url('${escapeHtml(image)}')"` : "";
+    const homeStyle = image ? ` style="--room-hub-bg-image:url('${escapeHtml(encodeCssUrl(image))}')"` : "";
     return `<div class="${homeClass}"${homeStyle}>
       <div class="room-hub__context-actions" data-hub-context-actions${contextual.length ? "" : " hidden"}>
         ${this._renderHubContextActions(contextual)}

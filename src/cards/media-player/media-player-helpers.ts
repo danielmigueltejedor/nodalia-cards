@@ -1,4 +1,5 @@
 export { resolveEditorColorValue, formatEditorHexChannel, formatEditorColorFromHex, getEditorColorModel } from "../../shared/editor-color";
+import { getCachedStaticColor, setCachedStaticColor } from "../../shared/static-color-cache";
 import { isObject } from "./media-player-runtime";
 import type { HassEntity, HomeAssistant } from "../../core/types/home-assistant";
 import { compactConfig as compactEditorValues } from "../../shared/config-values";
@@ -89,6 +90,10 @@ export function resolveColorInContext(contextNode: Pick<HTMLElement, "shadowRoot
   if (!rawValue || typeof document === "undefined") {
     return "";
   }
+  const cached = getCachedStaticColor(rawValue);
+  if (cached !== undefined) {
+    return cached;
+  }
 
   const probe = document.createElement("span");
   probe.style.position = "fixed";
@@ -97,6 +102,7 @@ export function resolveColorInContext(contextNode: Pick<HTMLElement, "shadowRoot
   probe.style.color = "";
   probe.style.color = rawValue;
   if (!probe.style.color) {
+    setCachedStaticColor(rawValue, rawValue);
     return rawValue;
   }
 
@@ -105,7 +111,9 @@ export function resolveColorInContext(contextNode: Pick<HTMLElement, "shadowRoot
     : document.body || document.documentElement;
   root.appendChild(probe);
   try {
-    return getComputedStyle(probe).color || rawValue;
+    const resolved = getComputedStyle(probe).color || rawValue;
+    setCachedStaticColor(rawValue, resolved);
+    return resolved;
   } finally {
     probe.remove();
   }

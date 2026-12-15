@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.7";
+  var CARD_VERSION = "3.0.8-alpha.1";
 
   // src/cards/room-summary/room-summary-constants.ts
   var CARD_TAG = "nodalia-room-summary-card";
@@ -576,6 +576,26 @@
   // src/shared/card-focus.css
   var card_focus_default = "[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}";
 
+  // src/shared/css-url.ts
+  var CSS_URL_UNSAFE_CHARS = /* @__PURE__ */ new Set(['"', "'", "(", ")", "\\"]);
+  function encodeCssUrl(rawUrl) {
+    const value = String(rawUrl ?? "").trim();
+    if (!value) {
+      return "";
+    }
+    let encoded = "";
+    for (let index = 0; index < value.length; index += 1) {
+      const char = value[index] ?? "";
+      const code = value.charCodeAt(index);
+      if (code <= 32 || code === 127 || CSS_URL_UNSAFE_CHARS.has(char)) {
+        encoded += `%${code.toString(16).toUpperCase().padStart(2, "0")}`;
+      } else {
+        encoded += char;
+      }
+    }
+    return encoded;
+  }
+
   // src/cards/room-summary/room-summary-metrics.css
   var room_summary_metrics_default = ".room-hub__metric-bubble:active{transform:scale(0.97)}.room-hub__metric-bubble--temperature{background:color-mix(in srgb,var(--warning-color, #f6b73c) 18%,var(--ha-card-background));border-color:color-mix(in srgb,var(--warning-color, #f6b73c) 28%,transparent);color:color-mix(in srgb,var(--warning-color, #f6b73c) 88%,var(--primary-text-color))}.room-hub__metric-bubble--humidity{background:color-mix(in srgb,#5aa7ff 18%,var(--ha-card-background));border-color:color-mix(in srgb,#5aa7ff 28%,transparent);color:color-mix(in srgb,#5aa7ff 88%,var(--primary-text-color))}.room-hub__metric-bubble--presence-occupied{background:color-mix(in srgb,var(--success-color, #4caf50) 18%,var(--ha-card-background));border-color:color-mix(in srgb,var(--success-color, #4caf50) 28%,transparent);color:color-mix(in srgb,var(--success-color, #4caf50) 88%,var(--primary-text-color))}.room-hub__metric-bubble--presence-vacant{background:color-mix(in srgb,var(--primary-text-color) 8%,var(--ha-card-background));border-color:color-mix(in srgb,var(--primary-text-color) 12%,transparent);color:var(--secondary-text-color)}.room-hub__metric-bubble--power{background:color-mix(in srgb,var(--warning-color, #f6b73c) 16%,var(--ha-card-background));border-color:color-mix(in srgb,var(--warning-color, #f6b73c) 24%,transparent);color:color-mix(in srgb,var(--warning-color, #f6b73c) 86%,var(--primary-text-color))}.room-hub__metric-bubble--air{background:color-mix(in srgb,#7c9cff 16%,var(--ha-card-background));border-color:color-mix(in srgb,#7c9cff 24%,transparent);color:color-mix(in srgb,#7c9cff 86%,var(--primary-text-color))}.room-hub__metric-bubble--camera{background:color-mix(in srgb,var(--primary-text-color) 8%,var(--ha-card-background));border-color:color-mix(in srgb,var(--primary-text-color) 12%,transparent);color:var(--primary-text-color)}.room-hub__metric-bubble--camera-offline,.room-hub__metric-bubble--security{background:color-mix(in srgb,var(--warning-color,#f59e0b) 16%,var(--ha-card-background));border-color:color-mix(in srgb,var(--warning-color,#f59e0b) 26%,transparent);color:var(--warning-color,#f59e0b)}.room-hub__context-actions{display:flex;flex-wrap:wrap;gap:8px}.room-hub__context-actions[hidden]{display:none}";
 
@@ -782,9 +802,8 @@
         const text = raw ?? fallback;
         return String(text).replace(/\{(\w+)\}/g, (_, t) => String(values[t] ?? ""));
       }
-      _getRenderSignature(hass = this._hass) {
-        const config = normalizeConfig(this._config);
-        const ids = [
+      _trackedEntityIds(config) {
+        return [...new Set([
           config.temperature,
           config.humidity,
           config.presence,
@@ -804,8 +823,12 @@
           ...config.windows || [],
           ...config.alerts || [],
           ...config.alarms || []
-        ].filter(Boolean);
-        const states = [...new Set(ids)].map((id) => {
+        ].filter(Boolean))];
+      }
+      _getRenderSignature(hass = this._hass) {
+        const config = this._config || normalizeConfig({});
+        const ids = this._trackedEntityIds(config);
+        const states = ids.map((id) => {
           const state = hass?.states?.[id];
           return state ? JSON.stringify([id, state.state, state.last_updated || state.last_changed, state.attributes]) : `${id}:missing`;
         }).join("|");
@@ -1765,7 +1788,7 @@
         const image = collapsed ? "" : window.NodaliaUtils?.sanitizeActionUrl?.(config.image, { allowRelative: true }) || "";
         const contextual = this._getContextualActions(summary, config);
         const homeClass = image ? "room-hub__home room-hub__home--image" : "room-hub__home";
-        const homeStyle = image ? ` style="--room-hub-bg-image:url('${escapeHtml(image)}')"` : "";
+        const homeStyle = image ? ` style="--room-hub-bg-image:url('${escapeHtml(encodeCssUrl(image))}')"` : "";
         return `<div class="${homeClass}"${homeStyle}>
       <div class="room-hub__context-actions" data-hub-context-actions${contextual.length ? "" : " hidden"}>
         ${this._renderHubContextActions(contextual)}

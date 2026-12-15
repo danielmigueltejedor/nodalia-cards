@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.7";
+  var CARD_VERSION = "3.0.8-alpha.1";
 
   // src/cards/navigation/navigation-constants.ts
   var CARD_TAG = "nodalia-navigation-bar";
@@ -394,6 +394,26 @@
 
   // src/shared/card-focus.css
   var card_focus_default = "[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}";
+
+  // src/shared/css-url.ts
+  var CSS_URL_UNSAFE_CHARS = /* @__PURE__ */ new Set(['"', "'", "(", ")", "\\"]);
+  function encodeCssUrl(rawUrl) {
+    const value = String(rawUrl ?? "").trim();
+    if (!value) {
+      return "";
+    }
+    let encoded = "";
+    for (let index = 0; index < value.length; index += 1) {
+      const char = value[index] ?? "";
+      const code = value.charCodeAt(index);
+      if (code <= 32 || code === 127 || CSS_URL_UNSAFE_CHARS.has(char)) {
+        encoded += `%${code.toString(16).toUpperCase().padStart(2, "0")}`;
+      } else {
+        encoded += char;
+      }
+    }
+    return encoded;
+  }
 
   // src/shared/url-query.ts
   function appendUrlQueryParam(url, key, value, replaceExisting = false) {
@@ -1497,10 +1517,14 @@
         return defaultAction;
       }
       _navigate(path) {
-        if (!path) {
+        const target = window.NodaliaUtils?.sanitizeActionUrl?.(navText(path), {
+          allowRelative: true,
+          allowHash: true
+        }) || "";
+        if (!target || /^(?:https?:)?\/\//i.test(target)) {
           return;
         }
-        window.history.pushState(null, "", navText(path));
+        window.history.pushState(null, "", target);
         window.dispatchEvent(new Event("location-changed"));
       }
       _callService(action) {
@@ -2688,7 +2712,7 @@
         class="media-player-card ${albumCoverBackground ? "has-album-background" : ""}${albumCoverBlur ? " has-album-background--blur" : albumCoverBackground ? " has-album-background--immersive" : ""}${animateCardEntrance ? " media-player-card--entering" : ""}"
         data-media-card-index="${this._activeMediaPlayerIndex}"
       >
-        ${albumCoverBackground ? `<div class="media-player__album-bg" style="background-image:url('${escapeHtml(artwork)}');"></div>` : ""}
+        ${albumCoverBackground ? `<div class="media-player__album-bg" style="background-image:url('${escapeHtml(encodeCssUrl(artwork))}');"></div>` : ""}
         ${progress !== null ? `
               <div class="media-player__progress">
                 <span class="media-player__progress-fill" style="width:${progress.percent}%"></span>

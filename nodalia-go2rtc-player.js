@@ -995,8 +995,9 @@ const NodaliaGo2RTCPlayer = class extends HTMLElement {
         if (this._video && this._video.currentTime < end - 5) {
           this._video.currentTime = end - 1;
         }
-        if (trimBefore > sourceBuffer.buffered.start(0) && !this._bufferQueue.length) {
-          sourceBuffer.remove(sourceBuffer.buffered.start(0), trimBefore);
+        const start = sourceBuffer.buffered.start(0);
+        if (trimBefore > start && (!this._bufferQueue.length || end - start > 30)) {
+          sourceBuffer.remove(start, trimBefore);
           return;
         }
       }
@@ -1023,17 +1024,22 @@ const NodaliaGo2RTCPlayer = class extends HTMLElement {
       if (message.type !== "hls") {
         return;
       }
-      const sourceUrl = new URL(this._source);
-      sourceUrl.protocol = sourceUrl.protocol === "wss:" ? "https:" : "http:";
-      sourceUrl.pathname = `${sourceUrl.pathname.replace(/\/ws$/, "")}/hls/`;
-      sourceUrl.search = "";
-      const playlist = String(message.value || "").replaceAll("hls/", sourceUrl.toString());
-      this._stopAudioPrime();
-      this._connectElementAudioOutput();
-      this._playbackStream = null;
-      video.srcObject = null;
-      video.src = `data:application/vnd.apple.mpegurl;base64,${window.btoa(playlist)}`;
-      void this._play();
+      try {
+        const sourceUrl = new URL(this._source);
+        sourceUrl.protocol = sourceUrl.protocol === "wss:" ? "https:" : "http:";
+        sourceUrl.pathname = `${sourceUrl.pathname.replace(/\/ws$/, "")}/hls/`;
+        sourceUrl.search = "";
+        const playlist = String(message.value || "").replaceAll("hls/", sourceUrl.toString());
+        const encoded = typeof TextEncoder === "function" ? window.btoa(Array.from(new TextEncoder().encode(playlist), (byte) => String.fromCharCode(byte)).join("")) : window.btoa(playlist);
+        this._stopAudioPrime();
+        this._connectElementAudioOutput();
+        this._playbackStream = null;
+        video.srcObject = null;
+        video.src = `data:application/vnd.apple.mpegurl;base64,${encoded}`;
+        void this._play();
+      } catch (error) {
+        this._fallback(error);
+      }
     });
     this._send({ type: "hls", value: this._supportedCodecs((type) => video.canPlayType(type)) });
   }
