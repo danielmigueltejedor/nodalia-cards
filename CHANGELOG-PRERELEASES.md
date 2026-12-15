@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **News Card:** escape single quotes (`&#39;`) in `escapeHtml`, reject protocol-relative and control-character URLs in `isSafeHttpUrl`, and return normalized safe URLs from `sanitizeImageUrl`.
 - **Navigation Bar & Power Flow:** sanitize target paths in `_navigate` before calling `history.pushState`, blocking cross-origin, protocol-relative, and unsafe scheme URLs.
 - **Shared Utils:** HTML-escape class/toggle attributes in entity-guard and collapsible-toggle markup, and guard `decodeURIComponent` in webhook URL normalization against malformed `%` sequences.
+- **Dependencies:** bump `minimatch` (`>=11.0.8`) and `cross-spawn` (`>=7.1.1`) overrides to resolve all five open Dependabot security advisories.
 
 ### Fixed
 
