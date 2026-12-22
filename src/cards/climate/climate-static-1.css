@@ -14,30 +14,30 @@
         }
 
         .climate-schedule-expanded__backdrop {
-          -webkit-backdrop-filter: blur(12px);
-          backdrop-filter: blur(12px);
-          background: rgba(0, 0, 0, 0.32);
+          -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(16px);
+          background: rgba(8, 10, 16, 0.44);
           inset: 0;
           position: absolute;
         }
 
         .climate-schedule-expanded__panel {
           background:
-            linear-gradient(180deg, color-mix(in srgb, var(--climate-schedule-accent) 18%, rgba(255, 255, 255, 0.08)), rgba(255, 255, 255, 0.02)),
-            color-mix(in srgb, var(--ha-card-background, var(--card-background-color)) 94%, rgba(255, 255, 255, 0.02));
-          border: 1px solid color-mix(in srgb, var(--climate-schedule-accent) 34%, color-mix(in srgb, var(--primary-text-color) 9%, transparent));
-          border-radius: 16px;
-          box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+            radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--climate-schedule-accent) 16%, transparent) 0%, transparent 48%),
+            var(--ha-card-background, var(--card-background-color, #1d212b));
+          border: 0;
+          border-radius: 26px;
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36), inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           color: var(--primary-text-color);
           display: grid;
-          gap: 12px;
+          gap: 14px;
           isolation: isolate;
           left: 50%;
           max-height: min(92vh, 920px);
           max-height: min(92dvh, 920px);
           max-width: min(calc(100vw - 24px), 920px);
           overflow: hidden;
-          padding: 14px;
+          padding: 20px;
           position: absolute;
           top: 50%;
           transform: translate(-50%, -50%);
@@ -74,18 +74,19 @@
         .climate-schedule-expanded__close {
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
-          color: var(--secondary-text-color);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
           flex: 0 0 auto;
-          height: 32px;
+          height: 34px;
           justify-content: center;
           margin: 0;
           padding: 0;
-          width: 32px;
+          width: 34px;
         }
 
         .climate-schedule-expanded__close ha-icon {
@@ -192,18 +193,18 @@
         .climate-schedule-agenda__day-add {
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: 999px;
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
-          height: 30px;
+          height: 32px;
           justify-content: center;
           justify-self: end;
           margin: 0;
           padding: 0;
-          width: 30px;
+          width: 32px;
         }
 
         .climate-schedule-agenda__day-add ha-icon {
@@ -217,9 +218,9 @@
         }
 
         .climate-schedule-agenda__track {
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
+          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          border: 0;
+          border-radius: 16px;
           height: 56px;
           overflow: hidden;
           position: relative;

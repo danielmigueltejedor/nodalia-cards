@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/scenes/scenes-constants.ts
   var CARD_TAG = "nodalia-scenes-card";
@@ -187,7 +187,7 @@
       accent: DEFAULT_SCENE_ACCENT,
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "14px",
@@ -1021,11 +1021,9 @@
         const accentColor = singleEntry?.accent || styles.accent;
         const singlePresentation = singleEntry ? this._getSceneTilePresentation(singleEntry, styles, "single") : null;
         const chipBorderRadius = escapeHtml(styles.chip_border_radius);
-        const configuredBorder = String(styles.card.border || "").trim();
-        const defaultBorder = String(DEFAULT_CONFIG.styles.card.border || "").trim();
         const cardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, color-mix(in srgb, ${accentColor} 6%, transparent) 48%, transparent 100%), ${styles.card.background}`;
-        const cardBorder = !configuredBorder || configuredBorder === defaultBorder ? `1px solid color-mix(in srgb, ${accentColor} 20%, var(--divider-color))` : configuredBorder;
-        const cardShadow = `${styles.card.box_shadow}, 0 18px 36px color-mix(in srgb, ${accentColor} 10%, rgba(0, 0, 0, 0.18))`;
+        const cardBorder = styles.card.border;
+        const cardShadow = `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
         const tileBorderRadius = styles.button.border_radius;
         const tileMinHeight = styles.button.min_height;
         if (shouldAnimate) {
@@ -1216,12 +1214,20 @@
 
         .scenes-card__tile-ambient {
           background:
-            radial-gradient(ellipse 90% 70% at 18% 8%, color-mix(in srgb, var(--scene-accent) 42%, transparent), transparent 68%),
-            radial-gradient(ellipse 70% 55% at 92% 88%, color-mix(in srgb, var(--scene-accent) 22%, transparent), transparent 72%);
+            radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--scene-accent) 24%, transparent), transparent 72%);
           inset: 0;
           pointer-events: none;
           position: absolute;
           z-index: 1;
+        }
+
+        .scenes-card__tile--grid .scenes-card__tile-hint {
+          display: none;
+        }
+
+        .scenes-card__tile--grid .scenes-card__tile-copy {
+          align-items: center;
+          text-align: center;
         }
 
         .scenes-card__tile-shimmer {

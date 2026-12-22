@@ -5,7 +5,7 @@
   var DEFAULT_LOCK_STYLES = {
     card: {
       background: "var(--ha-card-background, var(--card-background-color, #1c1c20))",
-      border: "1px solid var(--divider-color, #ffffff18)",
+      border: "none",
       border_radius: "var(--nodalia-card-border-radius, 28px)",
       box_shadow: "var(--ha-card-box-shadow, 0 8px 24px #0002)",
       padding: "var(--lock-card-padding, 16px)",
@@ -63,7 +63,7 @@
   }
 
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/lock/lock-config.ts
   var CARD_TAG = "nodalia-lock-card";
@@ -442,16 +442,13 @@
             transition:opacity 220ms ease;
           }
           ha-card.is-locked::after { opacity:1; }
-          ha-card.is-locked {
-            border-color:color-mix(in srgb, var(--lock-accent) 32%, var(--divider-color, #ffffff18));
-          }
           .header { display:flex; align-items:center; gap:12px; min-width:0; }
           .icon {
             display:inline-flex; align-items:center; justify-content:center;
             flex:0 0 ${styles.icon.size}; width:${styles.icon.size}; height:${styles.icon.size}; border-radius:${styles.chip_border_radius};
             background:${styles.icon.background};
             border:1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-            box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0,0,0,.16);
+            box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0, 0, 0, 0.16);
             color:${styles.icon.off_color};
             transition:background 220ms ease, color 220ms ease; position:relative;
           }

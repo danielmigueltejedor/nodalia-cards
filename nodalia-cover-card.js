@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/shared/device-control-geometry.ts
   var CIRCULAR_LAYOUT_DIAL_START_ANGLE = 135;
@@ -223,7 +223,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "14px",
@@ -1844,8 +1844,7 @@
       </div>
     `;
         const onCardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 54%, transparent 100%), ${styles.card.background}`;
-        const onCardBorder = `color-mix(in srgb, ${accentColor} 34%, var(--divider-color))`;
-        const onCardShadow = `0 16px 32px color-mix(in srgb, ${accentColor} 14%, rgba(0, 0, 0, 0.18))`;
+        const onCardShadow = `0 12px 28px rgba(0, 0, 0, 0.14)`;
         this.shadowRoot.innerHTML = `
       <style>
         :host {
@@ -1860,7 +1859,7 @@
           --fan-card-controls-gap: calc(${styles.card.gap} + 4px);
           --fan-card-button-bounce-duration: ${animations.enabled ? animations.buttonBounceDuration : 0}ms;
           background: ${isActive ? onCardBackground : styles.card.background};
-          border: ${isActive ? `1px solid ${onCardBorder}` : styles.card.border};
+          border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};
           box-shadow: ${isActive ? `${styles.card.box_shadow}, ${onCardShadow}` : styles.card.box_shadow};
           color: var(--primary-text-color);
@@ -2352,12 +2351,12 @@
         .fan-card__slider-wrap {
           --fan-card-slider-input-height: max(44px, calc(${styles.slider_thumb_size} + 12px));
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: transparent;
+          border: 0;
           border-radius: 999px;
           display: flex;
           min-height: ${styles.slider_wrap_height};
-          padding: 0 14px;
+          padding: 0;
         }
         .fan-card__slider-shell { flex: 1; min-width: 0; position: relative; }
         .fan-card__slider-track {

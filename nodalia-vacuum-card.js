@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/vacuum/vacuum-constants.ts
   var CARD_TAG = "nodalia-vacuum-card";
@@ -183,7 +183,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "14px",
@@ -2703,8 +2703,8 @@
         </span>
       ` : "";
         const cardBackground = isTintedState ? `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 52%, transparent 100%), ${styles.card.background}` : styles.card.background;
-        const cardBorder = isTintedState ? `color-mix(in srgb, ${accentColor} 34%, var(--divider-color))` : styles.card.border;
-        const cardShadow = isTintedState ? `${styles.card.box_shadow}, 0 16px 32px color-mix(in srgb, ${accentColor} 18%, rgba(0, 0, 0, 0.18))` : styles.card.box_shadow;
+        const cardBorder = styles.card.border;
+        const cardShadow = isTintedState ? `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)` : styles.card.box_shadow;
         if (config.show_state_chip !== false) {
           chips.push(`<span class="vacuum-card__chip vacuum-card__chip--state" title="${escapeHtml(stateLabel)}"><span class="vacuum-card__chip-label">${escapeHtml(stateLabel)}</span></span>`);
         }

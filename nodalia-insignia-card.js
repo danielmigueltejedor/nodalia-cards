@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/insignia/insignia-constants.ts
   var CARD_TAG = "nodalia-insignia-card";
@@ -227,7 +227,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent)",
+        border: "none",
         border_radius: "999px",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "4px 8px",
@@ -1082,7 +1082,7 @@
         const tint = sanitizeCssValue(this._getTintColor(state), DEFAULT_CONFIG.styles.tint.color);
         const strongTint = this._shouldApplyStrongCardTint(state);
         const cardBackground = strongTint ? `linear-gradient(135deg, color-mix(in srgb, ${tint} 18%, transparent) 0%, color-mix(in srgb, ${tint} 10%, transparent) 52%, transparent 100%), ${styles.card.background}` : styles.card.background;
-        const cardBorder = strongTint ? `1px solid color-mix(in srgb, ${tint} 32%, var(--divider-color))` : styles.card.border;
+        const cardBorder = styles.card.border;
         const cardShadow = strongTint ? `${styles.card.box_shadow}, inset 0 1px 0 color-mix(in srgb, ${tint} 28%, rgba(255, 255, 255, 0.35))` : styles.card.box_shadow;
         const unavailable = config.entity && isUnavailableState(state);
         const showName = config.show_name !== false;

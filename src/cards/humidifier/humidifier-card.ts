@@ -2465,8 +2465,7 @@ class NodaliaHumidifierCard extends HTMLElement {
     }
     // Tint layered over the configured background: color-mix() would reject a gradient.
     const onCardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 54%, transparent 100%), ${styles.card.background}`;
-    const onCardBorder = `color-mix(in srgb, ${accentColor} 34%, var(--divider-color))`;
-    const onCardShadow = `0 16px 32px color-mix(in srgb, ${accentColor} 14%, rgba(0, 0, 0, 0.18))`;
+    const onCardShadow = `0 12px 28px rgba(0, 0, 0, 0.14)`;
     const animations = this._getAnimationSettings();
     const now = Date.now();
     const wasOn = this._lastRenderedIsOn;
@@ -2833,7 +2832,7 @@ class NodaliaHumidifierCard extends HTMLElement {
           --humidifier-card-humidity-empty-duration: ${humidityEmptyDuration}ms;
           --humidifier-card-button-bounce-duration: ${animations.enabled ? animations.buttonBounceDuration : 0}ms;
           background: ${isOn ? onCardBackground : styles.card.background};
-          border: ${isOn ? `1px solid ${onCardBorder}` : styles.card.border};
+          border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};
           box-shadow: ${isOn ? `${styles.card.box_shadow}, ${onCardShadow}` : styles.card.box_shadow};
           min-width: 0;
@@ -3478,13 +3477,13 @@ class NodaliaHumidifierCard extends HTMLElement {
           --humidifier-card-slider-input-height: max(44px, var(--humidifier-card-slider-thumb-size));
           --humidifier-card-slider-thumb-size: calc(${styles.slider_thumb_size} + 12px);
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: transparent;
+          border: 0;
           border-radius: 999px;
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          box-shadow: none;
           display: flex;
           min-height: ${styles.slider_wrap_height};
-          padding: 0 14px;
+          padding: 0;
         }
 
         .humidifier-card__slider-shell {
@@ -3496,7 +3495,7 @@ class NodaliaHumidifierCard extends HTMLElement {
         .humidifier-card__slider-track {
           background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           border-radius: 999px;
-          height: ${styles.slider_height};
+          height: max(28px, ${styles.slider_height});
           left: 0;
           overflow: hidden;
           pointer-events: none;

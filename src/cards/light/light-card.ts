@@ -2555,8 +2555,10 @@ class NodaliaLightCard extends HTMLElement {
     let activeValueChipMarkup = "";
     // Tint layered over the configured background: color-mix() would reject a gradient.
     const onCardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 52%, transparent 100%), ${styles.card.background}`;
-    const onCardBorder = `color-mix(in srgb, ${accentColor} 32%, var(--divider-color))`;
-    const onCardShadow = `0 16px 32px color-mix(in srgb, ${accentColor} 18%, rgba(0, 0, 0, 0.18))`;
+    const onCardShadow = `0 12px 28px rgba(0, 0, 0, 0.14)`;
+    const resolvedBrightnessFill = styles.slider_color === DEFAULT_CONFIG.styles.slider_color
+      ? `linear-gradient(90deg, color-mix(in srgb, ${accentColor} 78%, var(--ha-card-background, #1d212b)), ${accentColor})`
+      : styles.slider_color;
     const animations = this._getAnimationSettings();
     const wasOn = this._lastRenderedIsOn;
     const now = Date.now();
@@ -3044,7 +3046,7 @@ class NodaliaLightCard extends HTMLElement {
           --light-card-brightness-empty-duration: ${animations.controlsDuration}ms;
           --light-card-button-bounce-duration: ${animations.enabled ? animations.buttonBounceDuration : 0}ms;
           background: ${isOn ? onCardBackground : styles.card.background};
-          border: ${isOn ? `1px solid ${onCardBorder}` : styles.card.border};
+          border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};
           box-shadow: ${isOn ? `${styles.card.box_shadow}, ${onCardShadow}` : styles.card.box_shadow};
           display: block;
@@ -3308,13 +3310,14 @@ class NodaliaLightCard extends HTMLElement {
 
         .light-card__chip {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
           color: var(--secondary-text-color);
           display: inline-flex;
           font-size: ${styles.chip_font_size};
-          font-weight: 600;
+          font-variant-numeric: tabular-nums;
+          font-weight: 650;
           line-height: 1;
           min-height: ${styles.chip_height};
           padding: ${styles.chip_padding};
@@ -3463,12 +3466,12 @@ class NodaliaLightCard extends HTMLElement {
           --light-card-slider-input-height: max(44px, var(--light-card-slider-thumb-size));
           --light-card-slider-thumb-size: calc(${styles.slider_thumb_size} + 12px);
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: transparent;
+          border: 0;
           border-radius: 999px;
           display: grid;
           min-height: ${styles.slider_wrap_height};
-          padding: 0 16px;
+          padding: 0;
         }
 
         .light-card__slider-shell {
@@ -3480,7 +3483,7 @@ class NodaliaLightCard extends HTMLElement {
 
         .light-card__slider-track {
           border-radius: 999px;
-          height: ${styles.slider_height};
+          height: max(28px, ${styles.slider_height});
           left: 0;
           pointer-events: none;
           position: absolute;
@@ -3568,7 +3571,7 @@ class NodaliaLightCard extends HTMLElement {
         }
 
         .light-card__slider-track[data-light-control="brightness"]::before {
-          background: ${styles.slider_color};
+          background: ${resolvedBrightnessFill};
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -3618,8 +3621,8 @@ class NodaliaLightCard extends HTMLElement {
         .light-card__mode-button {
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: 999px;
           color: var(--primary-text-color);
           cursor: pointer;

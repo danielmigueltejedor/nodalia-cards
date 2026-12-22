@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/fav/fav-constants.ts
   var CARD_TAG = "nodalia-fav-card";
@@ -119,7 +119,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "10px 12px",
@@ -1918,8 +1918,8 @@
         const chipFontSizePx = Math.max(8.5, Math.min(parseSizeToPixels(styles.chip_font_size, 11), isCompactInline ? 9.5 : 12));
         const iconColor = isActive ? resolveFavBubbleIconGlyphColor(accentColor, state) : this._usesCustomOffColor() ? styles.icon.off_color : "var(--state-inactive-color, color-mix(in srgb, var(--primary-text-color) 55%, transparent))";
         const cardBackground = isActive ? `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 52%, transparent 100%), ${styles.card.background}` : styles.card.background;
-        const cardBorder = isActive ? `1px solid color-mix(in srgb, ${accentColor} 32%, var(--divider-color))` : styles.card.border;
-        const cardShadow = isActive ? `${styles.card.box_shadow}, 0 16px 32px color-mix(in srgb, ${accentColor} 18%, rgba(0, 0, 0, 0.18))` : styles.card.box_shadow;
+        const cardBorder = styles.card.border;
+        const cardShadow = isActive ? `${styles.card.box_shadow}, 0 12px 26px rgba(0, 0, 0, 0.14)` : styles.card.box_shadow;
         const showTitle = config.show_name !== false && !isMini;
         const showValue = Boolean(displayValue) && !isMini;
         const showCopy = showTitle || showValue;

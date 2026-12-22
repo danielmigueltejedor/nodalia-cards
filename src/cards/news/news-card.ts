@@ -1028,7 +1028,7 @@ class NodaliaNewsCard extends HTMLElement {
       <style>
         :host {
           display: block;
-          --nodalia-news-headline-font: Georgia, "Times New Roman", ui-serif, serif;
+          --nodalia-news-headline-font: var(--primary-font-family, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
           --nodalia-news-body-font: var(--primary-font-family, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
         }
 
@@ -1167,8 +1167,8 @@ class NodaliaNewsCard extends HTMLElement {
 
         .news-card__carousel-btn {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: 999px;
           color: var(--primary-text-color);
           cursor: pointer;
@@ -1216,8 +1216,8 @@ class NodaliaNewsCard extends HTMLElement {
 
 
         .news-card__article {
-          background: color-mix(in srgb, var(--primary-text-color) 3%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+          border: 0;
           border-radius: calc(${styles.card.border_radius} - 6px);
           color: inherit;
           display: grid;

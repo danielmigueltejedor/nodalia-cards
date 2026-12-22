@@ -2588,11 +2588,9 @@ class NodaliaVacuumCard extends HTMLElement {
     const cardBackground = isTintedState
       ? `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 52%, transparent 100%), ${styles.card.background}`
       : styles.card.background;
-    const cardBorder = isTintedState
-      ? `color-mix(in srgb, ${accentColor} 34%, var(--divider-color))`
-      : styles.card.border;
+    const cardBorder = styles.card.border;
     const cardShadow = isTintedState
-      ? `${styles.card.box_shadow}, 0 16px 32px color-mix(in srgb, ${accentColor} 18%, rgba(0, 0, 0, 0.18))`
+      ? `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`
       : styles.card.box_shadow;
 
     if (config.show_state_chip !== false) {

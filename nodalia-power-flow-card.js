@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/power-flow/power-flow-constants.ts
   var CARD_TAG = "nodalia-power-flow-card";
@@ -348,7 +348,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "32px",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "12px",
@@ -2680,11 +2680,35 @@
           ),
           520
         );
-        const gridChipRows = Number(this._config?.show_labels !== false) + Number(this._config?.show_values !== false);
-        const gridChipHeight = Math.max(22, parseSizeToPixels(styles.chip_height, 24));
-        const gridBubbleHeight = Math.round(Math.max(44, parseSizeToPixels(styles.icon.node_size, 48)) * (layoutPreset === "compact" ? 0.92 : 1));
-        const gridInfoHeight = gridChipRows * gridChipHeight + Math.max(0, gridChipRows - 1) * 5 + (nodes.grid.secondary ? Math.ceil(Math.max(10, parseSizeToPixels(styles.secondary_size, 11)) * 1.4) + (gridChipRows ? 5 : 0) : 0);
-        const stripLabelOverflow = stripOnlyGridHome ? Math.max(0, Math.ceil(gridBubbleHeight / 2 + 5 + gridInfoHeight - Math.min(surfaceMinHeight, surfaceMinHeightMobile) * (1 - nodes.grid.position.y / 100))) : 0;
+        const chipRows = Number(this._config?.show_labels !== false) + Number(this._config?.show_values !== false);
+        const chipHeightPx = Math.max(22, parseSizeToPixels(styles.chip_height, 24));
+        const bubbleHeightPx = Math.round(Math.max(44, parseSizeToPixels(styles.icon.node_size, 48)) * (layoutPreset === "compact" ? 0.92 : 1));
+        const secondaryLinePx = Math.ceil(Math.max(10, parseSizeToPixels(styles.secondary_size, 11)) * 1.4);
+        const estimateNodeInfoHeight = (hasSecondary) => chipRows * chipHeightPx + Math.max(0, chipRows - 1) * 4 + (hasSecondary ? secondaryLinePx + (chipRows ? 4 : 0) : 0);
+        const minSurfaceForOverflow = Math.min(surfaceMinHeight, surfaceMinHeightMobile);
+        const activeTopNodes = [nodes.solar, nodes.gas].filter((node) => Boolean(node.entityId));
+        const topLabelOverflow = activeTopNodes.length ? Math.max(
+          10,
+          ...activeTopNodes.map((node) => {
+            const infoH = estimateNodeInfoHeight(Boolean(node.secondary));
+            const available = minSurfaceForOverflow * (node.position.y / 100);
+            return Math.ceil(bubbleHeightPx / 2 + 6 + infoH - available) + 12;
+          })
+        ) : 0;
+        const activeBottomNodes = [
+          ...nodes.battery.entityId ? [nodes.battery] : [],
+          ...nodes.water.entityId ? [nodes.water] : [],
+          ...stripOnlyGridHome && nodes.grid.entityId ? [nodes.grid] : [],
+          ...nodes.individual
+        ];
+        const stripLabelOverflow = activeBottomNodes.length ? Math.max(
+          8,
+          ...activeBottomNodes.map((node) => {
+            const infoH = estimateNodeInfoHeight(Boolean(node.secondary));
+            const available = minSurfaceForOverflow * (1 - node.position.y / 100);
+            return Math.ceil(bubbleHeightPx / 2 + 6 + infoH - available) + 10;
+          })
+        ) : 0;
         const surfaceAspectCss = upperBandHubOnly ? layoutPreset === "compact" ? "1 / 0.64" : "1 / 0.58" : stripOnlyGridHome ? layoutPreset === "compact" ? "1 / 0.40" : "1 / 0.36" : "1 / 1.04";
         const flowDotViewAspect = (() => {
           const m = String(surfaceAspectCss).trim().match(/^([\d.]+)\s*\/\s*([\d.]+)/);
@@ -2755,12 +2779,11 @@
 
         .power-flow-card {
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, ${dominantColor} 12%, transparent) 0%, transparent 42%),
-            linear-gradient(180deg, rgba(255,255,255,0.018) 0%, rgba(0,0,0,0.03) 100%),
+            radial-gradient(circle at 14% 12%, color-mix(in srgb, ${dominantColor} 14%, transparent) 0%, transparent 48%),
             ${styles.card.background};
-          border: 1px solid color-mix(in srgb, ${dominantColor} 18%, var(--divider-color));
+          border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};
-          box-shadow: ${styles.card.box_shadow}, 0 14px 28px color-mix(in srgb, ${dominantColor} 7%, rgba(0,0,0,0.14));
+          box-shadow: ${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           display: flex;
           flex-direction: column;
@@ -2779,6 +2802,7 @@
           display: grid;
           gap: 8px;
           isolation: isolate;
+          padding: 4px 4px 2px;
           position: relative;
           z-index: 4;
         }
@@ -2798,14 +2822,10 @@
         }
 
         .power-flow-card__chip--stat {
-          background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--primary-color) 12%, transparent) 0%,
-            color-mix(in srgb, var(--primary-text-color) 5%, transparent) 100%
-          );
-          border-color: color-mix(in srgb, var(--primary-color) 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+          background: color-mix(in srgb, var(--primary-color) 11%, color-mix(in srgb, var(--primary-text-color) 5%, transparent));
+          border: 0;
           gap: 6px;
-          min-height: calc(var(--chip-height, 22px) + 2px);
+          min-height: calc(var(--chip-height, 22px) + 3px);
           padding-inline: 10px;
         }
 
@@ -2848,9 +2868,9 @@
         }
 
         .power-flow-card__home-popup-backdrop {
-          -webkit-backdrop-filter: blur(12px);
-          backdrop-filter: blur(12px);
-          background: rgba(0, 0, 0, 0.32);
+          -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(16px);
+          background: rgba(8, 10, 16, 0.44);
           border: 0;
           cursor: pointer;
           inset: 0;
@@ -2861,26 +2881,25 @@
 
         .power-flow-card__home-popup-panel {
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--home-popup-accent) 12%, transparent) 0%, transparent 42%),
-            linear-gradient(180deg, rgba(255, 255, 255, 0.018) 0%, rgba(0, 0, 0, 0.03) 100%),
-            ${styles.card.background};
-          border: 1px solid color-mix(in srgb, var(--home-popup-accent) 18%, var(--divider-color));
-          border-radius: 16px;
-          box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+            radial-gradient(circle at 14% 10%, color-mix(in srgb, var(--home-popup-accent) 16%, transparent) 0%, transparent 48%),
+            var(--ha-card-background, var(--card-background-color, #1d212b));
+          border: 0;
+          border-radius: 26px;
+          box-shadow: 0 24px 56px rgba(0, 0, 0, 0.36), inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           color: var(--primary-text-color);
           display: grid;
-          gap: 10px;
+          gap: 14px;
           grid-template-rows: auto minmax(0, 1fr);
           isolation: isolate;
           left: 50%;
           max-height: min(88vh, 780px);
-          max-width: min(calc(100vw - 24px), 640px);
+          max-width: min(calc(100vw - 24px), 620px);
           overflow: hidden;
-          padding: 14px;
+          padding: 20px;
           position: absolute;
           top: 50%;
           transform: translate(-50%, -50%);
-          width: min(calc(100vw - 24px), 640px);
+          width: min(calc(100vw - 24px), 620px);
           z-index: 1;
         }
 
@@ -2930,15 +2949,16 @@
 
         .power-flow-card__home-popup-icon-button {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
-          height: 34px;
+          height: 36px;
           justify-content: center;
-          width: 34px;
+          width: 36px;
         }
 
         .power-flow-card__home-popup-icon-button ha-icon {
@@ -2993,15 +3013,15 @@
 
         .power-flow-card__home-popup-node {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 14px;
+          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          border: 0;
+          border-radius: 18px;
           display: grid;
           gap: 12px;
           grid-template-columns: auto minmax(0, 1fr);
           max-width: 100%;
           min-width: 0;
-          padding: 10px 12px;
+          padding: 12px 14px;
           width: 100%;
         }
 
@@ -3109,6 +3129,7 @@
           flex: 0 1 auto;
           min-height: 0;
           padding-bottom: ${stripLabelOverflow}px;
+          padding-top: ${topLabelOverflow}px;
           position: relative;
           transform-origin: center;
           z-index: 1;
@@ -3226,9 +3247,9 @@
           align-items: center;
           display: flex;
           flex-direction: column;
-          gap: 5px;
+          gap: 4px;
           left: 50%;
-          max-width: 180px;
+          max-width: 152px;
           min-width: 0;
           position: absolute;
           transform: translateX(-50%);
@@ -3324,11 +3345,11 @@
           align-items: center;
           appearance: none;
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--node-tint) 12%, transparent) 0%, transparent 48%),
-            linear-gradient(180deg, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 88%, rgba(255,255,255,0.07)) 0%, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 72%, rgba(255,255,255,0.03)) 100%);
-          border: 1px solid color-mix(in srgb, var(--node-tint) 24%, rgba(255,255,255,0.09));
+            radial-gradient(circle at 24% 22%, color-mix(in srgb, var(--node-tint) 22%, transparent) 0%, transparent 62%),
+            color-mix(in srgb, var(--node-tint) 12%, color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color, #1d212b))));
+          border: 0;
           border-radius: 999px;
-          box-shadow: 0 10px 20px color-mix(in srgb, var(--node-tint) 7%, rgba(0,0,0,0.14));
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 10%, transparent), 0 6px 16px rgba(0, 0, 0, 0.14);
           color: var(--node-icon-glyph, ${styles.icon.color || "var(--primary-text-color)"});
           cursor: default;
           display: inline-flex;
@@ -3336,7 +3357,7 @@
           justify-content: center;
           position: relative;
           transform-origin: center;
-          transition: transform 160ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+          transition: transform 160ms ease, box-shadow 180ms ease, background 180ms ease;
           will-change: transform;
           z-index: 1;
           width: var(--node-size);
@@ -3431,22 +3452,19 @@
 
         .power-flow-card__chip {
           align-items: center;
-          background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--primary-text-color) 6%, transparent) 0%,
-            color-mix(in srgb, var(--primary-text-color) 3%, transparent) 100%
-          );
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent);
           color: var(--primary-text-color);
           display: inline-flex;
           font-size: var(--chip-font-size, 10px);
-          font-weight: 600;
+          font-variant-numeric: tabular-nums;
+          font-weight: 650;
           gap: 4px;
           height: var(--chip-height, 22px);
           justify-content: center;
-          max-width: 180px;
+          max-width: 152px;
           min-width: 0;
           padding: var(--chip-padding, 0 9px);
           white-space: nowrap;
@@ -3458,13 +3476,23 @@
           text-overflow: ellipsis;
         }
 
+        .power-flow-card__chip--label {
+          background: transparent;
+          box-shadow: none;
+          color: var(--secondary-text-color);
+          height: auto;
+          padding: 0 4px;
+        }
+
+        .power-flow-card__node--home .power-flow-card__chip--label {
+          background: color-mix(in srgb, var(--ha-card-background) 86%, transparent);
+          border-radius: 999px;
+          padding: 1px 8px;
+        }
+
         .power-flow-card__chip--value {
-          background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--chip-tint) 16%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)) 0%,
-            color-mix(in srgb, var(--primary-text-color) 4%, transparent) 100%
-          );
-          border-color: color-mix(in srgb, var(--chip-tint) 30%, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+          background: color-mix(in srgb, var(--chip-tint) 18%, color-mix(in srgb, var(--primary-text-color) 6%, transparent));
+          border: 0;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
         }
 

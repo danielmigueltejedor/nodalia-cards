@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/shared/device-control-geometry.ts
   var CIRCULAR_LAYOUT_DIAL_START_ANGLE = 135;
@@ -261,7 +261,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "14px",
@@ -2583,8 +2583,7 @@
           this._presetPanelOpen = false;
         }
         const onCardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 54%, transparent 100%), ${styles.card.background}`;
-        const onCardBorder = `color-mix(in srgb, ${accentColor} 34%, var(--divider-color))`;
-        const onCardShadow = `0 16px 32px color-mix(in srgb, ${accentColor} 14%, rgba(0, 0, 0, 0.18))`;
+        const onCardShadow = `0 12px 28px rgba(0, 0, 0, 0.14)`;
         const animations = this._getAnimationSettings();
         const now = Date.now();
         const wasOn = this._lastRenderedIsOn;
@@ -2845,7 +2844,7 @@
           --fan-card-percentage-empty-duration: ${percentageEmptyDuration}ms;
           --fan-card-button-bounce-duration: ${animations.enabled ? animations.buttonBounceDuration : 0}ms;
           background: ${isOn ? onCardBackground : styles.card.background};
-          border: ${isOn ? `1px solid ${onCardBorder}` : styles.card.border};
+          border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};
           box-shadow: ${isOn ? `${styles.card.box_shadow}, ${onCardShadow}` : styles.card.box_shadow};
           min-width: 0;
@@ -3089,13 +3088,14 @@
         .fan-card__chip {
           align-items: center;
           backdrop-filter: blur(18px);
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           color: var(--secondary-text-color);
           display: inline-flex;
           font-size: ${styles.chip_font_size};
+          font-variant-numeric: tabular-nums;
           font-weight: 700;
           height: ${styles.chip_height};
           max-width: 100%;
@@ -3229,13 +3229,13 @@
           --fan-card-slider-input-height: max(44px, var(--fan-card-slider-thumb-size));
           --fan-card-slider-thumb-size: calc(${styles.slider_thumb_size} + 12px);
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: transparent;
+          border: 0;
           border-radius: 999px;
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          box-shadow: none;
           display: flex;
           min-height: ${styles.slider_wrap_height};
-          padding: 0 14px;
+          padding: 0;
         }
 
         .fan-card__slider-shell {
@@ -3247,7 +3247,7 @@
         .fan-card__slider-track {
           background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           border-radius: 999px;
-          height: ${styles.slider_height};
+          height: max(28px, ${styles.slider_height});
           left: 0;
           overflow: hidden;
           pointer-events: none;

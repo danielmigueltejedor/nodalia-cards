@@ -1496,8 +1496,6 @@ class NodaliaWeatherCard extends HTMLElement {
     const tapEnabled = String(config.tap_action || "more-info") !== "none";
     const shouldAnimateEntrance = animations.enabled && this._animateContentOnNextRender;
     const shouldAnimateForecast = animations.enabled && this._animateForecastOnNextRender;
-    const configuredBorder = String(styles.card.border || "").trim();
-    const defaultBorder = String(DEFAULT_CONFIG.styles.card.border || "").trim();
     const configuredIconColor = String(styles?.icon?.color || "").trim();
     const defaultIconColor = String(DEFAULT_CONFIG?.styles?.icon?.color || "").trim();
     const conditionIconColor = configuredIconColor && configuredIconColor !== defaultIconColor
@@ -1505,10 +1503,8 @@ class NodaliaWeatherCard extends HTMLElement {
       : getConditionReadableIconColor(state?.state, accentColor);
     // Tint layered over the configured background: color-mix() would reject a gradient.
     const cardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 9%, transparent) 56%, transparent 100%), ${styles.card.background}`;
-    const cardBorder = !configuredBorder || configuredBorder === defaultBorder
-      ? `1px solid color-mix(in srgb, ${accentColor} 28%, var(--divider-color))`
-      : configuredBorder;
-    const cardShadow = `${styles.card.box_shadow}, 0 16px 32px color-mix(in srgb, ${accentColor} 10%, rgba(0, 0, 0, 0.18))`;
+    const cardBorder = styles.card.border;
+    const cardShadow = `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
     const forecastMarkup = this._renderForecastDetails(state, accentColor, shouldAnimateEntrance, shouldAnimateForecast);
     const meteoalarmChipRowMarkup = this._renderMeteoalarmChipRow(shouldAnimateEntrance);
     const meteoalarmPopupMarkup = this._renderMeteoalarmPopup();

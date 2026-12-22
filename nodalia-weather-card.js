@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/weather/weather-constants.ts
   var CARD_TAG = "nodalia-weather-card";
@@ -129,7 +129,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "14px",
@@ -1983,14 +1983,12 @@
         const tapEnabled = String(config.tap_action || "more-info") !== "none";
         const shouldAnimateEntrance = animations.enabled && this._animateContentOnNextRender;
         const shouldAnimateForecast = animations.enabled && this._animateForecastOnNextRender;
-        const configuredBorder = String(styles.card.border || "").trim();
-        const defaultBorder = String(DEFAULT_CONFIG.styles.card.border || "").trim();
         const configuredIconColor = String(styles?.icon?.color || "").trim();
         const defaultIconColor = String(DEFAULT_CONFIG?.styles?.icon?.color || "").trim();
         const conditionIconColor = configuredIconColor && configuredIconColor !== defaultIconColor ? configuredIconColor : getConditionReadableIconColor(state?.state, accentColor);
         const cardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 9%, transparent) 56%, transparent 100%), ${styles.card.background}`;
-        const cardBorder = !configuredBorder || configuredBorder === defaultBorder ? `1px solid color-mix(in srgb, ${accentColor} 28%, var(--divider-color))` : configuredBorder;
-        const cardShadow = `${styles.card.box_shadow}, 0 16px 32px color-mix(in srgb, ${accentColor} 10%, rgba(0, 0, 0, 0.18))`;
+        const cardBorder = styles.card.border;
+        const cardShadow = `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
         const forecastMarkup = this._renderForecastDetails(state, accentColor, shouldAnimateEntrance, shouldAnimateForecast);
         const meteoalarmChipRowMarkup = this._renderMeteoalarmChipRow(shouldAnimateEntrance);
         const meteoalarmPopupMarkup = this._renderMeteoalarmPopup();

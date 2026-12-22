@@ -3835,8 +3835,17 @@ class NodaliaMediaPlayer extends HTMLElement {
 
         .media-player__progress-fill {
           background: ${playerStyles.progress_color};
+          border-radius: 999px;
           display: block;
           height: 100%;
+        }
+
+        .media-player-card.has-album-background .media-player__progress {
+          background: ${playerStyles.progress_background === DEFAULT_CONFIG.styles.player.progress_background ? "rgba(255, 255, 255, 0.22)" : playerStyles.progress_background};
+        }
+
+        .media-player-card.has-album-background .media-player__progress-fill {
+          background: ${playerStyles.progress_color === DEFAULT_CONFIG.styles.player.progress_color ? "rgba(255, 255, 255, 0.9)" : playerStyles.progress_color};
         }
 
         .media-player__content,

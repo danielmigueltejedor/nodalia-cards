@@ -13,7 +13,7 @@ export function buildClimateDialModeButtonRows<T>(fragments: T[]): T[][] {
     return [];
   }
 
-  if (n < 3) {
+  if (n <= 3) {
     return [fragments];
   }
 

@@ -4721,16 +4721,13 @@ class NodaliaClimateCard extends HTMLElement {
       : `
         linear-gradient(135deg, color-mix(in srgb, ${accentColor} 22%, transparent) 0%, color-mix(in srgb, ${accentColor} 12%, transparent) 56%, transparent 100%), ${styles.card.background}
       `.trim();
-    const cardBorder = isOff
-      ? styles.card.border
-      : `1px solid color-mix(in srgb, ${accentColor} 34%, var(--divider-color))`;
+    const cardBorder = styles.card.border;
     const cardShadow = isOff
       ? styles.card.box_shadow
-      : `${styles.card.box_shadow}, 0 18px 36px color-mix(in srgb, ${accentColor} 14%, rgba(0, 0, 0, 0.16))`;
+      : `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
     const dialSurfaceBackground = `
-      radial-gradient(circle at 24% 18%, color-mix(in srgb, ${accentColor} 20%, transparent), transparent 30%),
-      linear-gradient(180deg, color-mix(in srgb, ${accentColor} 14%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 42%),
-      linear-gradient(135deg, color-mix(in srgb, ${accentColor} 16%, ${styles.dial.background}) 0%, color-mix(in srgb, ${accentColor} 8%, ${styles.dial.background}) 60%, ${styles.dial.background} 100%)
+      radial-gradient(circle at 24% 18%, color-mix(in srgb, ${accentColor} 14%, transparent), transparent 45%),
+      color-mix(in srgb, var(--primary-text-color) 4%, ${styles.dial.background})
     `.trim();
     const dialTrackColor = `color-mix(in srgb, ${styles.dial.track_color} 52%, var(--primary-text-color) 48%)`;
     const dialHeatStroke = String(styles.dial.heat_color || "#f59f42").trim();
@@ -4752,7 +4749,7 @@ class NodaliaClimateCard extends HTMLElement {
       hass,
     });
     const engineOverrideMarkup = this._renderEngineOverrideHtml();
-    const dialControlsStacked = modeDialButtonCount >= 3;
+    const dialControlsStacked = modeDialButtonCount >= 4;
     const dialModeButtonFragments = [];
     if (!isOff) {
       dialModeButtonFragments.push(`
@@ -5187,14 +5184,12 @@ class NodaliaClimateCard extends HTMLElement {
           align-items: center;
           appearance: none;
           backdrop-filter: blur(18px);
-          background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 5%, transparent), transparent 60%),
-            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 10px 24px rgba(0, 0, 0, 0.16);
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent),
+            0 6px 16px rgba(0, 0, 0, 0.12);
           color: ${isOff ? styles.icon.off_color : styles.icon.on_color};
           cursor: pointer;
           display: inline-flex;
@@ -5869,12 +5864,12 @@ class NodaliaClimateCard extends HTMLElement {
           -webkit-tap-highlight-color: transparent;
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 10px 24px rgba(0, 0, 0, 0.16);
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent),
+            0 6px 16px rgba(0, 0, 0, 0.12);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;

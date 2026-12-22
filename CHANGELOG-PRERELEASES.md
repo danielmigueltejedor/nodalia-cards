@@ -8,6 +8,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.1.0-alpha.1] - 2026-12-22
+
+### Changed
+
+- **Borderless Nodalia Bubble Visual System (All 25 Cards):** remove default `1px` outer card borders (`border: "none"` by default, while continuing to honor explicit `styles.card.border` overrides in YAML), replace neon outer drop-shadow halos with calm neutral ambient lift, and unify single-pill sliders across Light, Fan, Humidifier, Cover, and Climate compact layouts without double-bordered outer tracks.
+- **Light, Climate, Scenes, Media Player & News Polish:** align Light's default brightness slider fill with the light's active color/warmth, keep up to three Climate dial mode buttons on a single horizontal row inside the dial, harmonize Media Player's progress bar with album cover backgrounds, calm Scenes radial spotlights while removing truncated grid hints, and align News Card headlines with the Nodalia sans-serif typography.
+- **Room Summary Hub Home Overview:** reorganize quick controls with live status badges on Lights/Covers/Fans pills, fuse climate up/down controls into a unified `[ − | target° | + ]` thermostat stepper capsule, visually frame the right navigation rail in a recessed vertical pill dock, avoid duplicating media playback toggles when the embedded media player is visible, and stretch the embedded Media Player cleanly across the full hub stage width.
+- **Calendar, Climate, Camera & Power Flow Popups:** redesign expanded overlays (Calendar agenda/detail/composer, Climate weekly schedule editor, Camera live-stream lightbox, and Power Flow home device breakdown) into cohesive borderless rounded bubble sheets with frosted backdrop blur.
+
+### Fixed
+
+- **Power Flow High-Density Chip Overlaps:** reserve dynamic vertical clearance for top (`Solar`/`Gas`) and bottom (`Battery`/`Water`/`Grid`/`Individual`) node info stacks so `Today`/`Month` consumption chips in the header never collide with `Solar`, bottom labels never clip outside the card, and the `Home` label stays readable over incoming vertical flow lines.
+
 ## [3.0.8-alpha.2] - 2026-12-15
 
 ### Security

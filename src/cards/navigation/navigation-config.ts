@@ -38,7 +38,7 @@ export const DEFAULT_CONFIG = {
   styles: {
     bar: {
       background: "var(--ha-card-background, var(--card-background-color, rgba(32, 34, 42, 0.94)))",
-      border: "1px solid var(--divider-color)",
+      border: "none",
       border_radius: "var(--nodalia-card-border-radius, 28px)",
       box_shadow: "var(--ha-card-box-shadow)",
       padding: "12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) 16px",
@@ -71,7 +71,7 @@ export const DEFAULT_CONFIG = {
     },
     popup: {
       background: "var(--ha-card-background)",
-      border: "1px solid var(--divider-color)",
+      border: "none",
       border_radius: "24px",
       box_shadow: "0 18px 40px rgba(0, 0, 0, 0.22)",
       layout: "auto",
@@ -85,7 +85,7 @@ export const DEFAULT_CONFIG = {
     },
     media_player: {
       background: "var(--ha-card-background)",
-      border: "1px solid var(--divider-color)",
+      border: "none",
       border_radius: "var(--nodalia-card-border-radius, 28px)",
       box_shadow: "var(--ha-card-box-shadow)",
       padding: "14px",

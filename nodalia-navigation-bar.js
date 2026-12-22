@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/navigation/navigation-constants.ts
   var CARD_TAG = "nodalia-navigation-bar";
@@ -245,7 +245,7 @@
     styles: {
       bar: {
         background: "var(--ha-card-background, var(--card-background-color, rgba(32, 34, 42, 0.94)))",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) 16px",
@@ -278,7 +278,7 @@
       },
       popup: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "24px",
         box_shadow: "0 18px 40px rgba(0, 0, 0, 0.22)",
         layout: "auto",
@@ -292,7 +292,7 @@
       },
       media_player: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "14px",
@@ -3218,7 +3218,7 @@
 
         .nav-icon-wrap {
           background: var(--route-background);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           width: ${config.styles.button.size};
           height: ${config.styles.button.size};
           border-radius: ${config.styles.button.border_radius};

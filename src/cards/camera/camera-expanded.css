@@ -10,7 +10,9 @@
 }
 
 .camera-card__expanded-backdrop {
-  background: rgba(0, 0, 0, 0.62);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  background: rgba(8, 10, 16, 0.62);
   border: 0;
   cursor: pointer;
   height: 100%;
@@ -22,18 +24,18 @@
 }
 
 .camera-card__expanded-panel {
-  background: var(--ha-card-background, #1c1c1c);
-  border: 1px solid var(--divider-color);
-  border-radius: 24px;
-  box-shadow: var(--ha-card-box-shadow, 0 18px 48px rgba(0, 0, 0, 0.35));
+  background: var(--ha-card-background, #181b22);
+  border: 0;
+  border-radius: 28px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45), inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
   display: grid;
-  gap: 12px;
+  gap: 14px;
   inset: auto;
   left: 50%;
-  max-height: min(88vh, 920px);
+  max-height: min(90vh, 920px);
   max-width: min(96vw, 1080px);
   overflow: auto;
-  padding: 14px;
+  padding: 18px;
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
@@ -45,19 +47,22 @@
   display: flex;
   gap: 12px;
   justify-content: space-between;
+  padding-inline: 4px;
 }
 
 .camera-card__expanded-title {
   font-size: 16px;
   font-weight: 700;
+  letter-spacing: -0.015em;
   min-width: 0;
 }
 
 .camera-card__expanded-close {
   align-items: center;
-  background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+  background: color-mix(in srgb, var(--primary-text-color) 9%, transparent);
   border: 0;
   border-radius: 999px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
   color: var(--primary-text-color);
   cursor: pointer;
   display: inline-flex;
@@ -68,8 +73,8 @@
 
 .camera-card__expanded-stage {
   aspect-ratio: 16 / 9;
-  background: #000;
-  border-radius: 18px;
+  background: #0b0e14;
+  border-radius: 20px;
   overflow: hidden;
   position: relative;
 }
@@ -103,9 +108,9 @@
 
 .camera-card__stream-status {
   align-items: center;
-  backdrop-filter: blur(12px);
-  background: color-mix(in srgb, #111 76%, transparent);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  background: rgba(12, 16, 24, 0.68);
+  border: 0;
   border-radius: 999px;
   bottom: 14px;
   color: #fff;
@@ -115,7 +120,7 @@
   gap: 7px;
   left: 14px;
   max-width: calc(100% - 28px);
-  padding: 7px 10px;
+  padding: 7px 12px;
   position: absolute;
   z-index: 2;
 }

@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/advance-vacuum/advance-vacuum-constants.ts
   var CARD_TAG = "nodalia-advance-vacuum-card";
@@ -468,7 +468,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "32px",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "16px",
@@ -7135,12 +7135,11 @@
 
         .advance-vacuum-card {
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, ${accentColor} 12%, transparent) 0%, transparent 42%),
-            linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.03) 100%),
+            radial-gradient(circle at 14% 12%, color-mix(in srgb, ${accentColor} 12%, transparent) 0%, transparent 48%),
             ${styles.card.background};
-          border: 1px solid color-mix(in srgb, ${accentColor} 20%, var(--divider-color));
+          border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};
-          box-shadow: ${styles.card.box_shadow}, 0 18px 34px color-mix(in srgb, ${accentColor} 8%, rgba(0,0,0,0.14));
+          box-shadow: ${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           display: grid;
           gap: ${styles.card.gap};

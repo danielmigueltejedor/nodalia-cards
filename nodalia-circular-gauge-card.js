@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/circular-gauge/circular-gauge-constants.ts
   var CARD_TAG = "nodalia-circular-gauge-card";
@@ -122,7 +122,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "30px",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "16px",
@@ -1151,12 +1151,11 @@
         const cardBackground = value === null ? styles.card.background : `
         linear-gradient(135deg, color-mix(in srgb, ${accentColor} 22%, transparent) 0%, color-mix(in srgb, ${accentColor} 12%, transparent) 56%, transparent 100%), ${styles.card.background}
       `.trim();
-        const cardBorder = value === null ? styles.card.border : `1px solid color-mix(in srgb, ${accentColor} 34%, var(--divider-color))`;
-        const cardShadow = value === null ? styles.card.box_shadow : `${styles.card.box_shadow}, 0 18px 36px color-mix(in srgb, ${accentColor} 14%, rgba(0, 0, 0, 0.16))`;
+        const cardBorder = styles.card.border;
+        const cardShadow = value === null ? styles.card.box_shadow : `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
         const dialSurfaceBackground = `
-      radial-gradient(circle at 24% 18%, color-mix(in srgb, ${accentColor} 20%, transparent), transparent 30%),
-      linear-gradient(180deg, color-mix(in srgb, ${accentColor} 14%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 42%),
-      linear-gradient(135deg, color-mix(in srgb, ${accentColor} 16%, ${styles.gauge.background}) 0%, color-mix(in srgb, ${accentColor} 8%, ${styles.gauge.background}) 60%, ${styles.gauge.background} 100%)
+      radial-gradient(circle at 24% 18%, color-mix(in srgb, ${accentColor} 12%, transparent), transparent 46%),
+      color-mix(in srgb, var(--primary-text-color) 4%, ${styles.gauge.background})
     `.trim();
         const dialTrackColor = `color-mix(in srgb, ${styles.gauge.track_color} 68%, var(--primary-text-color) 32%)`;
         const animations = this._getAnimationSettings();
@@ -1196,9 +1195,7 @@
 
         .gauge-card {
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, ${accentColor} 34%, transparent) 0%, transparent 60%),
-            radial-gradient(circle at 50% 38%, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 64%),
-            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 44%),
+            radial-gradient(circle at 14% 14%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 56%),
             ${cardBackground};
           border: ${cardBorder};
           border-radius: ${styles.card.border_radius};

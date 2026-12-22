@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/alarm-panel/alarm-panel-constants.ts
   var CARD_TAG = "nodalia-alarm-panel-card";
@@ -130,7 +130,7 @@
       state_tints: { ...ALARM_STATE_TINT_FALLBACKS },
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "14px",
@@ -1317,8 +1317,8 @@
         const actions = this._getModeDefinitions(state);
         const showCodeInput = this._shouldShowCodeInput(state);
         const cardBackground = isActive ? `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, color-mix(in srgb, ${accentColor} 7%, transparent) 56%, transparent 100%), ${styles.card.background}` : styles.card.background;
-        const cardBorder = isActive ? `1px solid color-mix(in srgb, ${accentColor} 24%, var(--divider-color))` : styles.card.border;
-        const cardShadow = isActive ? `${styles.card.box_shadow}, 0 16px 32px color-mix(in srgb, ${accentColor} 10%, rgba(0, 0, 0, 0.18))` : styles.card.box_shadow;
+        const cardBorder = styles.card.border;
+        const cardShadow = isActive ? `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)` : styles.card.box_shadow;
         const titleSize = isCompactLayout ? `${Math.max(12, Math.min(parseSizeToPixels(styles.title_size, 14), 13))}px` : styles.title_size;
         const animations = this._getAnimationSettings();
         const shouldAnimateEntrance = animations.enabled && this._animateContentOnNextRender;

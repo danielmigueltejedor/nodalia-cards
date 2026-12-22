@@ -73,7 +73,7 @@ export const DEFAULT_CONFIG = {
   styles: {
     card: {
       background: "var(--ha-card-background)",
-      border: "1px solid var(--divider-color)",
+      border: "none",
       border_radius: "32px",
       box_shadow: "var(--ha-card-box-shadow)",
       padding: "16px",

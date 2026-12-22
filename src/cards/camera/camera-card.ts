@@ -1545,9 +1545,7 @@ class NodaliaCameraCard extends HTMLElement {
       : securityLayout
         ? `linear-gradient(180deg, color-mix(in srgb, #ff4d6d 10%, transparent) 0%, transparent 100%), ${styles.card.background}`
         : styles.card.background;
-    const cardBorder = securityLayout && !unavailable
-      ? "1px solid color-mix(in srgb, #ff4d6d 28%, var(--divider-color))"
-      : styles.card.border;
+    const cardBorder = styles.card.border;
     const showHeader = config.show_name !== false || stateLabel;
     const expandedEntity = this._expandedEntityId || primaryEntity;
     const expandedState = this._getState(expandedEntity);

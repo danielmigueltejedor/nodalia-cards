@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/person/person-constants.ts
   var CARD_TAG = "nodalia-person-card";
@@ -124,7 +124,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "12px",
@@ -1214,8 +1214,8 @@
         const effectiveContentMinHeight = `${Math.max(avatarSizePx, effectiveCardHeightPx - singleRowPaddingY * 2)}px`;
         const isUnavailable = isUnavailableState(state);
         const cardBackground = isUnavailable ? styles.card.background : `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, color-mix(in srgb, ${accentColor} 7%, transparent) 56%, transparent 100%), ${styles.card.background}`;
-        const cardBorder = isUnavailable ? styles.card.border : `1px solid color-mix(in srgb, ${accentColor} 24%, var(--divider-color))`;
-        const cardShadow = isUnavailable ? styles.card.box_shadow : `${styles.card.box_shadow}, 0 16px 32px color-mix(in srgb, ${accentColor} 10%, rgba(0, 0, 0, 0.18))`;
+        const cardBorder = styles.card.border;
+        const cardShadow = isUnavailable ? styles.card.box_shadow : `${styles.card.box_shadow}, 0 12px 26px rgba(0, 0, 0, 0.14)`;
         const animations = this._getAnimationSettings();
         const shouldAnimateEntrance = animations.enabled && this._animateContentOnNextRender;
         const animateWithPicture = shouldAnimateEntrance && pictureReady;

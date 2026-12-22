@@ -717,7 +717,7 @@ test("entity and fav icon bubbles match Light metrics and preserve tint contrast
   const entitySource = read("nodalia-entity-card.js");
   assert.match(source, /const cardBackground = isActive[\s\S]*linear-gradient/);
   assert.match(source, /color-mix\(in srgb, \$\{accentColor\} 10%, transparent\) 52%, transparent 100%\), \$\{styles\.card\.background\}`/);
-  assert.match(source, /0 16px 32px color-mix\(in srgb, \$\{accentColor\} 18%/);
+  assert.match(source, /0 12px 26px rgba\(0, 0, 0, 0\.14\)/);
   assert.match(source, /\.fav-card__icon \{[\s\S]*background: \$\{isActive[\s\S]*color-mix/);
   assert.match(source, /\.fav-card__icon \{[\s\S]*border-radius: 999px;/);
   assert.match(source, /0 10px 24px rgba\(0, 0, 0, 0\.16\)/);
@@ -2337,8 +2337,8 @@ test("graph card keeps glass chrome while value and plot stay visually open", ()
   assert.match(source, /border_radius: "var\(--nodalia-card-border-radius, 28px\)"/);
   assert.match(source, /padding: "14px",[\s\S]*gap: "12px"/);
   assert.match(source, /const cardBackground = `linear-gradient\(135deg, color-mix\(in srgb, \$\{accentColor\} 18%/);
-  assert.match(source, /const cardShadow = `\$\{styles\.card\.box_shadow\}, 0 16px 32px color-mix\(in srgb, \$\{accentColor\} 18%/);
-  assert.match(source, /\.graph-card::before \{[\s\S]*color-mix\(in srgb, \$\{accentColor\} 22%/);
+  assert.match(source, /const cardShadow = `\$\{styles\.card\.box_shadow\}, 0 12px 28px rgba\(0, 0, 0, 0\.14\)`;/);
+  assert.match(source, /\.graph-card::before \{[\s\S]*color-mix\(in srgb, \$\{accentColor\} 10%/);
   assert.match(source, /\.graph-card__icon \{[\s\S]*backdrop-filter: blur\(14px\);[\s\S]*border-radius: 999px;[\s\S]*0 10px 24px rgba\(0, 0, 0, 0\.16\)/);
   assert.match(source, /\.graph-card__icon > ha-icon \{[\s\S]*color: \$\{iconGlyphColor\};/);
   assert.match(valueBlock, /display: flex;/);
@@ -2712,13 +2712,13 @@ test("visual family tokens stay aligned without changing notifications", () => {
   );
   assert.match(
     read("nodalia-fav-card.js"),
-    /card:\s*\{[\s\S]*?border: "1px solid var\(--divider-color\)"[\s\S]*?border_radius: "var\(--nodalia-card-border-radius, 28px\)"/,
+    /card:\s*\{[\s\S]*?border: "none"[\s\S]*?border_radius: "var\(--nodalia-card-border-radius, 28px\)"/,
   );
   assert.match(
     read("nodalia-navigation-bar.js"),
     /media_player:\s*\{[\s\S]*?title_size: "12px"[\s\S]*?subtitle_size: "10px"/,
   );
-  assert.match(read("nodalia-news-card.js"), /border: "1px solid var\(--divider-color\)"/);
+  assert.match(read("nodalia-news-card.js"), /border: "none"/);
 
   for (const file of [
     "nodalia-cover-card.js",

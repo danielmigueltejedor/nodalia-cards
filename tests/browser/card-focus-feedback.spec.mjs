@@ -59,7 +59,7 @@ test('Power Flow paints a full two-pixel frame above its content on all four str
     const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0);
     const color = (x, y) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3);
     const x = Math.floor(image.width / 2), y = Math.floor(image.height / 2);
-    return [color(x, 1), color(x, 2), color(x, image.height - 2), color(x, image.height - 3), color(1, y), color(2, y), color(image.width - 2, y), color(image.width - 3, y)];
+    return [color(x, 0), color(x, 1), color(x, image.height - 1), color(x, image.height - 2), color(0, y), color(1, y), color(image.width - 1, y), color(image.width - 2, y)];
   }, screenshot.toString('base64'));
   for (const color of edges) expect(color).toEqual([255, 152, 0]);
   await expect(card.locator('[data-nodalia-card-focus-frame]')).toHaveCount(1);

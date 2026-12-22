@@ -8,7 +8,14 @@ This roadmap is flexible and evolves based on real-world usage, testing, communi
 
 ## Current preview release
 
-No active preview. Stable **`3.0.8`** is the recommended release.
+Current preview release:
+
+```text
+3.1.0-alpha.1
+```
+
+See [the curated prerelease notes](./CHANGELOG-PRERELEASES.md) for this build.
+Stable **`3.0.8`** remains the recommended daily-driver release.
 
 ## Current stable release
 

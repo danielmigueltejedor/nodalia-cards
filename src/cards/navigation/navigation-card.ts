@@ -2918,7 +2918,7 @@ class NodaliaNavigationBarCard extends HTMLElement {
 
         .nav-icon-wrap {
           background: var(--route-background);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           width: ${config.styles.button.size};
           height: ${config.styles.button.size};
           border-radius: ${config.styles.button.border_radius};

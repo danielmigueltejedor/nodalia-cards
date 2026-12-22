@@ -73,7 +73,7 @@ export const DEFAULT_CONFIG = {
   styles: {
     player: {
       background: "var(--ha-card-background)",
-      border: "1px solid var(--divider-color)",
+      border: "none",
       border_radius: "var(--nodalia-card-border-radius, 28px)",
       box_shadow: "var(--ha-card-box-shadow)",
       padding: "14px",
@@ -96,7 +96,7 @@ export const DEFAULT_CONFIG = {
     },
     browser: {
       background: "var(--ha-card-background)",
-      border: "1px solid var(--divider-color)",
+      border: "none",
       border_radius: "var(--nodalia-card-border-radius, 28px)",
       box_shadow: "0 18px 40px rgba(0, 0, 0, 0.22)",
       backdrop: "rgba(0, 0, 0, 0.18)",

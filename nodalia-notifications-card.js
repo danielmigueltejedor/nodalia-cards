@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0-alpha.1";
 
   // src/cards/notifications/notifications-constants.ts
   var CARD_TAG = "nodalia-notifications-card";
@@ -167,7 +167,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background, var(--card-background-color, rgba(32, 34, 42, 0.94)))",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "18px",
@@ -3926,21 +3926,20 @@
           --notifications-accent: var(--success-color, #43a047);
           --notifications-surface-base: var(--nodalia-user-card-bg, var(--nodalia-surface-soft));
           background:
-            linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
-            linear-gradient(135deg, color-mix(in srgb, var(--notifications-accent) 18%, var(--notifications-surface-base)) 0%, color-mix(in srgb, var(--notifications-accent) 10%, var(--notifications-surface-base)) 52%, var(--notifications-surface-base) 100%),
+            radial-gradient(circle at 14% 16%, color-mix(in srgb, var(--notifications-accent) 18%, transparent) 0%, transparent 56%),
             var(--notifications-surface-base);
-          border: 1px solid color-mix(in srgb, var(--notifications-accent) 32%, var(--divider-color));
+          border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};
           box-shadow:
             ${styles.card.box_shadow},
-            0 16px 32px color-mix(in srgb, var(--notifications-accent) 18%, rgba(0, 0, 0, 0.18));
+            0 12px 26px rgba(0, 0, 0, 0.14);
           isolation: isolate;
           overflow: hidden;
           position: relative;
           transform: translateZ(0);
         }
         .notifications-card--empty::before {
-          background: linear-gradient(180deg, color-mix(in srgb, var(--notifications-accent) 22%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0));
+          background: linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4%, transparent), rgba(255, 255, 255, 0));
           content: "";
           inset: 0;
           pointer-events: none;
@@ -3948,9 +3947,7 @@
           z-index: 0;
         }
         .notifications-card--empty::after {
-          background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--notifications-accent) 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, var(--notifications-accent) 14%, transparent) 0%, transparent 66%);
+          background: transparent;
           content: "";
           inset: 0;
           pointer-events: none;
@@ -4031,14 +4028,13 @@
           align-items: start;
           align-self: start;
           background:
-            linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
-            linear-gradient(135deg, color-mix(in srgb, var(--notification-accent) 18%, var(--notification-surface-base)) 0%, color-mix(in srgb, var(--notification-accent) 10%, var(--notification-surface-base)) 52%, var(--notification-surface-base) 100%),
+            radial-gradient(circle at 14% 18%, color-mix(in srgb, var(--notification-accent) 18%, transparent) 0%, transparent 56%),
             var(--notification-surface-base);
-          border: 1px solid color-mix(in srgb, var(--notification-accent) 32%, var(--divider-color));
+          border: ${styles.card.border};
           border-radius: ${styles.item_radius};
           box-shadow:
             ${styles.card.box_shadow},
-            0 16px 32px color-mix(in srgb, var(--notification-accent) 18%, rgba(0, 0, 0, 0.18));
+            0 12px 26px rgba(0, 0, 0, 0.14);
           display: grid;
           gap: 10px;
           grid-template-columns: auto minmax(0, 1fr);
@@ -4046,7 +4042,7 @@
           min-width: 0;
           min-height: 64px;
           overflow: hidden;
-          padding: 10px 12px;
+          padding: 12px 14px;
           position: relative;
           transform: translateZ(0);
           transform-origin: center top;
@@ -4056,7 +4052,7 @@
           pointer-events: none;
         }
         .notification-item::before {
-          background: linear-gradient(180deg, color-mix(in srgb, var(--notification-accent) 22%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0));
+          background: linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4%, transparent), rgba(255, 255, 255, 0));
           content: "";
           inset: 0;
           pointer-events: none;
@@ -4064,9 +4060,7 @@
           z-index: 0;
         }
         .notification-item::after {
-          background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--notification-accent) 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, var(--notification-accent) 14%, transparent) 0%, transparent 66%);
+          background: transparent;
           content: "";
           inset: 0;
           pointer-events: none;
@@ -4207,7 +4201,7 @@
             linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
             linear-gradient(135deg, color-mix(in srgb, var(--stack-accent, var(--primary-color)) 12%, var(--stack-surface)) 0%, color-mix(in srgb, var(--stack-accent, var(--primary-color)) 6%, var(--stack-surface)) 58%, var(--stack-surface) 100%),
             var(--stack-surface);
-          border: 1px solid color-mix(in srgb, var(--stack-accent, var(--primary-color)) 20%, color-mix(in srgb, var(--primary-text-color) 10%, var(--nodalia-border, rgba(255, 255, 255, 0.12))));
+          border: ${styles.card.border};
           border-radius: ${styles.item_radius};
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent),
