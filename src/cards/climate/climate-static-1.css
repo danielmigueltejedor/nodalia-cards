@@ -4,7 +4,7 @@
           opacity: 0;
           pointer-events: none;
           position: fixed;
-          transition: opacity 220ms cubic-bezier(0.16, 0.84, 0.22, 1);
+          transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
           z-index: 120;
         }
 
@@ -41,9 +41,14 @@
           padding: 22px;
           position: absolute;
           top: 50%;
-          transform: translate(-50%, -50%);
+          transform: translate(-50%, calc(-50% + 14px)) scale(0.968);
+          transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
           width: min(calc(100vw - 24px), 920px);
           z-index: 1;
+        }
+
+        .climate-schedule-expanded.is-open .climate-schedule-expanded__panel {
+          transform: translate(-50%, -50%) scale(1);
         }
 
         .climate-schedule-expanded__toolbar {

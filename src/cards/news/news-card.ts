@@ -1051,7 +1051,7 @@ class NodaliaNewsCard extends HTMLElement {
         }
 
         .news-card--enter {
-          animation: news-card-enter 420ms ease;
+          animation: news-card-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1063,11 +1063,11 @@ class NodaliaNewsCard extends HTMLElement {
         @keyframes news-card-enter {
           from {
             opacity: 0;
-            transform: translateY(8px);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           to {
             opacity: 1;
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 

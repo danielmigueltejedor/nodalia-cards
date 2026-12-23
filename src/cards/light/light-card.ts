@@ -3078,8 +3078,8 @@ class NodaliaLightCard extends HTMLElement {
 
         .light-card::before {
           background: ${isOn
-            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%)"
-            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)"};
+            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px)"
+            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px)"};
           content: "";
           inset: 0;
           pointer-events: none;
@@ -3189,7 +3189,7 @@ class NodaliaLightCard extends HTMLElement {
           background: ${isOn
             ? `color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent))`
             : "color-mix(in srgb, var(--primary-text-color) 6%, transparent)"};
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0, 0, 0, 0.16);
           color: ${lightIconColor};
           cursor: pointer;
@@ -3908,88 +3908,88 @@ class NodaliaLightCard extends HTMLElement {
         @keyframes light-card-controls-content-in {
           0% {
             opacity: 0;
-            transform: translateY(-10px) scaleY(0.96);
+            transform: translate3d(0, -6px, 0) scale(0.985);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scaleY(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes light-card-controls-content-out {
           0% {
             opacity: 1;
-            transform: translateY(0) scaleY(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
           100% {
             opacity: 0;
-            transform: translateY(-8px) scaleY(0.94);
+            transform: translate3d(0, -5px, 0) scale(0.985);
           }
         }
 
         @keyframes light-card-mode-slider-out-horizontal {
           0% {
             opacity: 1;
-            transform: scaleX(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
           100% {
             opacity: 0;
-            transform: scaleX(0.18);
+            transform: translate3d(0, -4px, 0) scale(0.96);
           }
         }
 
         @keyframes light-card-mode-slider-in-horizontal {
           0% {
             opacity: 0;
-            transform: scaleX(0.18);
+            transform: translate3d(0, 4px, 0) scale(0.96);
           }
           100% {
             opacity: 1;
-            transform: scaleX(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes light-card-mode-slider-out-vertical {
           0% {
             opacity: 1;
-            transform: translateY(0) scaleY(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
           100% {
             opacity: 0;
-            transform: translateY(-4px) scaleY(0.42);
+            transform: translate3d(0, -4px, 0) scale(0.96);
           }
         }
 
         @keyframes light-card-mode-slider-in-vertical {
           0% {
             opacity: 0;
-            transform: translateY(4px) scaleY(0.42);
+            transform: translate3d(0, 4px, 0) scale(0.96);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scaleY(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes light-card-mode-chip-out {
           0% {
             opacity: 1;
-            transform: scaleX(1);
+            transform: scale(1);
           }
           100% {
             opacity: 0;
-            transform: scaleX(0.25);
+            transform: scale(0.9);
           }
         }
 
         @keyframes light-card-mode-chip-in {
           0% {
             opacity: 0;
-            transform: scaleX(0.25);
+            transform: scale(0.9);
           }
           100% {
             opacity: 1;
-            transform: scaleX(1);
+            transform: scale(1);
           }
         }
 
@@ -3997,11 +3997,11 @@ class NodaliaLightCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          45% {
-            transform: scale(1.08);
+          36% {
+            transform: scale(0.935);
           }
           72% {
-            transform: scale(1.03);
+            transform: scale(1.022);
           }
           100% {
             transform: scale(1);
@@ -4011,11 +4011,11 @@ class NodaliaLightCard extends HTMLElement {
         @keyframes light-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 

@@ -2225,13 +2225,13 @@ class NodaliaCalendarCard extends HTMLElement {
     const locale = this._getLocale();
     const useAutoPrimaryTint = config.tint_auto !== false;
     const accentColor = useAutoPrimaryTint
-      ? "var(--primary-color)"
-      : String(styles.tint?.color || DEFAULT_CONFIG.styles.tint.color).trim() || "var(--primary-color)";
-    const baseCardBg = styles.card.background;
-    // Keep accent washes as ::before/::after fills (no border-radius) so the
-    // tint stays as strong as before the Gecko seam fix. Nested color-mix uses a
-    // comma-free custom property, matching Notifications Card.
-    const onCardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, var(--nodalia-calendar-surface-base)) 0%, color-mix(in srgb, ${accentColor} 6%, var(--nodalia-calendar-surface-base)) 52%, var(--nodalia-calendar-surface-base) 100%)`;
+      ? "var(--primary-color, #71c0ff)"
+      : String(styles.tint?.color || DEFAULT_CONFIG.styles.tint.color).trim() || "var(--primary-color, #71c0ff)";
+    const baseCardBg = styles.card.background === "var(--ha-card-background)"
+      ? "var(--ha-card-background, var(--card-background-color, #1c1e26))"
+      : styles.card.background;
+    // Tint layered over the configured background: color-mix() would reject a gradient or unset var.
+    const onCardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, color-mix(in srgb, ${accentColor} 5%, transparent) 52%, transparent 100%)`;
     const onCardShadow = `0 12px 28px rgba(0, 0, 0, 0.14)`;
     const cardBorder = styles.card.border;
     const cardShadow = `${styles.card.box_shadow}, ${onCardShadow}`;
@@ -2295,9 +2295,8 @@ class NodaliaCalendarCard extends HTMLElement {
         ha-card {
           --nodalia-calendar-surface-base: ${baseCardBg};
           ${cardBorder === "none" ? "--ha-card-border-width: 0px; --ha-card-border-color: transparent;" : ""}
-          background:
-            ${onCardBackground},
-            var(--nodalia-calendar-surface-base);
+          background: var(--nodalia-calendar-surface-base);
+          background-image: ${onCardBackground};
           border: ${cardBorder};
           border-radius: ${styles.card.border_radius};
           box-shadow: ${cardShadow};
@@ -2309,7 +2308,7 @@ class NodaliaCalendarCard extends HTMLElement {
           transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
         }
         ha-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%);
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2318,8 +2317,7 @@ class NodaliaCalendarCard extends HTMLElement {
         }
         ha-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
-            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 9%, transparent) 0%, color-mix(in srgb, ${accentColor} 3%, transparent) 48%, transparent 82%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2604,49 +2602,41 @@ class NodaliaCalendarCard extends HTMLElement {
         @keyframes calendar-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
         @keyframes calendar-card-item-rise {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.94);
-          }
-          62% {
-            opacity: 1;
-            transform: translateY(0) scale(1.018);
+            transform: translate3d(0, 6px, 0) scale(0.986);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
         @keyframes calendar-card-chip-pop {
           0% {
             opacity: 0;
-            transform: translateY(-4px) scale(0.86);
-          }
-          70% {
-            opacity: 1;
-            transform: translateY(1px) scale(1.05);
+            transform: translate3d(0, 3px, 0) scale(0.94);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
         @keyframes calendar-card-bubble-bloom {
           0% {
             opacity: 0;
-            transform: scale(0.92);
+            transform: scale(0.94);
           }
-          58% {
+          65% {
             opacity: 1;
-            transform: scale(1.04);
+            transform: scale(1.015);
           }
           100% {
             opacity: 1;
@@ -2810,17 +2800,10 @@ class NodaliaCalendarCard extends HTMLElement {
         ${calendarComposerStyles}
         @keyframes calendar-expanded-panel-in {
           0% {
-            clip-path: inset(0 42% 58% 42% round 16px);
             opacity: 0;
-            transform: translate(-50%, -50%) scale(0.97);
-          }
-          68% {
-            clip-path: inset(0 4% 2% 4% round 16px);
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1);
+            transform: translate(-50%, calc(-50% + 14px)) scale(0.968);
           }
           100% {
-            clip-path: inset(0 0 0 0 round 16px);
             opacity: 1;
             transform: translate(-50%, -50%) scale(1);
           }
@@ -3106,7 +3089,7 @@ class NodaliaCalendarCard extends HTMLElement {
           align-items: center;
           appearance: none;
           background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
           color: var(--primary-text-color);
           cursor: pointer;

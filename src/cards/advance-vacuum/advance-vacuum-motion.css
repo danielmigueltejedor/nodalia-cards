@@ -93,65 +93,65 @@
         @keyframes advance-vacuum-utility-panel-in {
           from {
             opacity: 0;
-            transform: translateY(-6px);
+            transform: translate3d(0, -6px, 0) scale(0.985);
           }
 
           to {
             opacity: 1;
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes advance-vacuum-card-enter {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.992);
+            transform: translate3d(0, 6px, 0) scale(0.992);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes advance-vacuum-map-enter {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.988);
+            transform: translate3d(0, 8px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes advance-vacuum-footer-enter {
           0% {
             opacity: 0;
-            transform: translateY(10px);
+            transform: translate3d(0, 7px, 0);
           }
           100% {
             opacity: 1;
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0);
           }
         }
 
         @keyframes advance-vacuum-button-bounce {
           0% { transform: scale(1); }
-          38% { transform: scale(0.935); }
-          72% { transform: scale(1.035); }
+          36% { transform: scale(0.935); }
+          72% { transform: scale(1.022); }
           100% { transform: scale(1); }
         }
 
         @keyframes advance-vacuum-button-bounce-subtle {
           0% { transform: scale(1); }
-          40% { transform: scale(0.965); }
-          72% { transform: scale(1.02); }
+          38% { transform: scale(0.968); }
+          74% { transform: scale(1.012); }
           100% { transform: scale(1); }
         }
 
         @keyframes advance-vacuum-icon-sweep {
-          0%, 100% { transform: translateX(-3px) rotate(-10deg); }
-          50% { transform: translateX(4px) rotate(12deg); }
+          0%, 100% { transform: translate3d(-2px, 0, 0) rotate(-6deg); }
+          50% { transform: translate3d(2px, 0, 0) rotate(6deg); }
         }
 
         @media (prefers-reduced-motion: reduce) {

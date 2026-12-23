@@ -2911,7 +2911,7 @@ class NodaliaNotificationsCard extends HTMLElement {
           --notifications-accent: var(--success-color, #43a047);
           --notifications-surface-base: var(--nodalia-user-card-bg, var(--nodalia-surface-soft));
           background:
-            radial-gradient(circle at 14% 16%, color-mix(in srgb, var(--notifications-accent) 18%, transparent) 0%, transparent 56%),
+            radial-gradient(circle at 14% 16%, color-mix(in srgb, var(--notifications-accent) 14%, transparent) 0%, transparent 56%),
             var(--notifications-surface-base);
           border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};
@@ -2924,7 +2924,7 @@ class NodaliaNotificationsCard extends HTMLElement {
           transform: translateZ(0);
         }
         .notifications-card--empty::before {
-          background: linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4%, transparent), rgba(255, 255, 255, 0));
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2952,7 +2952,7 @@ class NodaliaNotificationsCard extends HTMLElement {
         .notifications-empty-inline__icon {
           align-items: center;
           background: color-mix(in srgb, var(--notifications-accent) 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
           color: color-mix(in srgb, var(--notifications-accent) 78%, var(--primary-text-color));
           display: inline-flex;
@@ -3028,7 +3028,6 @@ class NodaliaNotificationsCard extends HTMLElement {
           align-self: start;
           background:
             radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--notification-accent) 10%, transparent) 0%, color-mix(in srgb, var(--notification-accent) 4%, transparent) 48%, transparent 86%),
-            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%),
             var(--notification-surface-base);
           border: ${styles.card.border};
           border-radius: ${styles.item_radius};

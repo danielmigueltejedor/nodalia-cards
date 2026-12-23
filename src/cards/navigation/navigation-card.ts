@@ -2795,44 +2795,44 @@ class NodaliaNavigationBarCard extends HTMLElement {
         @keyframes nodalia-navbar-dock-in-from-bottom {
           0% {
             opacity: 0;
-            transform: translateY(22px);
+            transform: translate3d(0, 14px, 0) scale(0.985);
           }
           100% {
             opacity: 1;
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes nodalia-navbar-dock-in-from-top {
           0% {
             opacity: 0;
-            transform: translateY(-18px);
+            transform: translate3d(0, -12px, 0) scale(0.985);
           }
           100% {
             opacity: 1;
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes nodalia-navbar-chip-in {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.94);
+            transform: translate3d(0, 7px, 0) scale(0.96);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes nodalia-navbar-soft-in {
           0% {
             opacity: 0;
-            transform: translateY(10px);
+            transform: translate3d(0, 6px, 0);
           }
           100% {
             opacity: 1;
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0);
           }
         }
 
@@ -3944,11 +3944,11 @@ class NodaliaNavigationBarCard extends HTMLElement {
         @keyframes nodalia-navbar-surface-in {
           0% {
             opacity: 0;
-            transform: translateY(10px) scale(0.985);
+            transform: translate3d(0, 8px, 0) scale(0.975);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 

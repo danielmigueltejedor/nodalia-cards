@@ -120,6 +120,27 @@
   display: none !important;
 }
 
+.editor-section[data-editor-accordion="auto"]:not(.is-collapsed) > :not(.editor-section__header) {
+  animation: editor-section-reveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes editor-section-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-section[data-editor-accordion="auto"]:not(.is-collapsed) > :not(.editor-section__header) {
+    animation: none;
+  }
+}
+
 .editor-section__chevron {
   -webkit-backdrop-filter: blur(14px);
   align-items: center;

@@ -1502,7 +1502,10 @@ class NodaliaWeatherCard extends HTMLElement {
       ? configuredIconColor
       : getConditionReadableIconColor(state?.state, accentColor);
     // Tint layered over the configured background: color-mix() would reject a gradient.
-    const cardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 9%, transparent) 56%, transparent 100%), ${styles.card.background}`;
+    const weatherBaseBg = styles.card.background === "var(--ha-card-background)"
+      ? "var(--ha-card-background, var(--card-background-color, #1c1e26))"
+      : styles.card.background;
+    const cardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 13%, transparent) 0%, color-mix(in srgb, ${accentColor} 4.5%, transparent) 54%, transparent 100%), ${weatherBaseBg}`;
     const cardBorder = styles.card.border;
     const cardShadow = `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
     const forecastMarkup = this._renderForecastDetails(state, accentColor, shouldAnimateEntrance, shouldAnimateForecast);
@@ -1530,7 +1533,7 @@ class NodaliaWeatherCard extends HTMLElement {
 
         ha-card {
           background:
-            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 15%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)), rgba(255, 255, 255, 0) 44%),
+            linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px),
             ${cardBackground};
           border: ${cardBorder};
           border-radius: ${styles.card.border_radius};
@@ -1886,7 +1889,7 @@ class NodaliaWeatherCard extends HTMLElement {
         .weather-alert-panel__close {
           appearance: none;
           background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           color: var(--primary-text-color);
           cursor: pointer;
           margin: 0;
@@ -2377,7 +2380,7 @@ class NodaliaWeatherCard extends HTMLElement {
           align-items: center;
           appearance: none;
           background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
           color: var(--secondary-text-color);
           cursor: pointer;
@@ -2538,11 +2541,11 @@ class NodaliaWeatherCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          45% {
-            transform: scale(1.02);
+          38% {
+            transform: scale(0.988);
           }
           72% {
-            transform: scale(1.008);
+            transform: scale(1.004);
           }
           100% {
             transform: scale(1);
@@ -2552,41 +2555,33 @@ class NodaliaWeatherCard extends HTMLElement {
         @keyframes weather-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes weather-card-panel-swap {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.975);
-          }
-          64% {
-            opacity: 1;
-            transform: translateY(0) scale(1.012);
+            transform: translate3d(0, 6px, 0) scale(0.986);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes weather-card-item-rise {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.94);
-          }
-          62% {
-            opacity: 1;
-            transform: translateY(0) scale(1.018);
+            transform: translate3d(0, 6px, 0) scale(0.986);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
@@ -2595,7 +2590,7 @@ class NodaliaWeatherCard extends HTMLElement {
             opacity: 0;
             stroke-dashoffset: 1;
           }
-          35% {
+          30% {
             opacity: 1;
           }
           100% {
@@ -2606,41 +2601,34 @@ class NodaliaWeatherCard extends HTMLElement {
 
         @keyframes weather-card-popup-in {
           0% {
-            clip-path: inset(0 48% 86% 48% round 16px);
             opacity: 0;
-            transform: var(--weather-popup-transform);
-          }
-          62% {
-            clip-path: inset(0 5% 0 5% round 16px);
-            opacity: 1;
-            transform: var(--weather-popup-transform);
+            transform: var(--weather-popup-transform) translate3d(0, 6px, 0) scale(0.96);
           }
           100% {
-            clip-path: inset(0 0 0 0 round 16px);
             opacity: 1;
-            transform: var(--weather-popup-transform);
+            transform: var(--weather-popup-transform) translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes weather-card-hover-preview-in {
           0% {
-            clip-path: inset(0 42% 0 42% round 999px);
             opacity: 0;
+            transform: translate3d(0, 4px, 0) scale(0.96);
           }
           100% {
-            clip-path: inset(0 0 0 0 round 999px);
             opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes weather-card-point-pop {
           0% {
             opacity: 0;
-            transform: scale(0.2);
+            transform: scale(0.6);
           }
-          65% {
+          68% {
             opacity: 1;
-            transform: scale(1.25);
+            transform: scale(1.1);
           }
           100% {
             opacity: 1;
@@ -2651,44 +2639,33 @@ class NodaliaWeatherCard extends HTMLElement {
         @keyframes weather-card-chip-pop {
           0% {
             opacity: 0;
-            transform: translateY(-4px) scale(0.86);
-          }
-          70% {
-            opacity: 1;
-            transform: translateY(1px) scale(1.05);
+            transform: translate3d(0, 3px, 0) scale(0.94);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes weather-card-alert-panel {
           0% {
-            clip-path: inset(0 44% 88% 44% round 24px);
             opacity: 0;
-            transform: translateY(0);
-          }
-          64% {
-            clip-path: inset(0 5% 0 5% round 24px);
-            opacity: 1;
-            transform: translateY(0);
+            transform: translate3d(0, -6px, 0) scale(0.975);
           }
           100% {
-            clip-path: inset(0 0 0 0 round 24px);
             opacity: 1;
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes weather-card-bubble-bloom {
           0% {
             opacity: 0;
-            transform: scale(0.92);
+            transform: scale(0.94);
           }
-          58% {
+          65% {
             opacity: 1;
-            transform: scale(1.04);
+            transform: scale(1.015);
           }
           100% {
             opacity: 1;
@@ -2700,11 +2677,11 @@ class NodaliaWeatherCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          48% {
-            transform: scale(1.12);
+          36% {
+            transform: scale(0.935);
           }
           72% {
-            transform: scale(1.04);
+            transform: scale(1.022);
           }
           100% {
             transform: scale(1);

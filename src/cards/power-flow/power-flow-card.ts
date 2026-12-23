@@ -2327,7 +2327,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         @keyframes power-flow-card-home-popup-in {
           0% {
             opacity: 0;
-            transform: translate(-50%, -48%) scale(0.985);
+            transform: translate(-50%, calc(-50% + 14px)) scale(0.968);
           }
           100% {
             opacity: 1;
@@ -3087,22 +3087,18 @@ class NodaliaPowerFlowCard extends HTMLElement {
         @keyframes power-flow-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes power-flow-card-surface-in {
           0% {
             opacity: 0;
-            transform: scale(0.975);
-          }
-          60% {
-            opacity: 1;
-            transform: scale(1.015);
+            transform: scale(0.982);
           }
           100% {
             opacity: 1;
@@ -3113,7 +3109,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         @keyframes power-flow-card-lines-in {
           0% {
             opacity: 0;
-            transform: scale(0.985);
+            transform: scale(0.988);
           }
           100% {
             opacity: 1;
@@ -3133,11 +3129,11 @@ class NodaliaPowerFlowCard extends HTMLElement {
         @keyframes power-flow-card-node-in {
           0% {
             opacity: 0;
-            transform: translate(-50%, calc(-50% + 10px)) scale(0.9);
+            transform: translate(-50%, calc(-50% + 6px)) scale(0.94);
           }
-          62% {
+          66% {
             opacity: 1;
-            transform: translate(-50%, -50%) scale(1.04);
+            transform: translate(-50%, -50%) scale(1.015);
           }
           100% {
             opacity: 1;
@@ -3149,11 +3145,11 @@ class NodaliaPowerFlowCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          45% {
-            transform: scale(1.015);
+          38% {
+            transform: scale(0.988);
           }
           72% {
-            transform: scale(1.006);
+            transform: scale(1.004);
           }
           100% {
             transform: scale(1);
@@ -3164,11 +3160,11 @@ class NodaliaPowerFlowCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          48% {
-            transform: scale(1.1);
+          36% {
+            transform: scale(0.935);
           }
           72% {
-            transform: scale(1.03);
+            transform: scale(1.022);
           }
           100% {
             transform: scale(1);

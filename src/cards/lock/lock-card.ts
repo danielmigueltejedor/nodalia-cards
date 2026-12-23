@@ -199,7 +199,7 @@ export function loadNodaliaLockCard(): CustomElementConstructor {
           }
           ha-card::before {
             content:""; position:absolute; inset:0; pointer-events:none;
-            background:linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%);
+            background:linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px);
           }
           ha-card > * { position:relative; z-index:1; }
           ha-card::after {
@@ -216,7 +216,7 @@ export function loadNodaliaLockCard(): CustomElementConstructor {
             display:inline-flex; align-items:center; justify-content:center;
             flex:0 0 ${styles.icon.size}; width:${styles.icon.size}; height:${styles.icon.size}; border-radius:${styles.chip_border_radius};
             background:${styles.icon.background};
-            border:1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+            border:0 solid transparent;
             box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0, 0, 0, 0.16);
             color:${styles.icon.off_color};
             transition:background 220ms ease, color 220ms ease; position:relative;
@@ -288,9 +288,9 @@ export function loadNodaliaLockCard(): CustomElementConstructor {
           .is-entering .header > div { animation:lock-fade-up calc(var(--lock-content-duration) * .92) cubic-bezier(.22,.84,.26,1) 75ms both; }
           /* Translation only: the unlock gesture measures the track and must not be scaled. */
           .is-entering [data-view-key=command] { animation:lock-rise calc(var(--lock-content-duration) * .94) cubic-bezier(.22,.84,.26,1) 110ms both; }
-          @keyframes lock-bloom { 0% { opacity:0; transform:scale(.92); } 58% { opacity:1; transform:scale(1.04); } 100% { opacity:1; transform:scale(1); } }
-          @keyframes lock-fade-up { 0% { opacity:0; transform:translateY(12px) scale(.97); } 100% { opacity:1; transform:none; } }
-          @keyframes lock-rise { 0% { opacity:0; transform:translateY(10px); } 100% { opacity:1; transform:none; } }
+          @keyframes lock-bloom { 0% { opacity:0; transform:scale(.94); } 65% { opacity:1; transform:scale(1.015); } 100% { opacity:1; transform:scale(1); } }
+          @keyframes lock-fade-up { 0% { opacity:0; transform:translate3d(0, 7px, 0) scale(.988); } 100% { opacity:1; transform:translate3d(0, 0, 0) scale(1); } }
+          @keyframes lock-rise { 0% { opacity:0; transform:translate3d(0, 6px, 0) scale(.986); } 100% { opacity:1; transform:translate3d(0, 0, 0) scale(1); } }
           ${animations.enabled ? "" : "ha-card, ha-card *, ha-card::before, ha-card::after { animation:none !important; transition:none !important; }"}
           /* Compact controls are one horizontal row, including when embedded below a camera.
              Keep the slider for deliberate unlocking; never replace it with a toggle. */

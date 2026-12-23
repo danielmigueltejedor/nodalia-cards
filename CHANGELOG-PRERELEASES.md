@@ -8,6 +8,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.1.0-alpha.4] - 2026-12-23
+
+### Changed
+
+- **Suite-Wide Motion & Animation Overhaul (All 25 Cards, Popups & Visual Editors):**
+  - Replace inverted ballooning button/bubble bounces (`scale(1.08–1.12)`) across Light, Fan, Humidifier, Cover, Climate, Vacuum, Advance Vacuum, Media Player, Graph, Notifications, Person, Weather, Power Flow, and Alarm Panel with unified tactile glass compression-and-settle physics (`scale(0.935) -> scale(1.022) -> 1`).
+  - Switch global `:active` press feedback in `card-focus.css` to the individual CSS `scale` property (`0.945` for buttons, `0.985` for interactive `ha-card[role="button"]`) so press feedback never overwrites `transform: translate(...)` positioning.
+  - Eliminate vertical/horizontal `scaleX(0.18)` and `scaleY(0.94)` control squashing on Light mode switches and expanding control/preset panels across Light, Fan, Humidifier, Vacuum, Entity, and Media Player.
+  - Replace heavy/bouncy entrances (`translateY(12–18px)`, list-row overshoot, fuzzy `filter: blur(8px)` in Alarm Panel, and harsh `content-bounce` scaling) with crisp GPU-composited `translate3d` critically-damped motion (`cubic-bezier(0.22, 1, 0.36, 1)`).
+  - Replace `clip-path` slit reveals on Calendar expanded dialogs and Weather popups/alerts with smooth glass sheet elevation, add native modal/bottom-sheet entrance animations to Camera's Apple Home lightbox and Climate's schedule sheet, and add smooth accordion reveal animations across all 25 visual editors.
+  - Smooth device-specific motion (`vacuum` / `advance-vacuum` sweep, circular dial thumb magnetic grab, `scenes` launch, `graph` area/tooltip reveal, `navigation` dock slide, `room-summary` body transition, and `animateViewState` opacity floor).
+- **Dark Mode Visual Harmony & Surface Polish:**
+  - Replace the milky white top-half wash (`6% -> 48%` / `9% -> 22%`) in `ha-card::before` across 17 cards and Weather Card's double top haze with a razor-clean `2px` top specular glass rim so Dark Mode surfaces stay deep, velvety, and consistent without chalky haze.
+  - Suppress Home Assistant's internal `--ha-card-border-width: 0px` globally on `ha-card` (while still honoring explicit YAML `styles.card.border` overrides) and remove harsh `1px solid` white wireframe borders on circular icon bubbles across Fav, Alarm Panel, Light, Fan, Humidifier, Cover, Entity, Vacuum, Climate, Circular Gauge, Media Player, Lock, Notifications, Weather, and Calendar.
+
+### Fixed
+
+- **Crystal Dial Appearance With Animations Disabled (Climate, Circular Gauge, Fan, Humidifier & Cover):** restore the crystal glass top specular bevel and floating elevation `box-shadow` directly on `.climate-card__dial`, `.gauge-card__dial`, and circular device dials instead of relying on `climate-card-dial-bloom`'s `100%` animation fill state, so disabling animations or enabling `prefers-reduced-motion` preserves the full crystal-glass dial look.
+- **Calendar Card Surface Fallback in Dark & Light Themes:** stop passing `var(--ha-card-background)` inside `color-mix()` in `nodalia-calendar-card` (which invalidated the card background and exposed a black/gray hole whenever a theme used a gradient or only defined `--card-background-color`), separating base `background` with safe `--card-background-color` fallback and layered diagonal tinting.
+
 ## [3.1.0-alpha.3] - 2026-12-23
 
 ### Added

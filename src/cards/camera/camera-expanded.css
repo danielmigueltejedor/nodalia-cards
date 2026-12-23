@@ -9,6 +9,14 @@
   display: block;
 }
 
+.camera-card__expanded.is-open .camera-card__expanded-backdrop {
+  animation: camera-expanded-backdrop-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.camera-card__expanded.is-open .camera-card__expanded-panel {
+  animation: camera-expanded-panel-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .camera-card__expanded-backdrop {
   -webkit-backdrop-filter: blur(22px) saturate(1.15);
   backdrop-filter: blur(22px) saturate(1.15);
@@ -730,8 +738,23 @@
 }
 
 @keyframes camera-card-fade-up {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 7px, 0) scale(0.988); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes camera-expanded-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes camera-expanded-panel-in {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)) scale(0.968); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes camera-expanded-sheet-in {
+  from { opacity: 0; transform: translate(-50%, 24px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 
 @keyframes camera-card-stream-spin {
@@ -739,6 +762,10 @@
 }
 
 @media (max-width: 720px) {
+  .camera-card__expanded.is-open .camera-card__expanded-panel {
+    animation-name: camera-expanded-sheet-in;
+  }
+
   .camera-card__expanded-panel {
     border-radius: 18px 18px 0 0;
     bottom: 0;

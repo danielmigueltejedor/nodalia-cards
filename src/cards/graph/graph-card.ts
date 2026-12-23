@@ -2462,52 +2462,44 @@ class NodaliaGraphCard extends HTMLElement {
         @keyframes graph-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes graph-card-item-rise {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.94);
-          }
-          62% {
-            opacity: 1;
-            transform: translateY(0) scale(1.018);
+            transform: translate3d(0, 6px, 0) scale(0.986);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes graph-card-legend-in {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.94);
-          }
-          68% {
-            opacity: 1;
-            transform: translateY(0) scale(1.018);
+            transform: translate3d(0, 5px, 0) scale(0.985);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes graph-card-bubble-bloom {
           0% {
             opacity: 0;
-            transform: scale(0.92);
+            transform: scale(0.94);
           }
-          58% {
+          65% {
             opacity: 1;
-            transform: scale(1.04);
+            transform: scale(1.015);
           }
           100% {
             opacity: 1;
@@ -2518,7 +2510,7 @@ class NodaliaGraphCard extends HTMLElement {
         @keyframes graph-card-area-in {
           0% {
             opacity: 0;
-            transform: scaleY(0.74);
+            transform: scaleY(0.88);
           }
           100% {
             opacity: 1;
@@ -2531,7 +2523,7 @@ class NodaliaGraphCard extends HTMLElement {
             clip-path: inset(0 100% 0 0);
             opacity: 0;
           }
-          28% {
+          24% {
             opacity: 1;
           }
           100% {
@@ -2545,7 +2537,7 @@ class NodaliaGraphCard extends HTMLElement {
             clip-path: inset(0 100% 0 0);
             opacity: 0;
           }
-          28% {
+          24% {
             opacity: 0.34;
           }
           100% {
@@ -2557,16 +2549,18 @@ class NodaliaGraphCard extends HTMLElement {
         @keyframes graph-card-tooltip-in {
           0% {
             opacity: 0;
+            transform: translate3d(0, 3px, 0) scale(0.97);
           }
           100% {
             opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes graph-card-hover-point-in {
           0% {
             opacity: 0;
-            transform: translate(-50%, -50%) scale(0.72);
+            transform: translate(-50%, -50%) scale(0.76);
           }
           100% {
             opacity: 1;
@@ -2581,7 +2575,7 @@ class NodaliaGraphCard extends HTMLElement {
           }
           100% {
             opacity: 0.94;
-            transform: scale(1.14);
+            transform: scale(1.08);
           }
         }
 
@@ -2592,7 +2586,8 @@ class NodaliaGraphCard extends HTMLElement {
 
         @keyframes graph-card-button-bounce {
           0% { transform: scale(1); }
-          40% { transform: scale(1.08); }
+          36% { transform: scale(0.935); }
+          72% { transform: scale(1.022); }
           100% { transform: scale(1); }
         }
 

@@ -4920,7 +4920,7 @@ class NodaliaClimateCard extends HTMLElement {
         }
 
         .climate-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%);
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -4972,7 +4972,7 @@ class NodaliaClimateCard extends HTMLElement {
           background:
             radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
             ${styles.icon.background};
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: calc(${styles.icon.size} * 0.5);
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent),
@@ -5227,7 +5227,7 @@ class NodaliaClimateCard extends HTMLElement {
           background:
             radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
             ${styles.icon.background};
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           bottom: ${tightLayout ? "2px" : compactLayout ? "4px" : "6px"};
           left: ${tightLayout ? "2px" : compactLayout ? "4px" : "6px"};
           position: absolute;
@@ -5431,7 +5431,9 @@ class NodaliaClimateCard extends HTMLElement {
           background: ${dialSurfaceBackground};
           border: 0;
           border-radius: 50%;
-          box-shadow: none;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
+            0 18px 38px rgba(0, 0, 0, 0.16);
           box-sizing: border-box;
           cursor: ${supportsTargetTemperature && !isRangeMode ? "grab" : "default"};
           flex-shrink: 0;
@@ -5636,7 +5638,7 @@ class NodaliaClimateCard extends HTMLElement {
           -webkit-backdrop-filter: blur(16px);
           backdrop-filter: blur(16px);
           background: radial-gradient(circle, color-mix(in srgb, var(--primary-text-color) 14%, transparent) 0%, color-mix(in srgb, var(--primary-text-color) 8%, transparent) 38%, color-mix(in srgb, var(--primary-text-color) 3%, transparent) 58%, transparent 76%);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 50%;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           content: "";

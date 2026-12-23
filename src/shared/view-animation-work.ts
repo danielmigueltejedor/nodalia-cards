@@ -33,9 +33,9 @@ export function animateViewState(work: ViewAnimationWork, elements: readonly Ele
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   for (const element of elements) {
     const animation = element.animate([
-      { opacity: 0.45, transform: "translateY(3px) scale(.96)" },
-      { opacity: 1, transform: "translateY(0) scale(1)" },
-    ], { duration, easing: "cubic-bezier(.22,.84,.26,1)" });
+      { opacity: 0.72, transform: "translate3d(0, 2px, 0) scale(.985)" },
+      { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+    ], { duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
     const cancel = () => { animation.cancel(); work.cancels.delete(cancel); };
     work.cancels.add(cancel);
     void animation.finished.then(() => work.cancels.delete(cancel), () => work.cancels.delete(cancel));

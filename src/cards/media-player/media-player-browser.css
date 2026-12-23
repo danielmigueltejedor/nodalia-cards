@@ -190,28 +190,29 @@
 
         @keyframes media-player-button-bounce {
           0% { transform: scale(1); }
-          40% { transform: scale(1.08); }
+          36% { transform: scale(0.935); }
+          72% { transform: scale(1.022); }
           100% { transform: scale(1); }
         }
 
         @keyframes media-player-panel-in {
           0% {
             opacity: 0;
-            transform: translateY(-8px) scaleY(0.94);
+            transform: translate3d(0, -6px, 0) scale(0.985);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scaleY(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         /* Move the cover and glass together without isolating child filters. */
         @keyframes media-player-rise-in {
           0% {
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
@@ -223,10 +224,10 @@
         @keyframes media-player-browser-panel-in {
           0% {
             opacity: 0;
-            transform: translateY(14px) scale(0.98);
+            transform: translate3d(0, 14px, 0) scale(0.968);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }

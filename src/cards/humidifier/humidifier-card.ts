@@ -2849,8 +2849,8 @@ class NodaliaHumidifierCard extends HTMLElement {
 
         ha-card::before {
           background: ${isOn
-            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%)"
-            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)"};
+            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px)"
+            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px)"};
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2953,7 +2953,7 @@ class NodaliaHumidifierCard extends HTMLElement {
           background: ${isOn
             ? `color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent))`
             : "color-mix(in srgb, var(--primary-text-color) 6%, transparent)"};
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
@@ -3195,7 +3195,9 @@ class NodaliaHumidifierCard extends HTMLElement {
           background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--primary-text-color) 4%, transparent), transparent 72%);
           border: 0;
           border-radius: 50%;
-          box-shadow: none;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
+            0 18px 38px rgba(0, 0, 0, 0.16);
           aspect-ratio: 1;
           box-sizing: border-box;
           cursor: pointer;
@@ -3301,7 +3303,7 @@ class NodaliaHumidifierCard extends HTMLElement {
           -webkit-backdrop-filter: blur(16px);
           backdrop-filter: blur(16px);
           background: radial-gradient(circle, color-mix(in srgb, var(--primary-text-color) 14%, transparent) 0%, color-mix(in srgb, var(--primary-text-color) 8%, transparent) 38%, color-mix(in srgb, var(--primary-text-color) 3%, transparent) 58%, transparent 76%);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 50%;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           content: "";
@@ -3911,22 +3913,22 @@ class NodaliaHumidifierCard extends HTMLElement {
         @keyframes humidifier-card-controls-content-in {
           0% {
             opacity: 0;
-            transform: translateY(-4px) scaleY(0.98);
+            transform: translate3d(0, -6px, 0) scale(0.985);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scaleY(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes humidifier-card-controls-content-out {
           0% {
             opacity: 1;
-            transform: translateY(0) scaleY(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
           100% {
             opacity: 0;
-            transform: translateY(-8px) scaleY(0.94);
+            transform: translate3d(0, -5px, 0) scale(0.985);
           }
         }
 
@@ -3955,22 +3957,22 @@ class NodaliaHumidifierCard extends HTMLElement {
         @keyframes humidifier-card-panel-content-in {
           0% {
             opacity: 0;
-            transform: translateY(-8px) scaleY(0.96);
+            transform: translate3d(0, -6px, 0) scale(0.985);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scaleY(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes humidifier-card-panel-content-out {
           0% {
             opacity: 1;
-            transform: translateY(0) scaleY(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
           100% {
             opacity: 0;
-            transform: translateY(-6px) scaleY(0.96);
+            transform: translate3d(0, -5px, 0) scale(0.985);
           }
         }
 
@@ -3978,11 +3980,11 @@ class NodaliaHumidifierCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          45% {
-            transform: scale(1.08);
+          36% {
+            transform: scale(0.935);
           }
           72% {
-            transform: scale(1.03);
+            transform: scale(1.022);
           }
           100% {
             transform: scale(1);
@@ -3994,35 +3996,35 @@ class NodaliaHumidifierCard extends HTMLElement {
             transform: translate3d(-50%, -50%, 0) scale(1);
           }
           50% {
-            transform: translate3d(-50%, -52%, 0) scale(1.04);
+            transform: translate3d(-50%, -52%, 0) scale(1.035);
           }
         }
 
         @keyframes humidifier-card-icon-mist {
           0% {
             opacity: 0;
-            transform: translate3d(-50%, 8px, 0) scale(0.55);
+            transform: translate3d(-50%, 8px, 0) scale(0.6);
           }
-          22% {
-            opacity: 0.45;
+          24% {
+            opacity: 0.42;
           }
-          70% {
-            opacity: 0.28;
+          72% {
+            opacity: 0.24;
           }
           100% {
             opacity: 0;
-            transform: translate3d(-50%, -16px, 0) scale(1.45);
+            transform: translate3d(-50%, -15px, 0) scale(1.38);
           }
         }
 
         @keyframes humidifier-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
@@ -4031,13 +4033,13 @@ class NodaliaHumidifierCard extends HTMLElement {
             transform: translate(-50%, -50%) scale(1);
           }
           48% {
-            transform: translate(-50%, -50%) scale(1.24);
+            transform: translate(-50%, -50%) scale(1.16);
           }
-          72% {
-            transform: translate(-50%, -50%) scale(1.09);
+          76% {
+            transform: translate(-50%, -50%) scale(1.1);
           }
           100% {
-            transform: translate(-50%, -50%) scale(1.15);
+            transform: translate(-50%, -50%) scale(1.12);
           }
         }
 

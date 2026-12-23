@@ -1433,8 +1433,8 @@ class NodaliaCoverCard extends HTMLElement {
         }
         ha-card::before {
           background: ${isActive
-            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%)"
-            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)"};
+            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px)"
+            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px)"};
           content: "";
           inset: 0;
           pointer-events: none;
@@ -1469,7 +1469,7 @@ class NodaliaCoverCard extends HTMLElement {
           align-items: center;
           appearance: none;
           background: ${isActive ? `color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent))` : "color-mix(in srgb, var(--primary-text-color) 6%, transparent)"};
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0, 0, 0, 0.16);
           color: ${isActive ? styles.icon.on_color : styles.icon.off_color};
@@ -1586,7 +1586,9 @@ class NodaliaCoverCard extends HTMLElement {
           background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--primary-text-color) 4%, transparent), transparent 72%);
           border: 0;
           border-radius: 50%;
-          box-shadow: none;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
+            0 18px 38px rgba(0, 0, 0, 0.16);
           box-sizing: border-box;
           cursor: pointer;
           max-width: 100%;
@@ -1679,7 +1681,7 @@ class NodaliaCoverCard extends HTMLElement {
           -webkit-backdrop-filter: blur(16px);
           backdrop-filter: blur(16px);
           background: radial-gradient(circle, color-mix(in srgb, var(--primary-text-color) 14%, transparent) 0%, color-mix(in srgb, var(--primary-text-color) 8%, transparent) 38%, color-mix(in srgb, var(--primary-text-color) 3%, transparent) 58%, transparent 76%);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 50%;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           content: "";
@@ -1807,7 +1809,7 @@ class NodaliaCoverCard extends HTMLElement {
           align-items: center;
           backdrop-filter: blur(18px);
           background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent),
@@ -2040,18 +2042,19 @@ class NodaliaCoverCard extends HTMLElement {
         }
         @keyframes fan-card-button-bounce {
           0% { transform: scale(1); }
-          45% { transform: scale(1.08); }
+          36% { transform: scale(0.935); }
+          72% { transform: scale(1.022); }
           100% { transform: scale(1); }
         }
         @keyframes cover-card-icon-breathe {
-          0%, 100% { transform: translateY(0); opacity: .86; }
-          50% { transform: translateY(-2px); opacity: 1; }
+          0%, 100% { transform: translate3d(0, 0, 0); opacity: .88; }
+          50% { transform: translate3d(0, -1.5px, 0); opacity: 1; }
         }
         @keyframes fan-card-circular-dial-thumb-pop {
           0% { transform: translate(-50%, -50%) scale(1); }
-          48% { transform: translate(-50%, -50%) scale(1.24); }
-          72% { transform: translate(-50%, -50%) scale(1.09); }
-          100% { transform: translate(-50%, -50%) scale(1.15); }
+          48% { transform: translate(-50%, -50%) scale(1.16); }
+          76% { transform: translate(-50%, -50%) scale(1.1); }
+          100% { transform: translate(-50%, -50%) scale(1.12); }
         }
         ${animations.enabled ? "" : `.fan-card, .fan-card * { animation: none !important; transition: none !important; }`}
         ${window.NodaliaUtils?.renderReducedMotionStyles?.() || ""}
