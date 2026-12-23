@@ -2952,7 +2952,7 @@ class NodaliaNotificationsCard extends HTMLElement {
         .notifications-empty-inline__icon {
           align-items: center;
           background: color-mix(in srgb, var(--notifications-accent) 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
-          border: 0;
+          border: 0 solid transparent;
           border-radius: 999px;
           color: color-mix(in srgb, var(--notifications-accent) 78%, var(--primary-text-color));
           display: inline-flex;

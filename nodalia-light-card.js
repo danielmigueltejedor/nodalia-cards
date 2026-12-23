@@ -3377,7 +3377,7 @@
 
         .light-card__icon {
           background: ${isOn ? `color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent))` : "color-mix(in srgb, var(--primary-text-color) 6%, transparent)"};
-          border: 0;
+          border: 0 solid transparent;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0, 0, 0, 0.16);
           color: ${lightIconColor};
           cursor: pointer;

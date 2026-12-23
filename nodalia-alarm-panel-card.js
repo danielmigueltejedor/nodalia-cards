@@ -1405,7 +1405,7 @@
           align-items: center;
           appearance: none;
           background: ${styles.icon.background};
-          border: 0;
+          border: 0 solid transparent;
           border-radius: 24px;
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent),

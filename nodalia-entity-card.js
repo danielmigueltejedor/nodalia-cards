@@ -4064,7 +4064,7 @@
           align-items: center;
           appearance: none;
           background: color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
-          border: 0;
+          border: 0 solid transparent;
           border-radius: 999px;
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
@@ -4632,7 +4632,7 @@
           align-items: center;
           appearance: none;
           background: ${isActive ? `color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent))` : styles.icon.background};
-          border: 0;
+          border: 0 solid transparent;
           border-radius: 999px;
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),

@@ -1987,7 +1987,7 @@
         const defaultIconColor = String(DEFAULT_CONFIG?.styles?.icon?.color || "").trim();
         const conditionIconColor = configuredIconColor && configuredIconColor !== defaultIconColor ? configuredIconColor : getConditionReadableIconColor(state?.state, accentColor);
         const weatherBaseBg = styles.card.background === "var(--ha-card-background)" ? "var(--ha-card-background, var(--card-background-color, #1c1e26))" : styles.card.background;
-        const cardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 13%, transparent) 0%, color-mix(in srgb, ${accentColor} 4.5%, transparent) 54%, transparent 100%), ${weatherBaseBg}`;
+        const cardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 5%, transparent) 52%, transparent 100%), ${weatherBaseBg}`;
         const cardBorder = styles.card.border;
         const cardShadow = `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
         const forecastMarkup = this._renderForecastDetails(state, accentColor, shouldAnimateEntrance, shouldAnimateForecast);
