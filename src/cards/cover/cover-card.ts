@@ -1023,6 +1023,7 @@ class NodaliaCoverCard extends HTMLElement {
       slider,
       geometry: getSliderDragGeometry(slider),
     };
+    slider.closest(".fan-card__slider-shell")?.classList.add("is-dragging");
     this._attachWindowDragListeners();
     if (event) {
       event.preventDefault();
@@ -1061,6 +1062,7 @@ class NodaliaCoverCard extends HTMLElement {
   _cancelSliderDrag(refresh = true) {
     const drag = this._activeSliderDrag;
     if (drag?.kind === "circular") drag.dial.classList.remove("is-dragging");
+    else if (drag?.kind === "linear") drag.slider.closest(".fan-card__slider-shell")?.classList.remove("is-dragging");
     this._activeSliderDrag = null;
     this._skipNextSliderChange = null;
     this._pendingRenderAfterDrag = false;
@@ -1098,6 +1100,7 @@ class NodaliaCoverCard extends HTMLElement {
     }
 
     const nextValue = getRangeValueFromGeometry(drag.geometry, drag.slider.value, clientX);
+    drag.slider.closest(".fan-card__slider-shell")?.classList.remove("is-dragging");
     drag.slider.value = String(nextValue);
     this._skipNextSliderChange = drag.slider;
     this._applySliderValue(drag.slider, nextValue, { commit: true });

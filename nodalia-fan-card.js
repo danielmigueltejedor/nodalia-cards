@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.5";
+  var CARD_VERSION = "3.1.0-alpha.6";
 
   // src/shared/device-control-geometry.ts
   var CIRCULAR_LAYOUT_DIAL_START_ANGLE = 135;
@@ -2169,6 +2169,7 @@
           geometry: getSliderDragGeometry(slider),
           lastHapticValue: Math.round(Number(slider.value))
         };
+        slider.closest(".fan-card__slider-shell")?.classList.add("is-dragging");
         this._attachWindowDragListeners();
         if (event) {
           event.preventDefault();
@@ -2209,6 +2210,7 @@
           return;
         }
         const nextValue = getRangeValueFromGeometry(drag.geometry, drag.slider.value, clientX);
+        drag.slider.closest(".fan-card__slider-shell")?.classList.remove("is-dragging");
         drag.slider.value = String(nextValue);
         this._skipNextSliderChange = drag.slider;
         this._applySliderValue(drag.slider, nextValue, { commit: true });
@@ -2282,6 +2284,7 @@
       _cancelSliderDrag(render = true) {
         const drag = this._activeSliderDrag;
         if (drag?.kind === "circular") drag.dial.classList.remove("is-dragging");
+        else if (drag?.kind === "linear") drag.slider.closest(".fan-card__slider-shell")?.classList.remove("is-dragging");
         this._activeSliderDrag = null;
         this._detachWindowDragListeners();
         this._draftPercentage.delete(this._config.entity);
@@ -3289,6 +3292,7 @@
         }
 
         .fan-card__slider-shell.is-dragging .fan-card__slider-track::before {
+          animation: none;
           transition: none;
         }
 
@@ -3315,6 +3319,7 @@
         }
 
         .fan-card__slider-shell.is-dragging .fan-card__slider-thumb {
+          animation: none;
           transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
         }
 
@@ -3328,12 +3333,20 @@
 
         .fan-card__slider-shell--percentage-fill .fan-card__slider-track::before {
           width: var(--fan-card-slider-track-h);
-          animation: fan-card-percentage-fill var(--fan-card-percentage-fill-duration) cubic-bezier(0.2, 0.86, 0.18, 1) var(--fan-card-percentage-fill-delay, 0ms) both;
+          animation: fan-card-percentage-fill var(--fan-card-percentage-fill-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--fan-card-percentage-fill-delay, 0ms) both;
+        }
+
+        .fan-card__slider-shell--percentage-fill .fan-card__slider-thumb {
+          left: calc(var(--fan-card-slider-track-h) / 2);
+          animation: fan-card-percentage-thumb-fill var(--fan-card-percentage-fill-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--fan-card-percentage-fill-delay, 0ms) both;
         }
 
         ${shouldAnimatePercentageEmpty ? `
         .fan-card__controls-shell--leaving .fan-card__slider-track::before {
           animation: fan-card-percentage-empty var(--fan-card-percentage-empty-duration) cubic-bezier(0.38, 0, 0.24, 1) var(--fan-card-percentage-empty-delay, 0ms) both;
+        }
+        .fan-card__controls-shell--leaving .fan-card__slider-thumb {
+          animation: fan-card-percentage-thumb-empty var(--fan-card-percentage-empty-duration) cubic-bezier(0.38, 0, 0.24, 1) var(--fan-card-percentage-empty-delay, 0ms) both;
         }
         ` : ""}
 
@@ -3830,6 +3843,30 @@
           }
           100% {
             width: var(--fan-card-slider-track-h);
+          }
+        }
+
+        @keyframes fan-card-percentage-thumb-fill {
+          0% {
+            left: calc(var(--fan-card-slider-track-h) / 2);
+          }
+          100% {
+            left: calc(
+              (var(--fan-card-slider-track-h) / 2) +
+              ((100% - var(--fan-card-slider-track-h)) * (var(--percentage-target, var(--percentage, ${currentPercentage})) / 100))
+            );
+          }
+        }
+
+        @keyframes fan-card-percentage-thumb-empty {
+          0% {
+            left: calc(
+              (var(--fan-card-slider-track-h) / 2) +
+              ((100% - var(--fan-card-slider-track-h)) * (var(--percentage-target, var(--percentage, 0)) / 100))
+            );
+          }
+          100% {
+            left: calc(var(--fan-card-slider-track-h) / 2);
           }
         }
 

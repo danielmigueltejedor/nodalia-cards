@@ -88,6 +88,12 @@
           width: 22px;
           z-index: 2;
         }
+        .climate-card__compact-slider-shell:active .climate-card__compact-slider-track::before {
+          transition: none;
+        }
+        .climate-card__compact-slider-shell:active .climate-card__compact-slider-thumb {
+          transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
+        }
         .climate-card__compact-slider-shell:hover .climate-card__compact-slider-thumb,
         .climate-card__compact-slider-shell:active .climate-card__compact-slider-thumb {
           box-shadow:

@@ -1567,7 +1567,10 @@ class NodaliaWeatherCard extends HTMLElement {
         .weather-card__hero {
           display: grid;
           gap: 12px;
+          isolation: isolate;
           min-width: 0;
+          position: relative;
+          z-index: 1;
         }
 
         .weather-card__hero--no-alert {
@@ -1991,6 +1994,8 @@ class NodaliaWeatherCard extends HTMLElement {
           display: grid;
           gap: 8px;
           min-width: 0;
+          position: relative;
+          z-index: 10;
         }
 
         .weather-card__forecast--entering {
@@ -2186,6 +2191,7 @@ class NodaliaWeatherCard extends HTMLElement {
           padding: 4px 2px;
           position: relative;
           isolation: isolate;
+          z-index: 20;
         }
 
         .weather-card__forecast-chart svg {

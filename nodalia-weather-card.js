@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.5";
+  var CARD_VERSION = "3.1.0-alpha.6";
 
   // src/cards/weather/weather-constants.ts
   var CARD_TAG = "nodalia-weather-card";
@@ -2048,7 +2048,10 @@
         .weather-card__hero {
           display: grid;
           gap: 12px;
+          isolation: isolate;
           min-width: 0;
+          position: relative;
+          z-index: 1;
         }
 
         .weather-card__hero--no-alert {
@@ -2472,6 +2475,8 @@
           display: grid;
           gap: 8px;
           min-width: 0;
+          position: relative;
+          z-index: 10;
         }
 
         .weather-card__forecast--entering {
@@ -2667,6 +2672,7 @@
           padding: 4px 2px;
           position: relative;
           isolation: isolate;
+          z-index: 20;
         }
 
         .weather-card__forecast-chart svg {

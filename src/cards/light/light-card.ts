@@ -3574,15 +3574,28 @@ class NodaliaLightCard extends HTMLElement {
         }
 
         .light-card__slider-shell.is-dragging .light-card__slider-track[data-light-control="brightness"]::before {
+          animation: none;
           transition: none;
         }
 
+        .light-card__slider-shell.is-dragging .light-card__slider-thumb[data-light-control="brightness"] {
+          animation: none;
+        }
+
         .light-card__slider-shell--brightness-fill .light-card__slider-track[data-light-control="brightness"]::before {
-          animation: light-card-brightness-fill var(--light-card-brightness-fill-duration) cubic-bezier(0.2, 0.86, 0.18, 1) var(--light-card-brightness-fill-delay, 0ms) both;
+          animation: light-card-brightness-fill var(--light-card-brightness-fill-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--light-card-brightness-fill-delay, 0ms) both;
+        }
+
+        .light-card__slider-shell--brightness-fill .light-card__slider-thumb[data-light-control="brightness"] {
+          animation: light-card-brightness-thumb-fill var(--light-card-brightness-fill-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--light-card-brightness-fill-delay, 0ms) both;
         }
 
         .light-card__controls-shell--leaving .light-card__slider-track[data-light-control="brightness"]::before {
           animation: light-card-brightness-empty var(--light-card-brightness-empty-duration) cubic-bezier(0.38, 0, 0.24, 1) both;
+        }
+
+        .light-card__controls-shell--leaving .light-card__slider-thumb[data-light-control="brightness"] {
+          animation: light-card-brightness-thumb-empty var(--light-card-brightness-empty-duration) cubic-bezier(0.38, 0, 0.24, 1) both;
         }
 
         .light-card__slider-track[data-light-control="temperature"] {
@@ -3878,6 +3891,24 @@ class NodaliaLightCard extends HTMLElement {
         @keyframes light-card-brightness-empty {
           100% {
             width: var(--light-card-slider-track-h);
+          }
+        }
+
+        @keyframes light-card-brightness-thumb-fill {
+          0% {
+            left: calc(var(--light-card-slider-track-h) / 2);
+          }
+          100% {
+            left: calc(
+              (var(--light-card-slider-track-h) / 2) +
+              ((100% - var(--light-card-slider-track-h)) * (var(--brightness-target, var(--brightness, ${brightnessPercent})) / 100))
+            );
+          }
+        }
+
+        @keyframes light-card-brightness-thumb-empty {
+          100% {
+            left: calc(var(--light-card-slider-track-h) / 2);
           }
         }
 

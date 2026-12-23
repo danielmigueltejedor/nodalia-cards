@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.5";
+  var CARD_VERSION = "3.1.0-alpha.6";
 
   // src/cards/scenes/scenes-constants.ts
   var CARD_TAG = "nodalia-scenes-card";
@@ -382,9 +382,10 @@
       restoreDashboardScrollSnapshot(snapshot);
     };
     restore();
-    window.requestAnimationFrame(() => {
+    let rafB = 0;
+    const rafA = window.requestAnimationFrame(() => {
       restore();
-      window.requestAnimationFrame(restore);
+      rafB = window.requestAnimationFrame(restore);
     });
     const timeoutA = window.setTimeout(restore, 0);
     const timeoutB = window.setTimeout(restore, 48);
@@ -392,6 +393,8 @@
       if (generation === dashboardScrollRestoreGeneration) {
         dashboardScrollRestoreGeneration += 1;
       }
+      window.cancelAnimationFrame(rafA);
+      if (rafB) window.cancelAnimationFrame(rafB);
       window.clearTimeout(timeoutA);
       window.clearTimeout(timeoutB);
     };

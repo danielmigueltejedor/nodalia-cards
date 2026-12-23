@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.5";
+  var CARD_VERSION = "3.1.0-alpha.6";
 
   // src/shared/device-control-geometry.ts
   var CIRCULAR_LAYOUT_DIAL_START_ANGLE = 135;
@@ -2284,6 +2284,7 @@
           geometry: getSliderDragGeometry(slider),
           lastHapticValue: Math.round(Number(slider.value))
         };
+        slider.closest(".humidifier-card__slider-shell")?.classList.add("is-dragging");
         this._attachWindowDragListeners();
         if (event) {
           event.preventDefault();
@@ -2324,6 +2325,7 @@
           return;
         }
         const nextValue = getRangeValueFromGeometry(drag.geometry, drag.slider.value, clientX);
+        drag.slider.closest(".humidifier-card__slider-shell")?.classList.remove("is-dragging");
         drag.slider.value = String(nextValue);
         this._skipNextSliderChange = drag.slider;
         this._applySliderValue(drag.slider, nextValue, { commit: true });
@@ -2397,6 +2399,7 @@
       _cancelSliderDrag(render = true) {
         const drag = this._activeSliderDrag;
         if (drag?.kind === "circular") drag.dial.classList.remove("is-dragging");
+        else if (drag?.kind === "linear") drag.slider.closest(".humidifier-card__slider-shell")?.classList.remove("is-dragging");
         this._activeSliderDrag = null;
         this._detachWindowDragListeners();
         this._draftHumidity.delete(this._config.entity);
@@ -3669,6 +3672,7 @@
         }
 
         .humidifier-card__slider-shell.is-dragging .humidifier-card__slider-track::before {
+          animation: none;
           transition: none;
         }
 
@@ -3695,6 +3699,7 @@
         }
 
         .humidifier-card__slider-shell.is-dragging .humidifier-card__slider-thumb {
+          animation: none;
           transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
         }
 
@@ -3708,12 +3713,20 @@
 
         .humidifier-card__slider-shell--humidity-fill .humidifier-card__slider-track::before {
           width: var(--humidifier-card-slider-track-h);
-          animation: humidifier-card-humidity-fill var(--humidifier-card-humidity-fill-duration) cubic-bezier(0.2, 0.86, 0.18, 1) var(--humidifier-card-humidity-fill-delay, 0ms) both;
+          animation: humidifier-card-humidity-fill var(--humidifier-card-humidity-fill-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--humidifier-card-humidity-fill-delay, 0ms) both;
+        }
+
+        .humidifier-card__slider-shell--humidity-fill .humidifier-card__slider-thumb {
+          left: calc(var(--humidifier-card-slider-track-h) / 2);
+          animation: humidifier-card-humidity-thumb-fill var(--humidifier-card-humidity-fill-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--humidifier-card-humidity-fill-delay, 0ms) both;
         }
 
         ${shouldAnimateHumidityEmpty ? `
         .humidifier-card__controls-shell--leaving .humidifier-card__slider-track::before {
           animation: humidifier-card-humidity-empty var(--humidifier-card-humidity-empty-duration) cubic-bezier(0.38, 0, 0.24, 1) var(--humidifier-card-humidity-empty-delay, 0ms) both;
+        }
+        .humidifier-card__controls-shell--leaving .humidifier-card__slider-thumb {
+          animation: humidifier-card-humidity-thumb-empty var(--humidifier-card-humidity-empty-duration) cubic-bezier(0.38, 0, 0.24, 1) var(--humidifier-card-humidity-empty-delay, 0ms) both;
         }
         ` : ""}
 
@@ -4026,6 +4039,30 @@
           }
           100% {
             width: var(--humidifier-card-slider-track-h);
+          }
+        }
+
+        @keyframes humidifier-card-humidity-thumb-fill {
+          0% {
+            left: calc(var(--humidifier-card-slider-track-h) / 2);
+          }
+          100% {
+            left: calc(
+              (var(--humidifier-card-slider-track-h) / 2) +
+              ((100% - var(--humidifier-card-slider-track-h)) * (var(--humidity-target, var(--humidity, ${clamp(humidityProgress, 0, 100)})) / 100))
+            );
+          }
+        }
+
+        @keyframes humidifier-card-humidity-thumb-empty {
+          0% {
+            left: calc(
+              (var(--humidifier-card-slider-track-h) / 2) +
+              ((100% - var(--humidifier-card-slider-track-h)) * (var(--humidity-target, var(--humidity, 0)) / 100))
+            );
+          }
+          100% {
+            left: calc(var(--humidifier-card-slider-track-h) / 2);
           }
         }
 
