@@ -4597,15 +4597,60 @@ class NodaliaMediaPlayer extends HTMLElement {
           }
 
           .media-player-card--idle .media-player__control {
-            height: 44px;
-            min-width: 44px;
-            width: 44px;
+            height: 40px;
+            min-width: 40px;
+            width: 40px;
           }
 
           .media-player-card--idle .media-player__control ha-icon {
-            --mdc-icon-size: 20px;
-            height: 20px;
-            width: 20px;
+            --mdc-icon-size: 18px;
+            height: 18px;
+            width: 18px;
+          }
+        }
+
+        @container (max-width: 225px) {
+          .media-player-card--idle {
+            padding: 11px 11px;
+          }
+          .media-player__idle-hero,
+          .media-player-card--tv.media-player-card--idle .media-player__idle-hero--tv-off,
+          .media-player-card--idle:not(.media-player-card--tv) .media-player__idle-hero {
+            column-gap: 10px;
+            gap: 10px;
+            grid-template-columns: 34px minmax(0, 1fr) auto;
+          }
+          .media-player__artwork--idle,
+          .media-player-card--tv.media-player-card--idle .media-player__artwork--idle {
+            flex: 0 0 34px;
+            height: 34px;
+            width: 34px;
+          }
+          .media-player-card--tv.media-player-card--idle .media-player__artwork > ha-icon,
+          .media-player__artwork--idle > ha-icon {
+            --mdc-icon-size: 17px;
+            height: 17px;
+            width: 17px;
+          }
+          .media-player__idle-name {
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            display: -webkit-box;
+            font-size: clamp(11.5px, 6cqi, 13px);
+            font-weight: 650;
+            letter-spacing: -0.015em;
+            line-height: 1.18;
+            white-space: normal;
+          }
+          .media-player-card--idle .media-player__control {
+            height: 34px;
+            min-width: 34px;
+            width: 34px;
+          }
+          .media-player-card--idle .media-player__control ha-icon {
+            --mdc-icon-size: 16px;
+            height: 16px;
+            width: 16px;
           }
         }
 
