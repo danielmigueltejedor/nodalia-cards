@@ -3093,11 +3093,11 @@
         @keyframes weather-card-hover-preview-in {
           0% {
             opacity: 0;
-            transform: translate3d(0, 4px, 0) scale(0.96);
+            scale: 0.96;
           }
           100% {
             opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
+            scale: 1;
           }
         }
 

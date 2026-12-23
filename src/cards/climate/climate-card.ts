@@ -4728,10 +4728,13 @@ class NodaliaClimateCard extends HTMLElement {
         ? ariaDialSemanticValue
         : null;
     // Tint layered over the configured background: color-mix() would reject a gradient.
+    const climateBaseBg = styles.card.background === "var(--ha-card-background)"
+      ? "var(--ha-card-background, var(--card-background-color, #1c1e26))"
+      : styles.card.background;
     const cardBackground = isOff
-      ? styles.card.background
+      ? climateBaseBg
       : `
-        linear-gradient(135deg, color-mix(in srgb, ${accentColor} 22%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 50%, transparent 100%), ${styles.card.background}
+        linear-gradient(135deg, color-mix(in srgb, ${accentColor} 22%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 50%, transparent 100%), ${climateBaseBg}
       `.trim();
     const cardBorder = styles.card.border;
     const cardShadow = isOff
@@ -4894,6 +4897,7 @@ class NodaliaClimateCard extends HTMLElement {
         }
 
         ha-card {
+          display: block;
           height: auto;
           min-height: ${climateCardMinHeightPx}px;
           overflow: hidden;
@@ -4905,7 +4909,7 @@ class NodaliaClimateCard extends HTMLElement {
             ? cardBackground
             : `radial-gradient(circle at top left, color-mix(in srgb, ${accentColor} 34%, transparent) 0%, transparent 60%),
               radial-gradient(circle at 50% 38%, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 64%),
-              linear-gradient(180deg, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 44%),
+              linear-gradient(180deg, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color, #ffffff) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 44%),
               ${cardBackground}`};
           border: ${cardBorder};
           border-radius: ${isCompactCardLayout ? "var(--nodalia-card-border-radius, 28px)" : styles.card.border_radius};

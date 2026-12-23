@@ -70,7 +70,7 @@
   color: var(--primary-text-color);
   display: grid;
   gap: 8px;
-  max-width: min(260px, calc(100% - 20px));
+  max-width: min(260px, calc(100vw - 24px));
   min-width: 186px;
   padding: 10px 12px 11px;
   pointer-events: none;

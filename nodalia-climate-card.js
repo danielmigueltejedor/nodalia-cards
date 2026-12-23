@@ -5194,8 +5194,9 @@ ${weekdayYaml}
         const dialAriaLabel = window.NodaliaI18n?.translateClimateDialAria != null ? window.NodaliaI18n.translateClimateDialAria(hass, i18nLang, dialAriaLabelVariant) : dialAriaFallback;
         const ariaDialSemanticValue = climateFinite(targetFin) ? targetFin : dialPrimaryReadoutValue;
         const ariaDialValue = !isRangeMode && !noSetpointDial && climateFinite(ariaDialSemanticValue) ? ariaDialSemanticValue : null;
-        const cardBackground = isOff ? styles.card.background : `
-        linear-gradient(135deg, color-mix(in srgb, ${accentColor} 22%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 50%, transparent 100%), ${styles.card.background}
+        const climateBaseBg = styles.card.background === "var(--ha-card-background)" ? "var(--ha-card-background, var(--card-background-color, #1c1e26))" : styles.card.background;
+        const cardBackground = isOff ? climateBaseBg : `
+        linear-gradient(135deg, color-mix(in srgb, ${accentColor} 22%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 50%, transparent 100%), ${climateBaseBg}
       `.trim();
         const cardBorder = styles.card.border;
         const cardShadow = isOff ? styles.card.box_shadow : `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
@@ -5329,6 +5330,7 @@ ${weekdayYaml}
         }
 
         ha-card {
+          display: block;
           height: auto;
           min-height: ${climateCardMinHeightPx}px;
           overflow: hidden;
@@ -5338,7 +5340,7 @@ ${weekdayYaml}
         .climate-card {
           background: ${isCompactCardLayout ? cardBackground : `radial-gradient(circle at top left, color-mix(in srgb, ${accentColor} 34%, transparent) 0%, transparent 60%),
               radial-gradient(circle at 50% 38%, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 64%),
-              linear-gradient(180deg, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 44%),
+              linear-gradient(180deg, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color, #ffffff) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 44%),
               ${cardBackground}`};
           border: ${cardBorder};
           border-radius: ${isCompactCardLayout ? "var(--nodalia-card-border-radius, 28px)" : styles.card.border_radius};

@@ -2547,11 +2547,11 @@ class NodaliaGraphCard extends HTMLElement {
         @keyframes graph-card-tooltip-in {
           0% {
             opacity: 0;
-            transform: translate3d(0, 3px, 0) scale(0.97);
+            scale: 0.96;
           }
           100% {
             opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
+            scale: 1;
           }
         }
 
