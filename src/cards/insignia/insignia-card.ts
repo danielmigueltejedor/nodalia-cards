@@ -772,7 +772,7 @@ class NodaliaInsigniaCard extends HTMLElement {
         }
 
         .insignia-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, transparent 52%);
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 3.2%, transparent) 0%, transparent 28%);
           border-radius: inherit;
           content: "";
           inset: 0;

@@ -505,184 +505,15 @@ class NodaliaAdvanceVacuumCardEditor extends HTMLElement {
     try {
     this.shadowRoot.innerHTML = `
       <style>
-        :host {
-          display: block;
-        }
-
-        * {
-          box-sizing: border-box;
-        }
-
-        .editor {
-          color: var(--primary-text-color);
-          display: grid;
-          gap: 16px;
-        }
-
-        .editor-section {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 18px;
-          display: grid;
-          gap: 14px;
-          padding: 16px;
-        }
-
-        .editor-section__header {
-          display: grid;
-          gap: 4px;
-        }
-
-        .editor-section__title {
-          font-size: 15px;
-          font-weight: 700;
-        }
-
-        .editor-section__hint {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.45;
-        }
-
-        .editor-section__actions {
-          display: flex;
-          justify-content: flex-end;
-        }
-
-        .editor-section__toggle-button {
-          align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          color: var(--primary-text-color);
-          cursor: pointer;
-          display: inline-flex;
-          font: inherit;
-          font-size: 12px;
-          font-weight: 700;
-          gap: 6px;
-          min-height: 30px;
-          padding: 0 10px;
-        }
-
-        .editor-section__toggle-button ha-icon {
-          --mdc-icon-size: 15px;
-        }
-
+        ${EDITOR_TOGGLE_STYLES}
         .editor-grid {
           align-items: start;
-          display: grid;
-          gap: 12px;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-
-        .editor-field,
-        .editor-toggle {
-          align-content: start;
-          align-self: start;
-          display: grid;
-          gap: 6px;
-          min-width: 0;
-        }
-
-        .editor-field--full {
-          grid-column: 1 / -1;
-        }
-
-
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity-picker"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="vacuum-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="select-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="sensor-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="light-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="fan-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="humidifier-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="icon-picker"]),
-        .editor-field:has(> ha-icon-picker) {
-          grid-column: 1 / -1;
-        }
-
-        .editor-field > span,
-        .editor-toggle > span {
-          font-size: 12px;
-          font-weight: 600;
-        }
-
-        .editor-field__hint {
-          color: var(--secondary-text-color);
-          font-size: 11px;
-          font-weight: 500;
-          line-height: 1.45;
-        }
-
-        .editor-field input,
-        .editor-field select,
-        .editor-field textarea {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-height: 40px;
-          padding: 10px 12px;
-          width: 100%;
-        }
-
         .editor-field select {
-          background-image:
-            linear-gradient(45deg, transparent 50%, var(--secondary-text-color, #9aa0ad) 50%),
-            linear-gradient(135deg, var(--secondary-text-color, #9aa0ad) 50%, transparent 50%);
-          background-position:
-            calc(100% - 17px) 50%,
-            calc(100% - 12px) 50%;
-          background-repeat: no-repeat;
-          background-size: 5px 5px, 5px 5px;
-          cursor: pointer;
           height: 40px;
           padding-inline-end: 36px;
         }
-
-        .editor-field ha-icon-picker,
-        .editor-field ha-selector,
-        .editor-field ha-entity-picker,
-        .editor-control-host {
-          display: block;
-          min-height: 40px;
-          width: 100%;
-        }
-
-        .editor-field textarea {
-          min-height: 120px;
-          resize: vertical;
-        }
-
-        .editor-toggle {
-          align-items: center;
-          grid-template-columns: auto 1fr;
-          padding-top: 20px;
-        }
-
-        .editor-toggle input {
-          accent-color: var(--primary-color);
-          height: 18px;
-          margin: 0;
-          width: 18px;
-        }
-
-        @media (max-width: 640px) {
-          .editor-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .editor-toggle {
-            padding-top: 0;
-          }
-        }
-      
-        ${EDITOR_TOGGLE_STYLES}
-</style>
+      </style>
       <div class="editor">
         <section class="editor-section">
           <div class="editor-section__header">
@@ -961,6 +792,7 @@ class NodaliaAdvanceVacuumCardEditor extends HTMLElement {
     this.shadowRoot.querySelectorAll<HTMLElement>("ha-icon-picker").forEach(control => {
       Object.assign(control, { hass: this._hass });
     });
+    window.NodaliaUtils?.enhanceEditorSections?.(this);
 
 
     } finally {

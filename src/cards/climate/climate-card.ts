@@ -4920,7 +4920,7 @@ class NodaliaClimateCard extends HTMLElement {
         }
 
         .climate-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -4930,11 +4930,11 @@ class NodaliaClimateCard extends HTMLElement {
 
         .climate-card::after {
           background: ${isCompactCardLayout
-            ? `radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 34%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 36%, transparent 66%),
+            ? `radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
               radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
               linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 68%)`
             : `radial-gradient(circle at 16% 14%, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 52%),
-              radial-gradient(ellipse 80% 65% at 86% 104%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 64%)`};
+              linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%)`};
           content: "";
           inset: 0;
           opacity: ${isOff ? "0" : "1"};

@@ -1512,13 +1512,13 @@ class NodaliaRoomSummaryCard extends HTMLElement {
           transition:background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
         }
         ha-card::before {
-          background:linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
+          background:linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%);
           border-radius:inherit; content:""; inset:0; pointer-events:none; position:absolute; z-index:0;
         }
         ha-card::after {
           background:
             radial-gradient(circle at 12% 14%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 34%, transparent 64%),
-            radial-gradient(ellipse 80% 65% at 88% 106%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 64%),
+            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%),
             linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 66%);
           border-radius:inherit; content:""; inset:0; opacity:0; pointer-events:none; position:absolute; transition:opacity 220ms ease; z-index:0;
         }

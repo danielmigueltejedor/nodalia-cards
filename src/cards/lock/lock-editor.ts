@@ -81,20 +81,6 @@ export function loadNodaliaLockCardEditor(): CustomElementConstructor {
       const contentDuration = animations.content_duration ?? LOCK_CONTENT_DURATION;
       const radiusLabels = { pill: this.label("ed.entity.chip_radius_pill"), soft: this.label("ed.entity.chip_radius_soft"), round: this.label("ed.entity.chip_radius_round"), square: this.label("ed.entity.chip_radius_square") };
       this.shadowRoot.innerHTML = `<style>
-        :host { display:block; }
-        * { box-sizing:border-box; }
-        .editor { color:var(--primary-text-color); display:grid; gap:16px; }
-        .editor-section { background:color-mix(in srgb, var(--primary-text-color) 2%, transparent); border:1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent); border-radius:18px; display:grid; gap:14px; padding:16px; }
-        .editor-section__header { display:grid; gap:4px; }
-        .editor-section__title { font-size:15px; font-weight:700; }
-        .editor-section__hint { color:var(--secondary-text-color); font-size:12px; line-height:1.45; }
-        .editor-grid { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); }
-        .editor-field, .editor-toggle { display:grid; gap:6px; min-width:0; }
-        .editor-field--full { grid-column:1 / -1; }
-        .editor-field > span, .editor-toggle > span { font-size:12px; font-weight:600; }
-        .editor-field input, .editor-field select { appearance:none; background:color-mix(in srgb, var(--primary-text-color) 4%, transparent); border:1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent); border-radius:12px; color:var(--primary-text-color); font:inherit; min-height:40px; padding:10px 12px; width:100%; }
-        :focus-visible { outline:2px solid var(--primary-color); outline-offset:2px; }
-        @media(max-width:450px) { .editor-grid { grid-template-columns:1fr; } }
         ${EDITOR_TOGGLE_STYLES}
         ${EDITOR_RADIUS_STYLES}
         ${EDITOR_COLOR_STYLES}
@@ -148,6 +134,7 @@ export function loadNodaliaLockCardEditor(): CustomElementConstructor {
       </div>`;
       const picker = this.shadowRoot.querySelector("ha-entity-picker");
       if (picker) Object.assign(picker, { hass: this.stateHass, value: this.config.entity || "", includeDomains: ["lock"], label: lockText(this.stateHass, "entity"), allowCustomEntity: true });
+      window.NodaliaUtils?.enhanceEditorSections?.(this);
     }
   }
   return NodaliaLockCardEditor;

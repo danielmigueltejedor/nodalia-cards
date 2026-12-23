@@ -2671,7 +2671,7 @@ class NodaliaFanCard extends HTMLElement {
 
         ha-card::before {
           background: ${isOn
-            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)"
+            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%)"
             : "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)"};
           content: "";
           inset: 0;
@@ -2682,7 +2682,7 @@ class NodaliaFanCard extends HTMLElement {
 
         ha-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 34%, transparent 64%),
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
             radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
             linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, color-mix(in srgb, ${accentColor} 5%, transparent) 48%, transparent 82%);
           content: "";

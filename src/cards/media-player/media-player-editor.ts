@@ -837,304 +837,12 @@ class NodaliaMediaPlayerEditor extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       <style>
-        :host {
-          display: block;
-        }
-
-        * {
-          box-sizing: border-box;
-        }
-
-        .editor {
-          color: var(--primary-text-color);
-          display: grid;
-          gap: 16px;
-        }
-
-        .editor-section {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 18px;
-          display: grid;
-          gap: 14px;
-          padding: 16px;
-        }
-
-        .editor-section__header {
-          display: grid;
-          gap: 4px;
-        }
-
-        .editor-section__title {
-          font-size: 15px;
-          font-weight: 700;
-        }
-
-        .editor-section__hint {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.45;
-        }
-
         ${EDITOR_SECTION_ACTION_STYLES}
-
-        .editor-grid {
-          display: grid;
-          gap: 12px;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .editor-grid--stacked {
-          grid-template-columns: 1fr;
-        }
-
-        .editor-field,
-        .editor-toggle {
-          display: grid;
-          gap: 6px;
-          min-width: 0;
-        }
-
-        .editor-field--full {
-          grid-column: 1 / -1;
-        }
-
-
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity-picker"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="vacuum-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="select-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="sensor-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="light-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="fan-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="humidifier-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="icon-picker"]),
-        .editor-field:has(> ha-icon-picker) {
-          grid-column: 1 / -1;
-        }
-
-        .editor-field > span,
-        .editor-toggle > span {
-          font-size: 12px;
-          font-weight: 600;
-        }
-
-        .editor-field input,
-        .editor-field select,
-        .editor-field textarea {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-height: 40px;
-          padding: 10px 12px;
-          width: 100%;
-        }
-
-        .editor-field textarea[aria-invalid="true"] {
-          border-color: var(--error-color, #db4437);
-          box-shadow: 0 0 0 1px var(--error-color, #db4437);
-        }
-
-        .editor-control-host input,
-        .editor-control-host select,
-        .editor-control-host textarea {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-height: 40px;
-          padding: 10px 12px;
-          width: 100%;
-        }
-
-        .editor-color-field {
-          align-items: center;
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
-          min-height: 40px;
-        }
-
-        .editor-color-picker {
-          align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          cursor: pointer;
-          display: inline-flex;
-          flex: 0 0 auto;
-          height: 40px;
-          justify-content: center;
-          position: relative;
-          width: 40px;
-        }
-
-        .editor-color-picker input {
-          cursor: pointer;
-          inset: 0;
-          opacity: 0;
-          position: absolute;
-        }
-
-        .editor-color-picker:hover,
-        .editor-color-picker:focus-within {
-          border-color: color-mix(in srgb, var(--primary-text-color) 22%, transparent);
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-        }
-
-        .editor-color-swatch {
-          --editor-swatch: #71c0ff;
-          background:
-            linear-gradient(var(--editor-swatch), var(--editor-swatch)),
-            conic-gradient(from 90deg, color-mix(in srgb, var(--primary-text-color) 6%, transparent) 25%, rgba(0, 0, 0, 0.12) 0 50%, color-mix(in srgb, var(--primary-text-color) 6%, transparent) 0 75%, rgba(0, 0, 0, 0.12) 0);
-          background-position: center;
-          background-size: cover, 10px 10px;
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 14%, transparent);
-          border-radius: 999px;
-          display: block;
-          height: 18px;
-          width: 18px;
-        }
-
-        .editor-color-picker .editor-color-swatch {
-          height: 22px;
-          width: 22px;
-        }
-
-        .editor-field ha-icon-picker,
-        .editor-field ha-entity-picker,
-        .editor-field ha-selector,
-        .editor-control-host,
-        .editor-control-host > * {
-          display: block;
-          width: 100%;
-        }
-
-        .editor-field textarea {
-          min-height: 72px;
-          resize: vertical;
-        }
-
-        .editor-toggle {
-          align-items: center;
-          grid-template-columns: auto 1fr;
-          padding-top: 20px;
-        }
-
-        .editor-toggle input {
-          accent-color: var(--primary-color);
-          height: 18px;
-          margin: 0;
-          width: 18px;
-        }
-
-        .editor-actions {
-          display: flex;
-          justify-content: flex-start;
-        }
-
-        button {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          color: var(--primary-text-color);
-          cursor: pointer;
-          font: inherit;
-          font-size: 12px;
-          font-weight: 700;
-          min-height: 34px;
-          padding: 0 12px;
-        }
-
-        button.danger {
-          color: var(--error-color);
-        }
-
-        button:disabled {
-          cursor: default;
-          opacity: 0.45;
-        }
-
-        .player-editor-list {
-          display: grid;
-          gap: 12px;
-        }
-
-        .player-editor-card {
-          background: rgba(255, 255, 255, 0.025);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 16px;
-          display: grid;
-          gap: 12px;
-          padding: 14px;
-        }
-
-        .player-editor-subgroup {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border-radius: 14px;
-          display: grid;
-          gap: 12px;
-          padding: 12px;
-        }
-
-        .player-editor-subgroup__title {
-          font-size: 12px;
-          font-weight: 700;
-        }
-
-        .player-editor-card__header {
-          align-items: center;
-          display: flex;
-          gap: 10px;
-          justify-content: space-between;
-        }
-
-        .player-editor-card__title {
-          font-size: 13px;
-          font-weight: 700;
-        }
-
-        .player-editor-card__actions {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          justify-content: flex-end;
-        }
-
-        .empty-note {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.5;
-        }
-
-        @media (max-width: 640px) {
-          .editor-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .editor-toggle {
-            padding-top: 0;
-          }
-
-          .player-editor-card__header {
-            align-items: start;
-            flex-direction: column;
-          }
-
-          .player-editor-card__actions {
-            justify-content: flex-start;
-          }
-        }
-      
         ${EDITOR_TOGGLE_STYLES}
-</style>
+        .editor-field textarea[aria-invalid="true"] {
+          border-color: color-mix(in srgb, var(--error-color, #ef4444) 75%, transparent);
+        }
+      </style>
       <div class="editor">
         <section class="editor-section">
           <div class="editor-section__header">
@@ -1157,6 +865,23 @@ class NodaliaMediaPlayerEditor extends HTMLElement {
             ${this._renderCheckboxField("ed.media_player.album_cover_background", "album_cover_background", config.album_cover_background !== false)}
             ${this._renderCheckboxField("ed.media_player.show_unavailable_badge", "show_unavailable_badge", config.show_unavailable_badge !== false)}
             ${this._renderCheckboxField("ed.media_player.show_desktop", "layout.show_desktop", config.layout.show_desktop === true)}
+          </div>
+        </section>
+
+        <section class="editor-section">
+          <div class="editor-section__header">
+            <div class="editor-section__title">${escapeHtml(this._editorLabel("ed.media_player.players_section_title"))}</div>
+            <div class="editor-section__hint">${escapeHtml(this._editorLabel("ed.media_player.players_section_hint"))}</div>
+          </div>
+          <div class="player-editor-list">
+            ${
+              Array.isArray(config.players) && config.players.length
+                ? config.players.map((player, index) => this._renderPlayerCard(player, index)).join("")
+                : `<div class="empty-note">${escapeHtml(this._editorLabel("ed.media_player.players_empty"))}</div>`
+            }
+          </div>
+          <div class="editor-actions">
+            <button type="button" data-action="add-player">${escapeHtml(this._editorLabel("ed.media_player.add_player"))}</button>
           </div>
         </section>
 
@@ -1227,23 +952,6 @@ class NodaliaMediaPlayerEditor extends HTMLElement {
             ${this._renderCheckboxField("ed.media_player.progress_draggable", "progress.draggable", config.progress?.draggable !== false)}
             ${this._renderCheckboxField("ed.media_player.idle_artwork_enabled", "idle_artwork.enabled", config.idle_artwork?.enabled !== false)}
             ${this._renderCheckboxField("ed.media_player.idle_artwork_slideshow", "idle_artwork.slideshow", config.idle_artwork?.slideshow !== false)}
-          </div>
-        </section>
-
-        <section class="editor-section">
-          <div class="editor-section__header">
-            <div class="editor-section__title">${escapeHtml(this._editorLabel("ed.media_player.players_section_title"))}</div>
-            <div class="editor-section__hint">${escapeHtml(this._editorLabel("ed.media_player.players_section_hint"))}</div>
-          </div>
-          <div class="player-editor-list">
-            ${
-              Array.isArray(config.players) && config.players.length
-                ? config.players.map((player, index) => this._renderPlayerCard(player, index)).join("")
-                : `<div class="empty-note">${escapeHtml(this._editorLabel("ed.media_player.players_empty"))}</div>`
-            }
-          </div>
-          <div class="editor-actions">
-            <button type="button" data-action="add-player">${escapeHtml(this._editorLabel("ed.media_player.add_player"))}</button>
           </div>
         </section>
 

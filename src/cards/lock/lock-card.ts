@@ -199,7 +199,7 @@ export function loadNodaliaLockCard(): CustomElementConstructor {
           }
           ha-card::before {
             content:""; position:absolute; inset:0; pointer-events:none;
-            background:linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
+            background:linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%);
           }
           ha-card > * { position:relative; z-index:1; }
           ha-card::after {

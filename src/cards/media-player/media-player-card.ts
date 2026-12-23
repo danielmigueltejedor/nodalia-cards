@@ -3588,25 +3588,21 @@ class NodaliaMediaPlayer extends HTMLElement {
     // Soft rounded elevation — Material --ha-card-box-shadow reads as a hard
     // square frame once album art fills the card on light themes.
     const albumCardShadow = "0 1px 2px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.16)";
-    const activeTintPrimaryStrength = isLightThemeSurface ? 52 : 46;
-    const activeTintSecondaryStrength = isLightThemeSurface ? 34 : 30;
-    const activeTintTopStrength = isLightThemeSurface ? 40 : 34;
-    const activeTintBaseStrength = isLightThemeSurface ? 56 : 48;
-    const activeTintMidStrength = isLightThemeSurface ? 34 : 30;
+    const activeTintPrimaryStrength = isLightThemeSurface ? 32 : 26;
+    const activeTintSecondaryStrength = isLightThemeSurface ? 20 : 16;
+    const activeTintTopStrength = isLightThemeSurface ? 22 : 18;
+    const activeTintBaseStrength = isLightThemeSurface ? 34 : 28;
+    const activeTintMidStrength = isLightThemeSurface ? 18 : 14;
     const activeCardBaseBackground = "var(--ha-card-background, var(--card-background-color, #111827))";
     const activeCardBackground = `
-      radial-gradient(circle at 18% 20%, color-mix(in srgb, ${activeTintColor} ${activeTintPrimaryStrength}%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 56%),
-      radial-gradient(circle at top left, color-mix(in srgb, ${activeTintColor} ${activeTintPrimaryStrength}%, transparent) 0%, transparent 62%),
-      radial-gradient(circle at 50% 38%, color-mix(in srgb, ${activeTintColor} ${activeTintSecondaryStrength}%, transparent) 0%, transparent 68%),
-      linear-gradient(180deg, color-mix(in srgb, ${activeTintColor} ${activeTintTopStrength}%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)) 0%, transparent 44%),
-      linear-gradient(135deg, color-mix(in srgb, ${activeTintColor} ${activeTintBaseStrength}%, ${activeCardBaseBackground}) 0%, color-mix(in srgb, ${activeTintColor} ${activeTintMidStrength}%, ${activeCardBaseBackground}) 58%, ${activeCardBaseBackground} 100%)
+      radial-gradient(ellipse 140% 115% at 0% 0%, color-mix(in srgb, ${activeTintColor} ${activeTintPrimaryStrength}%, transparent) 0%, color-mix(in srgb, ${activeTintColor} ${activeTintSecondaryStrength}%, transparent) 48%, transparent 82%),
+      linear-gradient(155deg, color-mix(in srgb, ${activeTintColor} ${activeTintBaseStrength}%, ${activeCardBaseBackground}) 0%, color-mix(in srgb, ${activeTintColor} ${activeTintMidStrength}%, ${activeCardBaseBackground}) 55%, ${activeCardBaseBackground} 100%)
     `.trim();
-    const activeCardBorder = `color-mix(in srgb, ${activeTintColor} 52%, var(--divider-color))`;
-    const activeCardShadow = `inset 0 0 0 999px color-mix(in srgb, ${activeTintColor} ${isLightThemeSurface ? 18 : 16}%, transparent), 0 0 0 1px color-mix(in srgb, ${activeTintColor} 22%, color-mix(in srgb, var(--primary-text-color) 8%, transparent)), ${albumCardShadow}`;
+    const activeCardBorder = "transparent";
+    const activeCardShadow = `${albumCardShadow}`;
     const activeCardHighlight = `
-      radial-gradient(circle at 18% 20%, color-mix(in srgb, ${activeTintColor} 34%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 54%),
-      linear-gradient(135deg, color-mix(in srgb, ${activeTintColor} 24%, transparent) 0%, transparent 68%),
-      linear-gradient(180deg, color-mix(in srgb, ${activeTintColor} ${activeTintTopStrength}%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)), rgba(255, 255, 255, 0))
+      radial-gradient(ellipse 140% 115% at 0% 0%, color-mix(in srgb, ${activeTintColor} ${activeTintTopStrength}%, transparent) 0%, transparent 72%),
+      linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 8%, transparent) 100%)
     `.trim();
 
     const markup = `

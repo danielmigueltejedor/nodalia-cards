@@ -27,14 +27,9 @@ test("3.1.0 borderless cards default to zero border and still honor explicit YAM
     fixture.append(defaultCard, customBorderCard);
   });
 
-  const defaultBorder = await page.locator("#light-default").locator("ha-card").evaluate(el => getComputedStyle(el).borderTopWidth);
-  const customBorder = await page.locator("#light-custom-border").locator("ha-card").evaluate(el => ({
-    width: getComputedStyle(el).borderTopWidth,
-    style: getComputedStyle(el).borderTopStyle,
-  }));
-
-  expect(defaultBorder).toBe("0px");
-  expect(customBorder).toEqual({ width: "2px", style: "solid" });
+  await expect(page.locator("#light-default").locator("ha-card")).toHaveCSS("border-top-width", "0px");
+  await expect(page.locator("#light-custom-border").locator("ha-card")).toHaveCSS("border-top-width", "2px");
+  await expect(page.locator("#light-custom-border").locator("ha-card")).toHaveCSS("border-top-style", "solid");
   expect(await page.evaluate(() => window.bundleErrors)).toEqual([]);
 });
 

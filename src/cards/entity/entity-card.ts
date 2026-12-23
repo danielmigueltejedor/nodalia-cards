@@ -3034,11 +3034,11 @@ class NodaliaEntityCard extends HTMLElement {
     const cardBackground = onCardBackground;
     const cardBorder = styles.card.border;
     const cardShadow = `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
-    const surfaceGlaze = "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)";
+    const surfaceGlaze = "linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%)";
     const surfaceAmbient = `
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 38%, transparent 72%),
-            radial-gradient(ellipse 80% 70% at 88% 108%, color-mix(in srgb, ${accentColor} 12%, transparent) 0%, transparent 66%),
-            linear-gradient(130deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 80%)`;
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
+            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%),
+            linear-gradient(155deg, color-mix(in srgb, ${accentColor} 4%, transparent) 0%, transparent 72%)`;
 
     const comfortMetrics = metrics.filter(metric => AIR_QUALITY_COMFORT_KEYS.has(metric.kind));
     const pollutionMetrics = metrics.filter(metric => !AIR_QUALITY_COMFORT_KEYS.has(metric.kind));
@@ -3699,12 +3699,12 @@ class NodaliaEntityCard extends HTMLElement {
     const cardBorder = styles.card.border;
     const cardShadow = isActive ? `${styles.card.box_shadow}, ${onCardShadow}` : styles.card.box_shadow;
     const surfaceGlaze = isActive
-      ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)"
+      ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%)"
       : "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)";
     const surfaceAmbient = `
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 38%, transparent 72%),
-            radial-gradient(ellipse 80% 70% at 88% 108%, color-mix(in srgb, ${accentColor} 12%, transparent) 0%, transparent 66%),
-            linear-gradient(130deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 80%)`;
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
+            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%),
+            linear-gradient(155deg, color-mix(in srgb, ${accentColor} 4%, transparent) 0%, transparent 72%)`;
     const animations = this._getAnimationSettings();
     const shouldAnimateEntrance = animations.enabled && this._animateContentOnNextRender;
 

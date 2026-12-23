@@ -2666,6 +2666,7 @@ class NodaliaVacuumCard extends HTMLElement {
           border: ${cardBorder};
           border-radius: ${styles.card.border_radius};
           box-shadow: ${cardShadow};
+          container-type: inline-size;
           display: grid;
           gap: ${styles.card.gap};
           height: fit-content !important;
@@ -2678,7 +2679,7 @@ class NodaliaVacuumCard extends HTMLElement {
 
         ha-card::before {
           background: ${isTintedState
-            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)"
+            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%)"
             : "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)"};
           content: "";
           inset: 0;
@@ -2689,7 +2690,7 @@ class NodaliaVacuumCard extends HTMLElement {
 
         ha-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 34%, transparent) 0%, color-mix(in srgb, ${accentColor} 15%, transparent) 36%, transparent 66%),
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
             radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
             linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, color-mix(in srgb, ${accentColor} 5%, transparent) 48%, transparent 82%);
           border-radius: inherit;
@@ -2861,12 +2862,36 @@ class NodaliaVacuumCard extends HTMLElement {
         .vacuum-card__title {
           font-size: ${styles.title_size};
           font-weight: 700;
-          letter-spacing: -0.01em;
-          line-height: 1.15;
+          letter-spacing: -0.015em;
+          line-height: 1.18;
           min-width: 0;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
+        }
+
+        @container (max-width: 225px) {
+          .vacuum-card {
+            gap: 9px;
+            padding: 11px 12px;
+          }
+          .vacuum-card__hero {
+            gap: 9px;
+            grid-template-columns: 34px minmax(0, 1fr);
+          }
+          .vacuum-card__icon {
+            height: 34px;
+            width: 34px;
+          }
+          .vacuum-card__title {
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            display: -webkit-box;
+            font-size: clamp(11px, 5.8cqi, 12.5px);
+            font-weight: 650;
+            line-height: 1.18;
+            white-space: normal;
+          }
         }
 
         .vacuum-card__chips {

@@ -709,267 +709,9 @@ class NodaliaPowerFlowCardVisualEditor extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       <style>
-        :host {
-          display: block;
-        }
-
-        * {
-          box-sizing: border-box;
-        }
-
-        .editor {
-          color: var(--primary-text-color);
-          display: grid;
-          gap: 16px;
-        }
-
-        .editor-section {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 18px;
-          display: grid;
-          gap: 14px;
-          padding: 16px;
-        }
-
-        .editor-section__header {
-          display: grid;
-          gap: 4px;
-        }
-
-        .editor-section__title {
-          font-size: 15px;
-          font-weight: 700;
-        }
-
-        .editor-section__hint {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.45;
-        }
-
-        .editor-grid {
-          display: grid;
-          gap: 12px;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .editor-grid--stacked {
-          grid-template-columns: 1fr;
-        }
-
-        .editor-field,
-        .editor-toggle {
-          display: grid;
-          gap: 6px;
-          min-width: 0;
-        }
-
-        .editor-field--full {
-          grid-column: 1 / -1;
-        }
-
         ${EDITOR_RADIUS_STYLES}
-
-
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity-picker"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="vacuum-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="select-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="sensor-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="light-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="fan-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="humidifier-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="icon-picker"]),
-        .editor-field:has(> ha-icon-picker) {
-          grid-column: 1 / -1;
-        }
-
-        .editor-field > span,
-        .editor-toggle > span {
-          font-size: 12px;
-          font-weight: 600;
-        }
-
-        .editor-field input,
-        .editor-field select,
-        .editor-field textarea {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 14px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-width: 0;
-          outline: none;
-          padding: 10px 12px;
-          width: 100%;
-        }
-
-        .editor-field textarea {
-          min-height: 120px;
-          resize: vertical;
-        }
-
-        .power-flow-individual-list {
-          display: grid;
-          gap: 12px;
-        }
-
-        .editor-empty-note {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.5;
-        }
-
-        .editor-actions {
-          display: flex;
-          justify-content: flex-start;
-        }
-
-        .editor-actions button,
-        .editor-section__toggle-button {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          color: var(--primary-text-color);
-          cursor: pointer;
-          font: inherit;
-          font-size: 12px;
-          font-weight: 700;
-          min-height: 34px;
-          padding: 0 12px;
-        }
-
-        .editor-actions button:hover,
-        .editor-section__toggle-button:hover {
-          border-color: color-mix(in srgb, var(--primary-text-color) 16%, transparent);
-        }
-
-        button.danger {
-          color: var(--error-color, #ff4d4f);
-        }
-
-        button:disabled {
-          cursor: default;
-          opacity: 0.45;
-        }
-
-        .power-flow-individual-card {
-          background: color-mix(in srgb, var(--primary-text-color) 3%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 16px;
-          display: grid;
-          gap: 12px;
-          padding: 12px;
-        }
-
-        .power-flow-individual-card__header {
-          align-items: center;
-          display: flex;
-          gap: 10px;
-          justify-content: space-between;
-        }
-
-        .power-flow-individual-card__title {
-          font-size: 13px;
-          font-weight: 700;
-        }
-
-        .power-flow-individual-card__actions {
-          display: inline-flex;
-          flex-wrap: wrap;
-          gap: 6px;
-        }
-
-        .power-flow-individual-card__actions button {
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 10%, transparent);
-          border-radius: 10px;
-          color: var(--primary-text-color);
-          cursor: pointer;
-          font: inherit;
-          min-height: 32px;
-          padding: 0 10px;
-        }
-
-        .power-flow-individual-card__actions button.danger {
-          color: var(--error-color, #ff4d4f);
-        }
-
-        .power-flow-individual-card__actions button:disabled {
-          cursor: default;
-          opacity: 0.45;
-        }
-
-        .editor-color-field {
-          align-items: center;
-          display: flex;
-          gap: 10px;
-          min-height: 46px;
-        }
-
-        .editor-color-picker {
-          align-items: center;
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          cursor: pointer;
-          display: inline-flex;
-          flex: 0 0 auto;
-          height: 40px;
-          justify-content: center;
-          position: relative;
-          width: 40px;
-        }
-
-        .editor-color-picker input {
-          cursor: pointer;
-          inset: 0;
-          opacity: 0;
-          position: absolute;
-        }
-
-        .editor-color-picker:hover,
-        .editor-color-picker:focus-within {
-          border-color: color-mix(in srgb, var(--primary-text-color) 22%, transparent);
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-        }
-
-        .editor-color-swatch {
-          --editor-swatch: #71c0ff;
-          background:
-            linear-gradient(var(--editor-swatch), var(--editor-swatch)),
-            conic-gradient(from 90deg, color-mix(in srgb, var(--primary-text-color) 6%, transparent) 25%, rgba(0, 0, 0, 0.12) 0 50%, color-mix(in srgb, var(--primary-text-color) 6%, transparent) 0 75%, rgba(0, 0, 0, 0.12) 0);
-          background-position: center;
-          background-size: cover, 10px 10px;
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 14%, transparent);
-          border-radius: 999px;
-          display: block;
-          height: 22px;
-          width: 22px;
-        }
-
         ${EDITOR_SECTION_ACTION_STYLES}
-
-        .editor-field ha-icon-picker,
-        .editor-field ha-entity-picker,
-        .editor-field ha-selector,
-        .editor-control-host,
-        .editor-control-host > * {
-          display: block;
-          width: 100%;
-        }
-
         ${EDITOR_TOGGLE_STYLES}
-
-        @media (max-width: 720px) {
-          .editor-grid {
-            grid-template-columns: 1fr;
-          }
-        }
       </style>
       <div class="editor">
         <section class="editor-section">
@@ -990,29 +732,6 @@ class NodaliaPowerFlowCardVisualEditor extends HTMLElement {
             ${this._renderCheckboxField("ed.power_flow.badge_unavailable", "show_unavailable_badge", config.show_unavailable_badge !== false)}
             ${this._renderCheckboxField("ed.power_flow.show_home_device_popup", "show_home_device_popup", config.show_home_device_popup !== false)}
           </div>
-        </section>
-
-        <section class="editor-section">
-          ${window.NodaliaUtils.renderEditorCollapsibleSectionHeaderHtml({
-            escapeHtml,
-            editorLabel: key => this._editorLabel(key),
-            titleKey: "ed.light.tap_actions_section_title",
-            hintKey: "ed.light.tap_actions_section_hint",
-            toggleId: "tap_actions",
-            expanded: this._showTapActionsSection === true,
-          })}
-          ${
-            this._showTapActionsSection
-              ? `
-          <div class="editor-grid editor-grid--stacked">
-            ${this._renderSelectField("ed.power_flow.card_tap_action", "tap_action", tapAction, [
-              { value: "none", label: "ed.power_flow.tap_none" },
-              { value: "more-info", label: "ed.power_flow.tap_more_info_home" },
-            ], { fullWidth: true })}
-          </div>
-              `
-              : ""
-          }
         </section>
 
         ${this._renderNodeSection("ed.power_flow.node_grid_title", "ed.power_flow.node_grid_hint_visual", "entities.grid", grid)}
@@ -1087,6 +806,29 @@ class NodaliaPowerFlowCardVisualEditor extends HTMLElement {
               placeholder: "5.8",
             })}
           </div>
+        </section>
+
+        <section class="editor-section">
+          ${window.NodaliaUtils.renderEditorCollapsibleSectionHeaderHtml({
+            escapeHtml,
+            editorLabel: key => this._editorLabel(key),
+            titleKey: "ed.light.tap_actions_section_title",
+            hintKey: "ed.light.tap_actions_section_hint",
+            toggleId: "tap_actions",
+            expanded: this._showTapActionsSection === true,
+          })}
+          ${
+            this._showTapActionsSection
+              ? `
+          <div class="editor-grid editor-grid--stacked">
+            ${this._renderSelectField("ed.power_flow.card_tap_action", "tap_action", tapAction, [
+              { value: "none", label: "ed.power_flow.tap_none" },
+              { value: "more-info", label: "ed.power_flow.tap_more_info_home" },
+            ], { fullWidth: true })}
+          </div>
+              `
+              : ""
+          }
         </section>
 
         <section class="editor-section">

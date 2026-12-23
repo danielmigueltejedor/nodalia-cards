@@ -341,7 +341,22 @@
     "noCameraEntity": "Nicio entitate cameră",
     "openCamera": "Deschideți camera",
     "close": "Aproape",
-    "expand": "Extinde"
+    "expand": "Extinde",
+    "eventType_motion": "Mișcare",
+    "eventType_person": "Persoană",
+    "eventType_vehicle": "Vehicul",
+    "eventType_animal": "Animale",
+    "eventType_package": "Colet",
+    "eventType_doorbell": "Sonerie",
+    "eventType_custom": "Eveniment",
+    "clipsTimeline": "Cronologie",
+    "clipsAll": "Toate",
+    "clipsCount": "{count} clipuri",
+    "clipsWaiting": "Se așteaptă detecții",
+    "clipPrev": "Clip anterior",
+    "clipNext": "Clip următor",
+    "clipLoading": "Se încarcă clipul...",
+    "clipSnapshotReady": "Captură eveniment · {time}"
   },
   "roomSummaryCard": {
     "cardDescription": "Prezentare generală a camerei cu climat, prezență, lumini, jaluzele, securitate și acțiuni rapide.",

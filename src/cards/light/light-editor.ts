@@ -522,197 +522,10 @@ class NodaliaLightCardEditor extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       <style>
-        :host {
-          display: block;
-        }
-
-        * {
-          box-sizing: border-box;
-        }
-
-        .editor {
-          color: var(--primary-text-color);
-          display: grid;
-          gap: 16px;
-        }
-
-        .editor-section {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 18px;
-          display: grid;
-          gap: 14px;
-          padding: 16px;
-        }
-
-        .editor-section__header {
-          display: grid;
-          gap: 4px;
-        }
-
-        .editor-section__title {
-          font-size: 15px;
-          font-weight: 700;
-        }
-
-        .editor-section__hint {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.45;
-        }
-
-        ${EDITOR_SECTION_ACTION_STYLES}
-
-        .editor-grid {
-          display: grid;
-          gap: 12px;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .editor-grid--stacked {
-          grid-template-columns: 1fr;
-        }
-
-        .editor-field,
-        .editor-toggle {
-          display: grid;
-          gap: 6px;
-          min-width: 0;
-        }
-
-        .editor-field--full {
-          grid-column: 1 / -1;
-        }
-
         ${EDITOR_RADIUS_STYLES}
-
-
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity-picker"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="vacuum-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="select-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="sensor-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="light-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="fan-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="humidifier-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="icon-picker"]),
-        .editor-field:has(> ha-icon-picker) {
-          grid-column: 1 / -1;
-        }
-
-        .editor-field > span,
-        .editor-toggle > span {
-          font-size: 12px;
-          font-weight: 600;
-        }
-
-        .editor-field input,
-        .editor-field select,
-        .editor-field textarea {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-height: 40px;
-          padding: 10px 12px;
-          width: 100%;
-        }
-
-        .editor-field textarea {
-          min-height: 88px;
-          resize: vertical;
-        }
-
-        .editor-color-field {
-          align-items: center;
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
-          min-height: 40px;
-        }
-
-        .editor-color-picker {
-          align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          cursor: pointer;
-          display: inline-flex;
-          flex: 0 0 auto;
-          height: 40px;
-          justify-content: center;
-          position: relative;
-          width: 40px;
-        }
-
-        .editor-color-picker input {
-          cursor: pointer;
-          inset: 0;
-          opacity: 0;
-          position: absolute;
-        }
-
-        .editor-color-picker:hover,
-        .editor-color-picker:focus-within {
-          border-color: color-mix(in srgb, var(--primary-text-color) 22%, transparent);
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-        }
-
-        .editor-color-swatch {
-          --editor-swatch: #71c0ff;
-          background:
-            linear-gradient(var(--editor-swatch), var(--editor-swatch)),
-            conic-gradient(from 90deg, color-mix(in srgb, var(--primary-text-color) 6%, transparent) 25%, rgba(0, 0, 0, 0.12) 0 50%, color-mix(in srgb, var(--primary-text-color) 6%, transparent) 0 75%, rgba(0, 0, 0, 0.12) 0);
-          background-position: center;
-          background-size: cover, 10px 10px;
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 14%, transparent);
-          border-radius: 999px;
-          display: block;
-          height: 18px;
-          width: 18px;
-        }
-
-        .editor-color-picker .editor-color-swatch {
-          height: 22px;
-          width: 22px;
-        }
-
-        .editor-field ha-icon-picker,
-        .editor-field ha-entity-picker,
-        .editor-field ha-selector,
-        .editor-control-host,
-        .editor-control-host > * {
-          display: block;
-          width: 100%;
-        }
-
-        .editor-toggle {
-          align-items: center;
-          grid-template-columns: auto 1fr;
-          padding-top: 20px;
-        }
-
-        .editor-toggle input {
-          accent-color: var(--primary-color);
-          height: 18px;
-          margin: 0;
-          width: 18px;
-        }
-
-        @media (max-width: 640px) {
-          .editor-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .editor-toggle {
-            padding-top: 0;
-          }
-        }
-      
+        ${EDITOR_SECTION_ACTION_STYLES}
         ${EDITOR_TOGGLE_STYLES}
-</style>
+      </style>
       <div class="editor">
         <section class="editor-section">
           <div class="editor-section__header">
@@ -747,6 +560,43 @@ class NodaliaLightCardEditor extends HTMLElement {
                 fullWidth: true,
               },
             )}
+          </div>
+        </section>
+
+        <section class="editor-section">
+          <div class="editor-section__header">
+            <div class="editor-section__title">${escapeHtml(this._editorLabel("ed.vacuum.visibility_section_title"))}</div>
+            <div class="editor-section__hint">${escapeHtml(this._editorLabel("ed.light.visibility_section_hint"))}</div>
+          </div>
+          <div class="editor-grid">
+            ${this._renderSelectField(
+              "ed.vacuum.layout_narrow",
+              "compact_layout_mode",
+              config.compact_layout_mode || "auto",
+              [
+                { value: "auto", label: "ed.vacuum.layout_auto" },
+                { value: "always", label: "ed.vacuum.layout_always" },
+                { value: "never", label: "ed.vacuum.layout_never" },
+              ],
+            )}
+            ${this._renderCheckboxField("ed.light.show_state_bubble", "show_state", config.show_state === true)}
+            ${this._renderSelectField(
+              "ed.light.state_position_label",
+              "state_position",
+              config.state_position || "right",
+              [
+                { value: "right", label: "ed.entity.state_right" },
+                { value: "below", label: "ed.entity.state_below" },
+              ],
+            )}
+            ${this._renderCheckboxField("ed.light.show_brightness", "show_brightness", config.show_brightness !== false)}
+            ${this._renderCheckboxField("ed.light.slider_mode_buttons", "show_slider_mode_buttons", config.show_slider_mode_buttons !== false)}
+            ${this._renderCheckboxField("ed.light.show_quick_brightness", "show_quick_brightness", config.show_quick_brightness !== false)}
+            ${this._renderCheckboxField("ed.light.show_quick_temperature_presets", "show_quick_temperature_presets", config.show_quick_temperature_presets === true)}
+            ${this._renderCheckboxField("ed.light.show_quick_color_presets", "show_quick_color_presets", config.show_quick_color_presets === true)}
+            ${this._renderCheckboxField("ed.light.show_color_controls", "show_color_controls", config.show_color_controls !== false)}
+            ${this._renderCheckboxField("ed.light.show_temperature_controls", "show_temperature_controls", config.show_temperature_controls !== false)}
+            ${this._renderCheckboxField("ed.light.auto_expand_controls", "auto_expand", config.auto_expand !== false)}
           </div>
         </section>
 
@@ -986,43 +836,6 @@ class NodaliaLightCardEditor extends HTMLElement {
               `
               : ""
           }
-        </section>
-
-        <section class="editor-section">
-          <div class="editor-section__header">
-            <div class="editor-section__title">${escapeHtml(this._editorLabel("ed.vacuum.visibility_section_title"))}</div>
-            <div class="editor-section__hint">${escapeHtml(this._editorLabel("ed.light.visibility_section_hint"))}</div>
-          </div>
-          <div class="editor-grid">
-            ${this._renderSelectField(
-              "ed.vacuum.layout_narrow",
-              "compact_layout_mode",
-              config.compact_layout_mode || "auto",
-              [
-                { value: "auto", label: "ed.vacuum.layout_auto" },
-                { value: "always", label: "ed.vacuum.layout_always" },
-                { value: "never", label: "ed.vacuum.layout_never" },
-              ],
-            )}
-            ${this._renderCheckboxField("ed.light.show_state_bubble", "show_state", config.show_state === true)}
-            ${this._renderSelectField(
-              "ed.light.state_position_label",
-              "state_position",
-              config.state_position || "right",
-              [
-                { value: "right", label: "ed.entity.state_right" },
-                { value: "below", label: "ed.entity.state_below" },
-              ],
-            )}
-            ${this._renderCheckboxField("ed.light.show_brightness", "show_brightness", config.show_brightness !== false)}
-            ${this._renderCheckboxField("ed.light.slider_mode_buttons", "show_slider_mode_buttons", config.show_slider_mode_buttons !== false)}
-            ${this._renderCheckboxField("ed.light.show_quick_brightness", "show_quick_brightness", config.show_quick_brightness !== false)}
-            ${this._renderCheckboxField("ed.light.show_quick_temperature_presets", "show_quick_temperature_presets", config.show_quick_temperature_presets === true)}
-            ${this._renderCheckboxField("ed.light.show_quick_color_presets", "show_quick_color_presets", config.show_quick_color_presets === true)}
-            ${this._renderCheckboxField("ed.light.show_color_controls", "show_color_controls", config.show_color_controls !== false)}
-            ${this._renderCheckboxField("ed.light.show_temperature_controls", "show_temperature_controls", config.show_temperature_controls !== false)}
-            ${this._renderCheckboxField("ed.light.auto_expand_controls", "auto_expand", config.auto_expand !== false)}
-          </div>
         </section>
 
         <section class="editor-section">

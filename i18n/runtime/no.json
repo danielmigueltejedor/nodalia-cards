@@ -341,7 +341,22 @@
     "noCameraEntity": "Ingen kameraenhet",
     "openCamera": "Åpne kamera",
     "close": "Lukke",
-    "expand": "Utvide"
+    "expand": "Utvide",
+    "eventType_motion": "Bevegelse",
+    "eventType_person": "Person",
+    "eventType_vehicle": "Kjøretøy",
+    "eventType_animal": "Dyr",
+    "eventType_package": "Pakke",
+    "eventType_doorbell": "Ringeklokke",
+    "eventType_custom": "Hendelse",
+    "clipsTimeline": "Hendelsestidslinje",
+    "clipsAll": "Alle",
+    "clipsCount": "{count} klipp",
+    "clipsWaiting": "Venter på deteksjoner",
+    "clipPrev": "Forrige klipp",
+    "clipNext": "Neste klipp",
+    "clipLoading": "Laster klipp...",
+    "clipSnapshotReady": "Hendelsesbilde · {time}"
   },
   "roomSummaryCard": {
     "cardDescription": "Romoversikt med klima, tilstedeværelse, lys, skjerming, sikkerhet og hurtighandlinger.",

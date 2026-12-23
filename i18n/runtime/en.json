@@ -341,7 +341,22 @@
     "noCameraEntity": "No camera entity",
     "openCamera": "Open camera",
     "close": "Close",
-    "expand": "Expand"
+    "expand": "Expand",
+    "eventType_motion": "Motion",
+    "eventType_person": "Person",
+    "eventType_vehicle": "Vehicle",
+    "eventType_animal": "Animal",
+    "eventType_package": "Package",
+    "eventType_doorbell": "Doorbell",
+    "eventType_custom": "Event",
+    "clipsTimeline": "Event timeline",
+    "clipsAll": "All",
+    "clipsCount": "{count} clips",
+    "clipsWaiting": "Waiting for detection events",
+    "clipPrev": "Previous clip",
+    "clipNext": "Next clip",
+    "clipLoading": "Loading clip...",
+    "clipSnapshotReady": "Event snapshot · {time}"
   },
   "roomSummaryCard": {
     "cardDescription": "Room overview with climate, occupancy, lights, covers, security, and quick actions.",

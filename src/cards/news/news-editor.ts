@@ -1,4 +1,5 @@
 import type { HomeAssistant } from "../../core/types/home-assistant";
+import { EDITOR_TOGGLE_STYLES } from "../../shared/editor-toggle-styles";
 import type { EditorFocusState } from "../../core/types/nodalia-utils";
 import { parseFiniteNumericValue } from "../../shared/numeric-values";
 import { deepClone } from "./news-runtime";
@@ -272,101 +273,7 @@ class NodaliaNewsCardEditor extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       <style>
-        :host { display: block; }
-        * { box-sizing: border-box; }
-        .editor { color: var(--primary-text-color); display: grid; gap: 16px; }
-        .editor-section {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 18px;
-          display: grid;
-          gap: 14px;
-          padding: 16px;
-        }
-        .editor-section__header { display: grid; gap: 4px; }
-        .editor-section__title { font-size: 15px; font-weight: 700; }
-        .editor-section__hint {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.45;
-        }
-        .editor-grid {
-          display: grid;
-          gap: 12px;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .editor-grid--stacked { grid-template-columns: 1fr; }
-        .editor-field, .editor-toggle { display: grid; gap: 6px; min-width: 0; }
-        .editor-field--full { grid-column: 1 / -1; }
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity"]) { grid-column: 1 / -1; }
-        .editor-field > span, .editor-toggle > span {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          font-weight: 600;
-        }
-        .editor-field input, .editor-field select {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-height: 40px;
-          padding: 10px 12px;
-          width: 100%;
-        }
-        .editor-field ha-entity-picker, .editor-field ha-selector, .editor-control-host, .editor-control-host > * {
-          display: block;
-          width: 100%;
-        }
-        :is(.editor-toggle, .editor-checkbox) {
-          align-items: center;
-          column-gap: 10px;
-          cursor: pointer;
-          grid-template-columns: auto minmax(0, 1fr);
-          min-height: 40px;
-          position: relative;
-        }
-        :is(.editor-toggle, .editor-checkbox) input {
-          block-size: 1px;
-          inline-size: 1px;
-          margin: 0;
-          opacity: 0;
-          pointer-events: none;
-          position: absolute;
-        }
-        .editor-toggle__switch {
-          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
-          border-radius: 999px;
-          display: inline-flex;
-          height: 22px;
-          position: relative;
-          transition: background 160ms ease, border-color 160ms ease;
-          width: 40px;
-        }
-        .editor-toggle__switch::before {
-          background: rgba(255, 255, 255, 0.92);
-          border-radius: 999px;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
-          content: "";
-          height: 18px;
-          left: 1px;
-          position: absolute;
-          top: 1px;
-          transition: transform 160ms ease;
-          width: 18px;
-        }
-        :is(.editor-toggle, .editor-checkbox) input:checked + .editor-toggle__switch {
-          background: var(--primary-color);
-          border-color: var(--primary-color);
-        }
-        :is(.editor-toggle, .editor-checkbox) input:checked + .editor-toggle__switch::before {
-          transform: translateX(18px);
-        }
-        @media (max-width: 640px) {
-          .editor-grid { grid-template-columns: 1fr; }
-        }
+        ${EDITOR_TOGGLE_STYLES}
       </style>
       <div class="editor">
         <section class="editor-section">

@@ -753,7 +753,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         }
 
         .gauge-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -764,7 +764,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         .gauge-card::after {
           background:
             radial-gradient(circle at 16% 16%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 36%, transparent 64%),
-            radial-gradient(ellipse 80% 65% at 86% 106%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 64%);
+            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%);
           content: "";
           inset: 0;
           opacity: ${value === null ? "0" : "1"};

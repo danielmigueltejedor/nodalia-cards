@@ -1071,7 +1071,7 @@
   }
 
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.2";
+  var CARD_VERSION = "3.1.0-alpha.3";
 
   // src/cards/camera/camera-constants.ts
   var CARD_TAG = "nodalia-camera-card";
@@ -1105,6 +1105,333 @@
   var buildGo2rtcWebSocketEndpoint = (baseUrl, streamName) => window.NodaliaCameraStreamModel?.buildGo2rtcWebSocketEndpoint?.(baseUrl, streamName) ?? "";
   var buildFrigateGo2rtcPath = (clientId, streamName) => window.NodaliaCameraStreamModel?.buildFrigateGo2rtcPath?.(clientId, streamName) ?? "";
   var isMixedContentUrl = (rawValue, pageLocation) => window.NodaliaCameraStreamModel?.isMixedContentUrl?.(rawValue, pageLocation) ?? false;
+
+  // src/cards/camera/camera-clips.ts
+  var CAMERA_DETECTOR_EVENT_TYPES = [
+    "motion",
+    "person",
+    "vehicle",
+    "animal",
+    "package",
+    "doorbell",
+    "custom"
+  ];
+  var EVENT_TYPE_SET = new Set(CAMERA_DETECTOR_EVENT_TYPES);
+  var DEFAULT_EVENT_RECORDING = {
+    enabled: false,
+    auto_record: true,
+    duration: 20,
+    lookback: 4,
+    cooldown: 30,
+    max_clips: 24,
+    storage_path: "/media/nodalia_clips",
+    media_source_dir: "media-source://media_source/local/nodalia_clips"
+  };
+  var EVENT_TYPE_META = {
+    motion: { type: "motion", icon: "mdi:motion-sensor", color: "#34d399", fallbackLabel: "Motion" },
+    person: { type: "person", icon: "mdi:walk", color: "#60a5fa", fallbackLabel: "Person" },
+    vehicle: { type: "vehicle", icon: "mdi:car", color: "#f59e0b", fallbackLabel: "Vehicle" },
+    animal: { type: "animal", icon: "mdi:paw", color: "#a78bfa", fallbackLabel: "Animal" },
+    package: { type: "package", icon: "mdi:package-variant-closed", color: "#fb7185", fallbackLabel: "Package" },
+    doorbell: { type: "doorbell", icon: "mdi:doorbell-video", color: "#22d3ee", fallbackLabel: "Doorbell" },
+    custom: { type: "custom", icon: "mdi:bell-ring-outline", color: "#94a3b8", fallbackLabel: "Event" }
+  };
+  function getCameraEventTypeMeta(eventType) {
+    const key = String(eventType || "").trim().toLowerCase();
+    if (EVENT_TYPE_SET.has(key)) {
+      return EVENT_TYPE_META[key];
+    }
+    return EVENT_TYPE_META.motion;
+  }
+  function hasUnsafePathChars(raw) {
+    if (raw.includes("..") || raw.includes("\\")) return true;
+    for (let i = 0; i < raw.length; i += 1) {
+      const code = raw.charCodeAt(i);
+      if (code < 32 || code === 127) return true;
+    }
+    return false;
+  }
+  function sanitizeStoragePath(value) {
+    const raw = String(value ?? "").trim();
+    if (!raw) return DEFAULT_EVENT_RECORDING.storage_path;
+    if (hasUnsafePathChars(raw)) {
+      return DEFAULT_EVENT_RECORDING.storage_path;
+    }
+    const cleaned = raw.replace(/\/+$/, "");
+    return cleaned.startsWith("/") ? cleaned : `/${cleaned}`;
+  }
+  function sanitizeMediaSourceDir(value) {
+    const raw = String(value ?? "").trim();
+    if (!raw) return DEFAULT_EVENT_RECORDING.media_source_dir;
+    if (hasUnsafePathChars(raw)) {
+      return DEFAULT_EVENT_RECORDING.media_source_dir;
+    }
+    if (!raw.startsWith("media-source://")) {
+      return DEFAULT_EVENT_RECORDING.media_source_dir;
+    }
+    return raw.replace(/\/+$/, "");
+  }
+  function normalizeEventRecording(rawValue) {
+    const raw = isObject(rawValue) ? rawValue : {};
+    const num = (value, fallback, min, max) => {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? Math.round(clamp(parsed, min, max)) : fallback;
+    };
+    return {
+      enabled: raw.enabled === true,
+      auto_record: raw.auto_record !== false,
+      duration: num(raw.duration, DEFAULT_EVENT_RECORDING.duration, 5, 120),
+      lookback: num(raw.lookback, DEFAULT_EVENT_RECORDING.lookback, 0, 30),
+      cooldown: num(raw.cooldown, DEFAULT_EVENT_RECORDING.cooldown, 5, 300),
+      max_clips: num(raw.max_clips, DEFAULT_EVENT_RECORDING.max_clips, 4, 100),
+      storage_path: sanitizeStoragePath(raw.storage_path),
+      media_source_dir: sanitizeMediaSourceDir(raw.media_source_dir)
+    };
+  }
+  function normalizeCameraDetectors(rawList, cameraIds) {
+    if (!Array.isArray(rawList)) return [];
+    const defaultCamera = cameraIds[0] || "";
+    const validCameras = new Set(cameraIds);
+    const result = [];
+    for (const item of rawList) {
+      if (!isObject(item)) continue;
+      const entity = String(item.entity ?? "").trim();
+      const rawCamera = String(item.camera ?? "").trim() || defaultCamera;
+      const camera = validCameras.size && !validCameras.has(rawCamera) ? defaultCamera : rawCamera;
+      const rawType = String(item.event_type ?? "motion").trim().toLowerCase();
+      const event_type = EVENT_TYPE_SET.has(rawType) ? rawType : "motion";
+      const label = String(item.label ?? "").trim();
+      result.push({ camera, entity, event_type, label });
+    }
+    return result;
+  }
+  function compactCameraDetectors(detectors) {
+    if (!Array.isArray(detectors)) return [];
+    return detectors.filter((item) => isObject(item)).map((item) => ({
+      camera: String(item.camera ?? "").trim(),
+      entity: String(item.entity ?? "").trim(),
+      event_type: EVENT_TYPE_SET.has(String(item.event_type ?? "").trim().toLowerCase()) ? String(item.event_type).trim().toLowerCase() : "motion",
+      label: String(item.label ?? "").trim()
+    })).filter((item) => Boolean(item.entity));
+  }
+  var ACTIVE_DETECTOR_STATES = /* @__PURE__ */ new Set([
+    "on",
+    "detected",
+    "true",
+    "open",
+    "ringing",
+    "motion",
+    "occupied",
+    "active",
+    "yes",
+    "triggered"
+  ]);
+  var INACTIVE_DETECTOR_STATES = /* @__PURE__ */ new Set([
+    "",
+    "off",
+    "clear",
+    "false",
+    "closed",
+    "idle",
+    "unavailable",
+    "unknown",
+    "none",
+    "no",
+    "0"
+  ]);
+  function isDetectorStateActive(stateObj) {
+    if (!stateObj) return false;
+    const raw = String(stateObj.state ?? "").trim().toLowerCase();
+    if (INACTIVE_DETECTOR_STATES.has(raw)) return false;
+    if (ACTIVE_DETECTOR_STATES.has(raw)) return true;
+    const numeric = Number(raw);
+    if (Number.isFinite(numeric)) {
+      return numeric > 0;
+    }
+    return false;
+  }
+  function cameraEntitySlug(cameraEntityId) {
+    const base = String(cameraEntityId || "camera").trim().replace(/^camera\./i, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    return base || "camera";
+  }
+  function pad2(n) {
+    return String(Math.floor(Math.max(0, n))).padStart(2, "0");
+  }
+  function formatClipTimestampToken(tsMs) {
+    const date = new Date(tsMs);
+    return `${date.getFullYear()}${pad2(date.getMonth() + 1)}${pad2(date.getDate())}-${pad2(date.getHours())}${pad2(date.getMinutes())}${pad2(date.getSeconds())}`;
+  }
+  function buildClipRecordTarget(cameraEntityId, eventType, recording, tsMs = Date.now()) {
+    const slug = cameraEntitySlug(cameraEntityId);
+    const stamp = formatClipTimestampToken(tsMs);
+    const basename = `${slug}_${stamp}_${eventType}.mp4`;
+    const storagePath = sanitizeStoragePath(recording.storage_path);
+    const mediaSourceDir = sanitizeMediaSourceDir(recording.media_source_dir);
+    return {
+      basename,
+      filename: `${storagePath}/${basename}`,
+      mediaContentId: `${mediaSourceDir}/${basename}`
+    };
+  }
+  function inferEventTypeFromText(text) {
+    const key = String(text || "").toLowerCase();
+    if (/\b(person|persona|human|face|people)\b/.test(key)) return "person";
+    if (/\b(vehicle|car|coche|auto|truck|bus|bike|motorcycle)\b/.test(key)) return "vehicle";
+    if (/\b(animal|pet|dog|cat|mascota|perro|gato)\b/.test(key)) return "animal";
+    if (/\b(package|paquete|parcel|delivery)\b/.test(key)) return "package";
+    if (/\b(doorbell|timbre|ring|chime)\b/.test(key)) return "doorbell";
+    if (/\b(motion|movimiento|pir|movement)\b/.test(key)) return "motion";
+    return "custom";
+  }
+  function parseClipFilename(filename, fallbackCamera) {
+    const cleanName = String(filename || "").split("/").pop() || "";
+    const match = cleanName.match(/^([a-z0-9_]+)_(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})_([a-z]+)\.(?:mp4|webm|mov)$/i);
+    if (match) {
+      const [, slug, y, m, d, hh, mm, ss, rawType] = match;
+      const timestampMs = new Date(
+        Number(y),
+        Number(m) - 1,
+        Number(d),
+        Number(hh),
+        Number(mm),
+        Number(ss)
+      ).getTime();
+      const typeKey = String(rawType || "").toLowerCase();
+      const eventType = EVENT_TYPE_SET.has(typeKey) ? typeKey : inferEventTypeFromText(cleanName);
+      return {
+        cameraSlug: String(slug || "").toLowerCase(),
+        timestampMs: Number.isFinite(timestampMs) ? timestampMs : null,
+        eventType
+      };
+    }
+    return {
+      cameraSlug: cameraEntitySlug(fallbackCamera),
+      timestampMs: null,
+      eventType: inferEventTypeFromText(cleanName)
+    };
+  }
+  var STORAGE_KEY = "nodalia_camera_clips_v1";
+  function loadLocalCameraClips(cameraEntityId) {
+    try {
+      if (typeof window === "undefined" || !window.localStorage) return [];
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!isObject(parsed)) return [];
+      const list = parsed[cameraEntityId];
+      if (!Array.isArray(list)) return [];
+      return list.filter((item) => isObject(item)).map((item) => ({
+        id: String(item.id || ""),
+        camera: String(item.camera || cameraEntityId),
+        detectorEntity: String(item.detectorEntity || ""),
+        eventType: getCameraEventTypeMeta(item.eventType).type,
+        label: String(item.label || ""),
+        timestampMs: Number(item.timestampMs) || 0,
+        durationSec: Number(item.durationSec) || DEFAULT_EVENT_RECORDING.duration,
+        filename: String(item.filename || ""),
+        mediaContentId: String(item.mediaContentId || ""),
+        thumbnailUrl: String(item.thumbnailUrl || ""),
+        source: item.source === "media_source" ? "media_source" : "recorded"
+      })).filter((clip) => Boolean(clip.id) && clip.timestampMs > 0);
+    } catch (_error) {
+      return [];
+    }
+  }
+  function saveLocalCameraClip(clip, maxClips = DEFAULT_EVENT_RECORDING.max_clips) {
+    try {
+      if (typeof window === "undefined" || !window.localStorage) return [clip];
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const parsed = raw && isObject(JSON.parse(raw)) ? JSON.parse(raw) : {};
+      const existing = loadLocalCameraClips(clip.camera);
+      const merged = mergeCameraClips([clip], existing, maxClips);
+      parsed[clip.camera] = merged;
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      return merged;
+    } catch (_error) {
+      return [clip];
+    }
+  }
+  function mergeCameraClips(primary, secondary, maxClips = DEFAULT_EVENT_RECORDING.max_clips) {
+    const byKey = /* @__PURE__ */ new Map();
+    for (const clip of [...primary, ...secondary]) {
+      if (!clip || !clip.id) continue;
+      const dedupeKey = clip.mediaContentId || clip.id;
+      const existing = byKey.get(dedupeKey);
+      if (!existing) {
+        byKey.set(dedupeKey, clip);
+      } else {
+        byKey.set(dedupeKey, {
+          ...existing,
+          thumbnailUrl: existing.thumbnailUrl || clip.thumbnailUrl,
+          label: existing.label || clip.label,
+          detectorEntity: existing.detectorEntity || clip.detectorEntity,
+          durationSec: existing.durationSec || clip.durationSec
+        });
+      }
+    }
+    return Array.from(byKey.values()).sort((a, b) => a.timestampMs - b.timestampMs).slice(-Math.max(4, maxClips));
+  }
+  async function browseCameraClipsFromHass(hass, cameraEntityId, recording) {
+    if (typeof hass?.callWS !== "function") return [];
+    const mediaSourceDir = sanitizeMediaSourceDir(recording.media_source_dir);
+    const slug = cameraEntitySlug(cameraEntityId);
+    try {
+      const response = await hass.callWS({
+        type: "media_source/browse_media",
+        media_content_id: mediaSourceDir
+      });
+      if (!isObject(response) || !Array.isArray(response.children)) {
+        return [];
+      }
+      const clips = [];
+      for (const child of response.children) {
+        if (!isObject(child)) continue;
+        const mediaContentId = String(child.media_content_id || "").trim();
+        const title = String(child.title || mediaContentId.split("/").pop() || "").trim();
+        if (!mediaContentId || !/\.(mp4|webm|mov)$/i.test(title || mediaContentId)) continue;
+        const parsed = parseClipFilename(title || mediaContentId, cameraEntityId);
+        if (parsed.cameraSlug && parsed.cameraSlug !== slug && title.includes("_")) {
+          continue;
+        }
+        clips.push({
+          id: mediaContentId,
+          camera: cameraEntityId,
+          detectorEntity: "",
+          eventType: parsed.eventType,
+          label: "",
+          timestampMs: parsed.timestampMs ?? Date.now(),
+          durationSec: recording.duration,
+          filename: title,
+          mediaContentId,
+          thumbnailUrl: typeof child.thumbnail === "string" ? child.thumbnail : "",
+          source: "media_source"
+        });
+      }
+      return clips.sort((a, b) => a.timestampMs - b.timestampMs).slice(-recording.max_clips);
+    } catch (_error) {
+      return [];
+    }
+  }
+  async function resolveCameraClipUrl(hass, mediaContentId) {
+    const id = String(mediaContentId || "").trim();
+    if (!id) return "";
+    if (/^(?:https?:|blob:|\/)/i.test(id)) return id;
+    if (typeof hass?.callWS !== "function") return "";
+    try {
+      const response = await hass.callWS({
+        type: "media_source/resolve_media",
+        media_content_id: id
+      });
+      const url = isObject(response) ? String(response.url || "").trim() : "";
+      if (!url) return "";
+      if (typeof hass.hassUrl === "function" && url.startsWith("/")) {
+        return hass.hassUrl(url);
+      }
+      return url;
+    } catch (_error) {
+      return "";
+    }
+  }
 
   // src/shared/hass-context.ts
   var captureHassContext = (hass) => ({
@@ -1202,6 +1529,8 @@
     camera_streams: [],
     camera_tap_actions: [],
     camera_actions: [],
+    camera_detectors: [],
+    event_recording: { ...DEFAULT_EVENT_RECORDING },
     expanded_actions: [],
     tap_action: "toggle",
     tap_service: "",
@@ -1731,6 +2060,10 @@
     config.camera_tap_actions = camera_tap_actions;
     const camera_actions = normalizeCameraActions(config.camera_actions, cameraIds);
     config.camera_actions = camera_actions;
+    const camera_detectors = normalizeCameraDetectors(config.camera_detectors, cameraIds);
+    config.camera_detectors = camera_detectors;
+    const event_recording = normalizeEventRecording(config.event_recording);
+    config.event_recording = event_recording;
     const expanded_actions = normalizeExpandedActions(config.expanded_actions);
     config.expanded_actions = expanded_actions;
     config.language = String(config.language ?? "auto").trim() || "auto";
@@ -1785,6 +2118,8 @@
       camera_streams,
       camera_tap_actions,
       camera_actions,
+      camera_detectors,
+      event_recording,
       expanded_actions,
       styles,
       security: isObject(config.security) ? config.security : { ...DEFAULT_CONFIG.security }
@@ -1794,10 +2129,10 @@
   }
 
   // src/shared/card-focus.css
-  var card_focus_default = "[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}";
+  var card_focus_default = ':host{--nodalia-font-family: ui-rounded, "SF Pro Rounded", "Avenir Next", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;--nodalia-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);--nodalia-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);--nodalia-ease-press: cubic-bezier(0.2, 0.85, 0.3, 1);font-family:var(--nodalia-font-family);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}ha-card{transition:background 340ms var(--nodalia-ease-spring),box-shadow 340ms var(--nodalia-ease-spring),transform 260ms var(--nodalia-ease-spring)}:is(button,[role=button]):not(:disabled){transition-timing-function:var(--nodalia-ease-spring)}:is(button,[role=button]):not(:disabled):active{transform:scale(0.95);transition-duration:90ms;transition-timing-function:var(--nodalia-ease-press)}@media(prefers-reduced-motion:reduce){ha-card,:is(button,[role=button]):not(:disabled):active{transform:none!important;transition:none!important}}[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}';
 
   // src/cards/camera/camera-expanded.css
-  var camera_expanded_default = ".camera-card__expanded{display:none;inset:0;position:fixed;z-index:2147483001}.camera-card__expanded.is-open{display:block}.camera-card__expanded-backdrop{-webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);background:rgba(8,10,16,0.64);border:0;cursor:pointer;height:100%;inset:0;margin:0;padding:0;position:absolute;width:100%}.camera-card__expanded-panel{background:radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--primary-color, #4da3ff) 14%,transparent) 0%,transparent 44%),var(--ha-card-background, #181b22);border:0;border-radius:30px;box-shadow:0 32px 84px rgba(0,0,0,0.5),inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 9%,transparent);display:grid;gap:16px;inset:auto;left:50%;max-height:min(90vh,920px);max-width:min(96vw,1080px);overflow:auto;padding:20px;position:absolute;top:50%;transform:translate(-50%,-50%);width:min(96vw,1080px)}.camera-card__expanded-toolbar{align-items:center;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-inline:2px}.camera-card__expanded-lead{align-items:center;display:flex;gap:12px;min-width:0}.camera-card__expanded-icon{align-items:center;background:color-mix(in srgb,var(--primary-color, #4da3ff) 18%,color-mix(in srgb,var(--primary-text-color) 6%,transparent));border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 10%,transparent);color:var(--primary-color, #4da3ff);display:inline-flex;flex:0 0 auto;height:40px;justify-content:center;width:40px}.camera-card__expanded-icon ha-icon{--mdc-icon-size: 20px}.camera-card__expanded-copy{align-items:center;display:flex;flex-wrap:wrap;gap:8px;min-width:0}.camera-card__expanded-title{font-size:18px;font-weight:800;letter-spacing:-0.025em;line-height:1.15;min-width:0}.camera-card__expanded-badge{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:999px;color:var(--secondary-text-color);display:inline-flex;font-size:11px;font-weight:700;gap:6px;line-height:1;padding:6px 10px;white-space:nowrap}.camera-card__expanded-badge.is-live{background:color-mix(in srgb,#ff4d6d 18%,transparent);color:#ff6b85}.camera-card__expanded-live-dot{background:#ff4d6d;border-radius:999px;box-shadow:0 0 8px rgba(255,77,109,0.75);display:inline-block;height:6px;width:6px}.camera-card__expanded-toolbar-right{align-items:center;display:inline-flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}.camera-card__expanded-switcher{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);border-radius:999px;display:inline-flex;gap:4px;padding:4px}.camera-card__expanded-switch{appearance:none;background:transparent;border:0;border-radius:999px;color:var(--secondary-text-color);cursor:pointer;font:inherit;font-size:12px;font-weight:700;line-height:1;min-height:30px;padding:0 12px;transition:background 150ms ease,color 150ms ease}.camera-card__expanded-switch:hover{color:var(--primary-text-color)}.camera-card__expanded-switch.is-active{background:color-mix(in srgb,var(--primary-color, #4da3ff) 22%,color-mix(in srgb,var(--primary-text-color) 8%,transparent));color:var(--primary-text-color)}.camera-card__expanded-close{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:var(--primary-text-color);cursor:pointer;display:inline-flex;height:36px;justify-content:center;transition:background 150ms ease;width:36px}.camera-card__expanded-close:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}.camera-card__expanded-stage{aspect-ratio:16 / 9;background:#0b0e14;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06),0 12px 32px rgba(0,0,0,0.28);overflow:hidden;position:relative}.camera-card__expanded-poster,.camera-card__expanded-stream,.camera-card__expanded-stream-frame{inset:0;position:absolute}.camera-card__expanded-poster{height:100%;object-fit:contain;width:100%}.camera-card__expanded-stream,.camera-card__expanded-stream>*,.camera-card__expanded-stream-frame{border:0;display:block;height:100%;width:100%}.camera-card__expanded-stream ha-camera-stream{background:#000;object-fit:contain}.camera-card__stream-status{align-items:center;backdrop-filter:blur(14px);background:rgba(12,16,24,0.68);border:0;border-radius:999px;bottom:14px;color:#fff;display:inline-flex;font-size:12px;font-weight:650;gap:7px;left:14px;max-width:calc(100% - 28px);padding:7px 12px;position:absolute;z-index:2}.camera-card__stream-status[hidden]{display:none}.camera-card__stream-indicator{display:grid;flex:0 0 auto;height:17px;place-items:center;width:17px}.camera-card__stream-spinner{animation:camera-card-stream-spin 760ms linear infinite;background:conic-gradient(from 0deg,transparent 0 62%,currentColor 84% 100%);border-radius:50%;height:16px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);transform-origin:50% 50%;width:16px}.camera-card__stream-indicator ha-icon{height:17px;width:17px}.camera-card__stream-indicator ha-icon[hidden],.camera-card__stream-status.is-error .camera-card__stream-spinner{display:none}.camera-card__stream-status.is-error .camera-card__stream-indicator ha-icon{color:var(--error-color, #db4437)}.camera-card__stream-status [data-camera-stream-status-label]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-card__expanded-actions{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}.camera-card__expanded-card-host,.camera-card__expanded-card-host>*{display:block;min-width:0;width:100%}@keyframes camera-card-fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes camera-card-stream-spin{to{transform:rotate(360deg)}}@media(max-width:720px){.camera-card__expanded-panel{border-radius:18px 18px 0 0;bottom:0;max-height:92vh;max-height:92dvh;top:auto;transform:translateX(-50%);width:100%}}";
+  var camera_expanded_default = ".camera-card__expanded{display:none;inset:0;position:fixed;z-index:2147483001}.camera-card__expanded.is-open{display:block}.camera-card__expanded-backdrop{-webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);background:rgba(8,10,16,0.64);border:0;cursor:pointer;height:100%;inset:0;margin:0;padding:0;position:absolute;width:100%}.camera-card__expanded-panel{background:radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--primary-color, #4da3ff) 14%,transparent) 0%,transparent 44%),var(--ha-card-background, #181b22);border:0;border-radius:30px;box-shadow:0 32px 84px rgba(0,0,0,0.5),inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 9%,transparent);display:grid;gap:16px;inset:auto;left:50%;max-height:min(90vh,920px);max-width:min(96vw,1080px);overflow:auto;padding:20px;position:absolute;top:50%;transform:translate(-50%,-50%);width:min(96vw,1080px)}.camera-card__expanded-toolbar{align-items:center;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-inline:2px}.camera-card__expanded-lead{align-items:center;display:flex;gap:12px;min-width:0}.camera-card__expanded-icon{align-items:center;background:color-mix(in srgb,var(--primary-color, #4da3ff) 18%,color-mix(in srgb,var(--primary-text-color) 6%,transparent));border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 10%,transparent);color:var(--primary-color, #4da3ff);display:inline-flex;flex:0 0 auto;height:40px;justify-content:center;width:40px}.camera-card__expanded-icon ha-icon{--mdc-icon-size: 20px}.camera-card__expanded-copy{align-items:center;display:flex;flex-wrap:wrap;gap:8px;min-width:0}.camera-card__expanded-title{font-size:18px;font-weight:800;letter-spacing:-0.025em;line-height:1.15;min-width:0}.camera-card__expanded-badge{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:999px;color:var(--secondary-text-color);display:inline-flex;font-size:11px;font-weight:700;gap:6px;line-height:1;padding:6px 10px;white-space:nowrap}.camera-card__expanded-badge.is-live{background:color-mix(in srgb,#ff4d6d 18%,transparent);color:#ff6b85}.camera-card__expanded-live-dot{background:#ff4d6d;border-radius:999px;box-shadow:0 0 8px rgba(255,77,109,0.75);display:inline-block;height:6px;width:6px}.camera-card__expanded-toolbar-right{align-items:center;display:inline-flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}.camera-card__expanded-switcher{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);border-radius:999px;display:inline-flex;gap:4px;padding:4px}.camera-card__expanded-switch{appearance:none;background:transparent;border:0;border-radius:999px;color:var(--secondary-text-color);cursor:pointer;font:inherit;font-size:12px;font-weight:700;line-height:1;min-height:30px;padding:0 12px;transition:background 150ms ease,color 150ms ease}.camera-card__expanded-switch:hover{color:var(--primary-text-color)}.camera-card__expanded-switch.is-active{background:color-mix(in srgb,var(--primary-color, #4da3ff) 22%,color-mix(in srgb,var(--primary-text-color) 8%,transparent));color:var(--primary-text-color)}.camera-card__expanded-close{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:var(--primary-text-color);cursor:pointer;display:inline-flex;height:36px;justify-content:center;transition:background 150ms ease;width:36px}.camera-card__expanded-close:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}.camera-card__expanded-stage{aspect-ratio:16 / 9;background:#0b0e14;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06),0 12px 32px rgba(0,0,0,0.28);max-height:min(56vh,540px);overflow:hidden;position:relative;width:100%}.camera-card__expanded-poster,.camera-card__expanded-stream,.camera-card__expanded-stream-frame{inset:0;position:absolute}.camera-card__expanded-poster{height:100%;object-fit:contain;width:100%}.camera-card__expanded-stream,.camera-card__expanded-stream>*,.camera-card__expanded-stream-frame{border:0;display:block;height:100%;width:100%}.camera-card__expanded-stream ha-camera-stream{background:#000;object-fit:contain}.camera-card__stream-status{align-items:center;backdrop-filter:blur(14px);background:rgba(12,16,24,0.68);border:0;border-radius:999px;bottom:14px;color:#fff;display:inline-flex;font-size:12px;font-weight:650;gap:7px;left:14px;max-width:calc(100% - 28px);padding:7px 12px;position:absolute;z-index:2}.camera-card__stream-status[hidden]{display:none}.camera-card__stream-indicator{display:grid;flex:0 0 auto;height:17px;place-items:center;width:17px}.camera-card__stream-spinner{animation:camera-card-stream-spin 760ms linear infinite;background:conic-gradient(from 0deg,transparent 0 62%,currentColor 84% 100%);border-radius:50%;height:16px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);transform-origin:50% 50%;width:16px}.camera-card__stream-indicator ha-icon{height:17px;width:17px}.camera-card__stream-indicator ha-icon[hidden],.camera-card__stream-status.is-error .camera-card__stream-spinner{display:none}.camera-card__stream-status.is-error .camera-card__stream-indicator ha-icon{color:var(--error-color, #db4437)}.camera-card__stream-status [data-camera-stream-status-label]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-card__expanded-actions{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}.camera-card__expanded-card-host,.camera-card__expanded-card-host>*{display:block;min-width:0;width:100%}.camera-card__clip-stage{background:#070a10;inset:0;position:absolute;z-index:3}.camera-card__clip-video{background:#000;display:block;height:100%;object-fit:contain;width:100%}.camera-card__clip-fallback{align-items:center;display:flex;height:100%;inset:0;justify-content:center;position:absolute;width:100%}.camera-card__clip-fallback img{height:100%;object-fit:contain;width:100%}.camera-card__clip-overlay-badge{-webkit-backdrop-filter:blur(18px);align-items:center;backdrop-filter:blur(18px);background:radial-gradient(circle at 22% 18%,rgba(255,255,255,0.18),transparent 58%),rgba(10,14,22,0.68);border:0;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 8px 20px rgba(0,0,0,0.32);color:#f8fafc;display:inline-flex;font-size:12px;font-variant-numeric:tabular-nums;font-weight:700;gap:7px;left:14px;padding:6px 12px 6px 9px;position:absolute;top:14px;z-index:5}.camera-card__clip-overlay-badge--live-alert{left:auto;right:14px}.camera-card__clip-overlay-dot{align-items:center;background:color-mix(in srgb,var(--event-color, #60a5fa) 28%,transparent);border-radius:999px;color:var(--event-color, #60a5fa);display:inline-flex;height:22px;justify-content:center;width:22px}.camera-card__clip-overlay-dot ha-icon{--mdc-icon-size: 14px}.camera-card__clip-controls{-webkit-backdrop-filter:blur(20px) saturate(1.25);align-items:center;backdrop-filter:blur(20px) saturate(1.25);background:radial-gradient(circle at 18% 12%,rgba(255,255,255,0.14),transparent 56%),rgba(10,14,22,0.72);border:0;border-radius:999px;bottom:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.20),0 12px 28px rgba(0,0,0,0.42);color:#f8fafc;display:flex;gap:8px;left:50%;max-width:calc(100% - 28px);padding:6px 10px;position:absolute;transform:translateX(-50%);width:min(560px,calc(100% - 28px));z-index:5}.camera-card__clip-btn{align-items:center;appearance:none;background:rgba(255,255,255,0.10);border:0;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);color:#f8fafc;cursor:pointer;display:inline-flex;flex:0 0 auto;font:inherit;font-size:11px;font-weight:800;height:32px;justify-content:center;min-width:32px;padding:0 8px;transition:transform 140ms ease,background 140ms ease}.camera-card__clip-btn:hover{background:rgba(255,255,255,0.18);transform:translateY(-1px)}.camera-card__clip-btn ha-icon{--mdc-icon-size: 17px}.camera-card__clip-scrubber{align-items:center;display:flex;flex:1 1 auto;gap:8px;min-width:0}.camera-card__clip-time{color:rgba(248,250,252,0.86);flex:0 0 auto;font-size:11px;font-variant-numeric:tabular-nums;font-weight:700}.camera-card__clip-range{accent-color:#60a5fa;cursor:pointer;flex:1 1 auto;height:4px;margin:0;min-width:60px}.camera-timeline{background:color-mix(in srgb,var(--primary-text-color) 4.2%,transparent);border:0;border-radius:22px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 7%,transparent);display:grid;gap:10px;padding:12px 14px}.camera-timeline__top{align-items:center;display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between}.camera-timeline__filters{align-items:center;display:flex;flex-wrap:wrap;gap:6px}.camera-timeline__filter{-webkit-backdrop-filter:blur(14px);align-items:center;appearance:none;backdrop-filter:blur(14px);background:radial-gradient(circle at top left,color-mix(in srgb,var(--primary-text-color) 6%,transparent),transparent 60%),color-mix(in srgb,var(--primary-text-color) 4%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 10%,transparent),0 4px 10px rgba(0,0,0,0.08);color:var(--secondary-text-color);cursor:pointer;display:inline-flex;font:inherit;font-size:11px;font-weight:700;gap:5px;height:28px;padding:0 10px;transition:transform 140ms ease,background 140ms ease,color 140ms ease}.camera-timeline__filter ha-icon{--mdc-icon-size: 14px;color:var(--event-color, currentColor)}.camera-timeline__filter:hover{color:var(--primary-text-color);transform:translateY(-1px)}.camera-timeline__filter.is-active{background:radial-gradient(circle at 26% 20%,rgba(255,255,255,0.22),transparent 58%),linear-gradient(180deg,color-mix(in srgb,var(--event-color, var(--primary-color, #4da3ff)) 32%,transparent) 0%,color-mix(in srgb,var(--event-color, var(--primary-color, #4da3ff)) 16%,transparent) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 6px 14px color-mix(in srgb,var(--event-color, var(--primary-color, #4da3ff)) 18%,rgba(0,0,0,0.12));color:var(--primary-text-color)}.camera-timeline__meta{color:var(--secondary-text-color);font-size:11.5px;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.camera-timeline__rail-row{align-items:center;display:grid;gap:8px;grid-template-columns:auto minmax(0,1fr) auto auto}.camera-timeline__nav{-webkit-backdrop-filter:blur(18px);align-items:center;appearance:none;backdrop-filter:blur(18px);background:radial-gradient(circle at top left,color-mix(in srgb,var(--primary-text-color) 7%,transparent),transparent 60%),color-mix(in srgb,var(--primary-text-color) 4.5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 11%,transparent),inset 0 -1px 0 rgba(0,0,0,0.08),0 6px 14px rgba(0,0,0,0.12);color:var(--primary-text-color);cursor:pointer;display:inline-flex;height:36px;justify-content:center;padding:0;transition:transform 140ms ease,opacity 140ms ease;width:36px}.camera-timeline__nav:hover:not(:disabled){transform:translateY(-1px)}.camera-timeline__nav:disabled{cursor:default;opacity:0.35}.camera-timeline__nav ha-icon{--mdc-icon-size: 20px}.camera-timeline__strip{align-items:center;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--primary-text-color) 8%,transparent) 0 1px,transparent 1px 14px) left bottom / 100% 7px no-repeat,color-mix(in srgb,var(--primary-text-color) 4.5%,transparent);border-radius:18px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.12);display:flex;gap:8px;min-height:52px;overflow-x:auto;padding:7px 10px 11px;scrollbar-width:none}.camera-timeline__strip::-webkit-scrollbar{display:none}.camera-timeline__empty{align-items:center;color:var(--secondary-text-color);display:inline-flex;font-size:12px;font-weight:600;gap:7px;margin:0 auto;opacity:0.85;padding:4px 8px;white-space:nowrap}.camera-timeline__empty ha-icon{--mdc-icon-size: 16px;opacity:0.72}.camera-timeline__event{-webkit-backdrop-filter:blur(14px);align-items:center;appearance:none;backdrop-filter:blur(14px);background:radial-gradient(circle at 24% 20%,rgba(255,255,255,0.16),transparent 58%),color-mix(in srgb,var(--event-color, #60a5fa) 16%,color-mix(in srgb,var(--primary-text-color) 5%,transparent));border:0;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.18),0 5px 12px rgba(0,0,0,0.10);color:var(--primary-text-color);cursor:pointer;display:inline-flex;flex:0 0 auto;font:inherit;gap:6px;height:34px;padding:0 11px 0 6px;transition:transform 150ms cubic-bezier(0.22,0.84,0.26,1),background 150ms ease,box-shadow 150ms ease;white-space:nowrap}.camera-timeline__event:hover{transform:translateY(-1px)}.camera-timeline__event.is-selected{background:radial-gradient(circle at 24% 20%,rgba(255,255,255,0.28),transparent 58%),linear-gradient(180deg,color-mix(in srgb,var(--event-color, #60a5fa) 42%,transparent) 0%,color-mix(in srgb,var(--event-color, #60a5fa) 24%,transparent) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.32),0 0 0 2px color-mix(in srgb,var(--event-color, #60a5fa) 62%,transparent),0 8px 18px color-mix(in srgb,var(--event-color, #60a5fa) 24%,rgba(0,0,0,0.16));transform:translateY(-1px)}.camera-timeline__event-icon{align-items:center;background:color-mix(in srgb,var(--event-color, #60a5fa) 28%,transparent);border-radius:999px;color:var(--event-color, #60a5fa);display:inline-flex;height:22px;justify-content:center;width:22px}.camera-timeline__event-icon ha-icon{--mdc-icon-size: 13px}.camera-timeline__event-time{font-size:11.5px;font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-0.01em}.camera-timeline__live-btn{-webkit-backdrop-filter:blur(18px);align-items:center;appearance:none;backdrop-filter:blur(18px);background:radial-gradient(circle at top left,color-mix(in srgb,var(--primary-text-color) 7%,transparent),transparent 60%),color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 11%,transparent),0 6px 14px rgba(0,0,0,0.12);color:var(--primary-text-color);cursor:pointer;display:inline-flex;font:inherit;font-size:12px;font-weight:800;gap:6px;height:36px;padding:0 14px;transition:transform 150ms ease,background 150ms ease,box-shadow 150ms ease;white-space:nowrap}.camera-timeline__live-btn:hover{transform:translateY(-1px)}.camera-timeline__live-btn.is-live{background:radial-gradient(circle at 24% 18%,rgba(255,255,255,0.24),transparent 58%),linear-gradient(180deg,color-mix(in srgb,#ff4d6d 36%,transparent) 0%,color-mix(in srgb,#ff4d6d 20%,transparent) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.26),0 8px 18px rgba(255,77,109,0.24);color:#ff6b85}@media(max-width:640px){.camera-timeline__rail-row{grid-template-columns:auto minmax(0,1fr) auto}.camera-timeline__live-btn{grid-column:1 / -1;justify-content:center}}@keyframes camera-card-fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes camera-card-stream-spin{to{transform:rotate(360deg)}}@media(max-width:720px){.camera-card__expanded-panel{border-radius:18px 18px 0 0;bottom:0;max-height:92vh;max-height:92dvh;top:auto;transform:translateX(-50%);width:100%}}";
 
   // src/shared/date-time-format.ts
   var CACHE_LIMIT = 48;
@@ -1882,6 +2217,17 @@
         this._detachPrimaryHold = () => {
         };
         this._suppressNextPrimaryClick = false;
+        this._detectorPrevActive = /* @__PURE__ */ new Map();
+        this._lastRecordTriggerAt = /* @__PURE__ */ new Map();
+        this._clipsByCamera = /* @__PURE__ */ new Map();
+        this._selectedClipId = "";
+        this._selectedClipUrl = "";
+        this._selectedClipLoading = false;
+        this._clipFilterType = "all";
+        this._clipPlaybackRate = 1;
+        this._clipMuted = true;
+        this._clipResolveGeneration = 0;
+        this._clipBrowseGeneration = 0;
         this._lastRenderSignature = "";
         this._staticRenderSignature = "";
         this._animateContentOnNextRender = true;
@@ -1943,6 +2289,8 @@
           this._config.camera_streams || [],
           this._config.camera_tap_actions || [],
           this._config.camera_actions || [],
+          this._config.camera_detectors || [],
+          this._config.event_recording || {},
           this._config.expanded_actions || []
         ]);
         window.NodaliaUtils?.applyDefaultConfigNameFromEntity?.(this._config, this._hass);
@@ -1963,6 +2311,13 @@
           this._invalidateCameraContext();
           this._failedImageUrls.clear();
           this._failedCameraTokens.clear();
+          this._detectorPrevActive.clear();
+          this._clipsByCamera.clear();
+          this._selectedClipId = "";
+          this._selectedClipUrl = "";
+          this._selectedClipLoading = false;
+          this._clipResolveGeneration += 1;
+          this._clipBrowseGeneration += 1;
           if (this._expandedOpen) {
             this._expandedOpen = false;
             this._expandedEntityId = "";
@@ -1975,6 +2330,7 @@
         this._hassContextAuth = hass?.auth;
         this._hassUserKey = userKey;
         this._hass = hass;
+        const detectorTriggered = this._evaluateDetectors(hass, !changedContext && Boolean(previousHass));
         if (changedContext) this._bindPrimaryHold();
         const prefetchOwner = hass?.connection || hass?.auth || hass || null;
         if (prefetchOwner !== this._go2rtcPrefetchOwner) {
@@ -1987,6 +2343,11 @@
         }
         const nextSignature = this._getRenderSignature(hass);
         if (!changedContext && previousHass && this._expandedOpen && this.shadowRoot?.firstChild) {
+          if (detectorTriggered) {
+            this._lastRenderSignature = nextSignature;
+            this._render();
+            return;
+          }
           this._lastRenderSignature = nextSignature;
           this._updateExpandedCardsHass();
           this._updateExpandedStreamState();
@@ -2101,6 +2462,10 @@
             state?.last_changed || ""
           ].join(":");
         });
+        const detectorStates = (this._config?.camera_detectors || []).map((detector) => {
+          const st = hass?.states?.[detector.entity];
+          return `${detector.camera}:${detector.entity}:${isDetectorStateActive(st) ? "1" : "0"}`;
+        });
         const joinParts = window.NodaliaRenderSignature?.joinParts;
         const values = [
           cameraIds.join(","),
@@ -2113,6 +2478,11 @@
           String(this._config?.show_last_changed),
           String(this._config?.show_preview_age),
           this._staticRenderSignature || "",
+          detectorStates.join("|"),
+          this._selectedClipId || "",
+          this._selectedClipUrl || "",
+          this._selectedClipLoading ? "1" : "0",
+          this._clipFilterType || "all",
           this._config?.tap_action || "",
           this._config?.hold_action || "",
           String(this._expandedOpen),
@@ -2469,7 +2839,21 @@
         }
       }
       _openExpanded(entityId = this._config.entity, returnTarget = null) {
+        const targetEntity = String(entityId || this._config?.entity || "").trim();
         if (this._expandedOpen) {
+          if (targetEntity && targetEntity !== this._expandedEntityId) {
+            this._expandedEntityId = targetEntity;
+            this._selectedClipId = "";
+            this._selectedClipUrl = "";
+            this._selectedClipLoading = false;
+            this._clipFilterType = "all";
+            this._expandedStreamMountId += 1;
+            this._cancelStreamRetries();
+            this._disposeExpandedStream();
+            this._lastRenderSignature = "";
+            this._render();
+            void this._refreshClipsFromMediaSource(targetEntity);
+          }
           return;
         }
         const active = returnTarget instanceof HTMLElement ? returnTarget : this.shadowRoot?.activeElement;
@@ -2480,11 +2864,16 @@
           const target = returnEntity ? candidates.find((element) => element instanceof HTMLElement && element.dataset.cameraEntity === returnEntity) : candidates[0];
           if (target instanceof HTMLElement) target.focus({ preventScroll: true });
         };
-        this._expandedEntityId = String(entityId || this._config?.entity || "").trim();
+        this._expandedEntityId = targetEntity;
+        this._selectedClipId = "";
+        this._selectedClipUrl = "";
+        this._selectedClipLoading = false;
+        this._clipFilterType = "all";
         this._expandedOpen = true;
         this._lastRenderSignature = "";
         this._render();
         this._emitOverlayChange(true);
+        void this._refreshClipsFromMediaSource(targetEntity);
       }
       _closeExpanded() {
         if (!this._expandedOpen) {
@@ -2492,6 +2881,10 @@
         }
         this._expandedOpen = false;
         this._expandedEntityId = "";
+        this._selectedClipId = "";
+        this._selectedClipUrl = "";
+        this._selectedClipLoading = false;
+        this._clipResolveGeneration += 1;
         this._expandedStreamMountId += 1;
         this._cancelStreamRetries();
         this._disposeExpandedStream();
@@ -2579,6 +2972,16 @@
           event.preventDefault();
           event.stopPropagation();
           this._closeExpanded();
+          return;
+        }
+        if (this._hasClipTimelineForCamera(this._expandedEntityId)) {
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            this._stepClip(-1);
+          } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            this._stepClip(1);
+          }
         }
       }
       _onShadowClick(event) {
@@ -2609,6 +3012,55 @@
             this._triggerHaptic("selection");
             this._openExpanded(nextEntity);
           }
+          return;
+        }
+        if (action === "select-clip") {
+          event.preventDefault();
+          event.stopPropagation();
+          const clipId = String(button.dataset.clipId || "").trim();
+          if (clipId) {
+            this._triggerHaptic("selection");
+            void this._selectClip(clipId);
+          }
+          return;
+        }
+        if (action === "return-live") {
+          event.preventDefault();
+          event.stopPropagation();
+          this._triggerHaptic("selection");
+          this._returnToLive();
+          return;
+        }
+        if (action === "clip-prev") {
+          event.preventDefault();
+          event.stopPropagation();
+          this._triggerHaptic("selection");
+          this._stepClip(-1);
+          return;
+        }
+        if (action === "clip-next") {
+          event.preventDefault();
+          event.stopPropagation();
+          this._triggerHaptic("selection");
+          this._stepClip(1);
+          return;
+        }
+        if (action === "clip-filter") {
+          event.preventDefault();
+          event.stopPropagation();
+          const nextFilter = String(button.dataset.clipFilter || "all").trim() || "all";
+          if (nextFilter !== this._clipFilterType) {
+            this._clipFilterType = nextFilter;
+            this._triggerHaptic("selection");
+            this._lastRenderSignature = "";
+            this._render();
+          }
+          return;
+        }
+        if (action === "clip-play-toggle" || action === "clip-skip-back" || action === "clip-skip-forward" || action === "clip-mute" || action === "clip-rate") {
+          event.preventDefault();
+          event.stopPropagation();
+          this._handleClipControlAction(action);
           return;
         }
         if (action === "close-expanded") {
@@ -2647,6 +3099,9 @@
         const previewAge = this._config?.show_preview_age === false ? "" : this._formatPreviewAge(state);
         const previewTapAction = normalizeTextKey(this._getCameraTapAction(entityId).tap_action || "toggle");
         const previewActionLabel = previewTapAction === "toggle" ? this._cameraUi("openCamera", "Open camera") : title;
+        const activeDetector = this._getActiveDetectorForCamera(entityId);
+        const activeDetectorMeta = activeDetector ? getCameraEventTypeMeta(activeDetector.event_type) : null;
+        const activeDetectorLabel = activeDetector ? this._getEventTypeLabel(activeDetector.event_type, activeDetector.label) : "";
         return `
       <div class="camera-card__preview ${layout === "compact" ? "camera-card__preview--compact" : ""} ${layout === "security" ? "camera-card__preview--security" : ""}">
         ${showImage ? `<img class="camera-card__image" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" loading="lazy" data-camera-image="true" data-camera-entity="${escapeHtml(entityId)}" />` : `<div class="camera-card__placeholder" aria-hidden="true">
@@ -2654,6 +3109,12 @@
               <span>${escapeHtml(placeholderLabel)}</span>
             </div>`}
         <div class="camera-card__overlay"></div>
+        ${activeDetectorMeta ? `
+          <span class="camera-card__clip-overlay-badge camera-card__clip-overlay-badge--live-alert" style="--event-color:${escapeHtml(activeDetectorMeta.color)};" data-camera-active-detector>
+            <span class="camera-card__clip-overlay-dot" aria-hidden="true"><ha-icon icon="${escapeHtml(activeDetectorMeta.icon)}"></ha-icon></span>
+            <span>${escapeHtml(activeDetectorLabel)}</span>
+          </span>
+        ` : ""}
         ${showImage && previewAge ? `<span
           class="camera-card__preview-age"
           data-camera-preview-age
@@ -3085,6 +3546,371 @@
           }
         }
       }
+      _getDetectorsForCamera(cameraEntityId = this._expandedEntityId || this._config?.entity) {
+        const detectors = Array.isArray(this._config?.camera_detectors) ? this._config.camera_detectors : [];
+        const primary = this._getCameraIds()[0] || "";
+        return detectors.filter((item) => item.entity && (item.camera === cameraEntityId || !item.camera && cameraEntityId === primary));
+      }
+      _getActiveDetectorForCamera(cameraEntityId) {
+        const detectors = this._getDetectorsForCamera(cameraEntityId);
+        for (const detector of detectors) {
+          if (isDetectorStateActive(this._hass?.states?.[detector.entity])) {
+            return detector;
+          }
+        }
+        return null;
+      }
+      _getEventTypeLabel(eventType, customLabel = "") {
+        if (customLabel) return customLabel;
+        const meta = getCameraEventTypeMeta(eventType);
+        return this._cameraUi(`eventType_${meta.type}`, meta.fallbackLabel);
+      }
+      _evaluateDetectors(hass, allowTrigger) {
+        const detectors = Array.isArray(this._config?.camera_detectors) ? this._config.camera_detectors : [];
+        if (!detectors.length || !hass) {
+          return false;
+        }
+        const recording = this._config.event_recording;
+        let triggeredAny = false;
+        const now = Date.now();
+        for (const detector of detectors) {
+          if (!detector.entity || !detector.camera) continue;
+          const key = `${detector.camera}|${detector.entity}`;
+          const active = isDetectorStateActive(hass.states?.[detector.entity]);
+          const hadPrev = this._detectorPrevActive.has(key);
+          const wasActive = this._detectorPrevActive.get(key) === true;
+          this._detectorPrevActive.set(key, active);
+          if (!allowTrigger || !hadPrev || !active || wasActive) {
+            continue;
+          }
+          const cooldownMs = Math.max(5, recording.cooldown) * 1e3;
+          const lastTrigger = this._lastRecordTriggerAt.get(detector.camera) || 0;
+          if (now - lastTrigger < cooldownMs) {
+            continue;
+          }
+          this._lastRecordTriggerAt.set(detector.camera, now);
+          triggeredAny = true;
+          const target = buildClipRecordTarget(detector.camera, detector.event_type, recording, now);
+          const camState = hass.states?.[detector.camera] || null;
+          const thumbnailUrl = this._getCameraImageUrl(camState, detector.camera);
+          const clip = {
+            id: target.mediaContentId,
+            camera: detector.camera,
+            detectorEntity: detector.entity,
+            eventType: detector.event_type,
+            label: detector.label,
+            timestampMs: now,
+            durationSec: recording.duration,
+            filename: target.basename,
+            mediaContentId: target.mediaContentId,
+            thumbnailUrl,
+            source: "recorded"
+          };
+          const saved = saveLocalCameraClip(clip, recording.max_clips);
+          const existing = this._clipsByCamera.get(detector.camera) || [];
+          this._clipsByCamera.set(detector.camera, mergeCameraClips(saved, existing, recording.max_clips));
+          if (recording.enabled && recording.auto_record !== false) {
+            void invokeHassService(this, hass, "camera", "record", {
+              entity_id: detector.camera,
+              filename: target.filename,
+              duration: recording.duration,
+              lookback: recording.lookback
+            });
+          }
+        }
+        return triggeredAny;
+      }
+      _getClipsForCamera(cameraEntityId) {
+        const recording = this._config.event_recording;
+        const cached = this._clipsByCamera.get(cameraEntityId) || [];
+        const local = loadLocalCameraClips(cameraEntityId);
+        const merged = mergeCameraClips(cached, local, recording.max_clips);
+        if (merged.length !== cached.length) {
+          this._clipsByCamera.set(cameraEntityId, merged);
+        }
+        return merged;
+      }
+      _hasClipTimelineForCamera(cameraEntityId) {
+        if (!cameraEntityId) return false;
+        if (this._config?.event_recording?.enabled === true) return true;
+        if (this._getDetectorsForCamera(cameraEntityId).length > 0) return true;
+        return this._getClipsForCamera(cameraEntityId).length > 0;
+      }
+      async _refreshClipsFromMediaSource(cameraEntityId) {
+        if (!cameraEntityId || !this._hass || !this._hasClipTimelineForCamera(cameraEntityId)) {
+          return;
+        }
+        const generation = ++this._clipBrowseGeneration;
+        const context = this._contextGeneration;
+        const recording = this._config.event_recording;
+        const remote = await browseCameraClipsFromHass(this._hass, cameraEntityId, recording);
+        if (generation !== this._clipBrowseGeneration || context !== this._contextGeneration || !remote.length) {
+          return;
+        }
+        const local = loadLocalCameraClips(cameraEntityId);
+        const merged = mergeCameraClips(local, remote, recording.max_clips);
+        this._clipsByCamera.set(cameraEntityId, merged);
+        if (this._expandedOpen && this._expandedEntityId === cameraEntityId) {
+          this._lastRenderSignature = "";
+          this._render();
+        }
+      }
+      async _selectClip(clipId) {
+        const clips = this._getClipsForCamera(this._expandedEntityId);
+        const clip = clips.find((item) => item.id === clipId);
+        if (!clip) return;
+        this._selectedClipId = clip.id;
+        this._selectedClipUrl = "";
+        this._selectedClipLoading = true;
+        this._expandedStreamMountId += 1;
+        this._cancelStreamRetries();
+        this._disposeExpandedStream();
+        const generation = ++this._clipResolveGeneration;
+        const context = this._contextGeneration;
+        this._lastRenderSignature = "";
+        this._render();
+        const resolved = await resolveCameraClipUrl(this._hass, clip.mediaContentId);
+        if (generation !== this._clipResolveGeneration || context !== this._contextGeneration || this._selectedClipId !== clip.id) {
+          return;
+        }
+        this._selectedClipUrl = resolved;
+        this._selectedClipLoading = false;
+        this._lastRenderSignature = "";
+        this._render();
+      }
+      _returnToLive() {
+        if (!this._selectedClipId) return;
+        this._selectedClipId = "";
+        this._selectedClipUrl = "";
+        this._selectedClipLoading = false;
+        this._clipResolveGeneration += 1;
+        this._lastRenderSignature = "";
+        this._render();
+      }
+      _stepClip(delta) {
+        const clips = this._getFilteredClipsForCamera(this._expandedEntityId);
+        if (!clips.length) return;
+        if (!this._selectedClipId) {
+          const target = delta < 0 ? clips[clips.length - 1] : clips[0];
+          if (target) void this._selectClip(target.id);
+          return;
+        }
+        const index = clips.findIndex((item) => item.id === this._selectedClipId);
+        if (index === -1) {
+          const target = clips[clips.length - 1];
+          if (target) void this._selectClip(target.id);
+          return;
+        }
+        const nextIndex = index + delta;
+        if (nextIndex >= clips.length) {
+          this._returnToLive();
+          return;
+        }
+        if (nextIndex < 0) return;
+        const nextClip = clips[nextIndex];
+        if (nextClip) void this._selectClip(nextClip.id);
+      }
+      _getFilteredClipsForCamera(cameraEntityId) {
+        const clips = this._getClipsForCamera(cameraEntityId);
+        if (!this._clipFilterType || this._clipFilterType === "all") return clips;
+        return clips.filter((clip) => clip.eventType === this._clipFilterType);
+      }
+      _handleClipControlAction(action) {
+        const root = this._expandedRoot();
+        const video = root?.querySelector("[data-camera-clip-video]");
+        if (!video) return;
+        if (action === "clip-play-toggle") {
+          if (video.paused) void video.play().catch(() => {
+          });
+          else video.pause();
+          return;
+        }
+        if (action === "clip-skip-back") {
+          video.currentTime = Math.max(0, (video.currentTime || 0) - 10);
+          return;
+        }
+        if (action === "clip-skip-forward") {
+          const maxTime = Number.isFinite(video.duration) ? video.duration : (video.currentTime || 0) + 10;
+          video.currentTime = Math.min(maxTime, (video.currentTime || 0) + 10);
+          return;
+        }
+        if (action === "clip-mute") {
+          this._clipMuted = !video.muted;
+          video.muted = this._clipMuted;
+          const muteIcon = root?.querySelector('[data-camera-action="clip-mute"] ha-icon');
+          muteIcon?.setAttribute("icon", video.muted ? "mdi:volume-off" : "mdi:volume-high");
+          return;
+        }
+        if (action === "clip-rate") {
+          this._clipPlaybackRate = this._clipPlaybackRate === 1 ? 2 : 1;
+          video.playbackRate = this._clipPlaybackRate;
+          const rateBtn = root?.querySelector('[data-camera-action="clip-rate"]');
+          if (rateBtn) rateBtn.textContent = `${this._clipPlaybackRate}×`;
+        }
+      }
+      _bindClipVideoControls() {
+        const root = this._expandedRoot();
+        const video = root?.querySelector("[data-camera-clip-video]");
+        if (!video) return;
+        video.muted = this._clipMuted;
+        video.playbackRate = this._clipPlaybackRate;
+        const range = root?.querySelector("[data-camera-clip-range]");
+        const currentLabel = root?.querySelector("[data-camera-clip-current]");
+        const durationLabel = root?.querySelector("[data-camera-clip-duration]");
+        const playIcon = root?.querySelector('[data-camera-action="clip-play-toggle"] ha-icon');
+        const fmt = (sec) => {
+          const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
+          return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+        };
+        const sync = () => {
+          const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+          if (currentLabel) currentLabel.textContent = fmt(video.currentTime || 0);
+          if (durationLabel && dur > 0) durationLabel.textContent = fmt(dur);
+          if (range && dur > 0) range.value = String(Math.round((video.currentTime || 0) / dur * 100));
+          if (playIcon) playIcon.setAttribute("icon", video.paused ? "mdi:play" : "mdi:pause");
+        };
+        video.addEventListener("timeupdate", sync);
+        video.addEventListener("loadedmetadata", sync);
+        video.addEventListener("play", sync);
+        video.addEventListener("pause", sync);
+        range?.addEventListener("input", () => {
+          if (Number.isFinite(video.duration) && video.duration > 0) {
+            video.currentTime = Number(range.value) / 100 * video.duration;
+          }
+        });
+        sync();
+      }
+      _formatClipTime(tsMs) {
+        try {
+          const locale = this._hass?.locale?.language || this._hass?.language || void 0;
+          return getDateTimeFormatter(locale, { hour: "2-digit", minute: "2-digit" }).format(new Date(tsMs));
+        } catch (_error) {
+          const d = new Date(tsMs);
+          return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+        }
+      }
+      _renderClipStageMarkup(clip, fallbackPosterUrl) {
+        const meta = getCameraEventTypeMeta(clip.eventType);
+        const label = this._getEventTypeLabel(clip.eventType, clip.label);
+        const timeLabel = this._formatClipTime(clip.timestampMs);
+        const poster = clip.thumbnailUrl || fallbackPosterUrl;
+        const durationText = `0:${String(Math.min(59, Math.max(1, Math.round(clip.durationSec)))).padStart(2, "0")}`;
+        return `
+      <div class="camera-card__clip-stage" data-camera-clip-stage="${escapeHtml(clip.id)}">
+        <span class="camera-card__clip-overlay-badge" style="--event-color:${escapeHtml(meta.color)};">
+          <span class="camera-card__clip-overlay-dot" aria-hidden="true"><ha-icon icon="${escapeHtml(meta.icon)}"></ha-icon></span>
+          <span>${escapeHtml(label)} · ${escapeHtml(timeLabel)}</span>
+        </span>
+        ${this._selectedClipUrl ? `
+            <video
+              class="camera-card__clip-video"
+              data-camera-clip-video
+              src="${escapeHtml(this._selectedClipUrl)}"
+              ${poster ? `poster="${escapeHtml(poster)}"` : ""}
+              autoplay
+              playsinline
+              ${this._clipMuted ? "muted" : ""}
+            ></video>
+            <div class="camera-card__clip-controls">
+              <button type="button" class="camera-card__clip-btn" data-camera-action="clip-skip-back" aria-label="-10s"><ha-icon icon="mdi:rewind-10"></ha-icon></button>
+              <button type="button" class="camera-card__clip-btn" data-camera-action="clip-play-toggle" aria-label="Play/Pause"><ha-icon icon="mdi:pause"></ha-icon></button>
+              <button type="button" class="camera-card__clip-btn" data-camera-action="clip-skip-forward" aria-label="+10s"><ha-icon icon="mdi:fast-forward-10"></ha-icon></button>
+              <div class="camera-card__clip-scrubber">
+                <span class="camera-card__clip-time" data-camera-clip-current>0:00</span>
+                <input class="camera-card__clip-range" data-camera-clip-range type="range" min="0" max="100" value="0" aria-label="Clip timeline" />
+                <span class="camera-card__clip-time" data-camera-clip-duration>${escapeHtml(durationText)}</span>
+              </div>
+              <button type="button" class="camera-card__clip-btn" data-camera-action="clip-rate">${this._clipPlaybackRate}×</button>
+              <button type="button" class="camera-card__clip-btn" data-camera-action="clip-mute" aria-label="Audio"><ha-icon icon="${this._clipMuted ? "mdi:volume-off" : "mdi:volume-high"}"></ha-icon></button>
+            </div>
+          ` : `
+            <div class="camera-card__clip-fallback">
+              ${poster ? `<img src="${escapeHtml(poster)}" alt="${escapeHtml(label)}" />` : `<div class="camera-card__expanded-placeholder"><ha-icon icon="${escapeHtml(meta.icon)}"></ha-icon><span>${escapeHtml(label)}</span></div>`}
+            </div>
+            <div class="camera-card__stream-status">
+              <span class="camera-card__stream-indicator" aria-hidden="true">
+                ${this._selectedClipLoading ? `<span class="camera-card__stream-spinner"></span>` : `<ha-icon icon="${escapeHtml(meta.icon)}"></ha-icon>`}
+              </span>
+              <span>${escapeHtml(this._selectedClipLoading ? this._cameraUi("clipLoading", "Loading clip...") : this._cameraUi("clipSnapshotReady", "Event snapshot · {time}", { time: timeLabel }))}</span>
+            </div>
+          `}
+      </div>
+    `;
+      }
+      _renderClipTimelineMarkup(entityId) {
+        if (!this._hasClipTimelineForCamera(entityId)) {
+          return "";
+        }
+        const allClips = this._getClipsForCamera(entityId);
+        const detectors = this._getDetectorsForCamera(entityId);
+        const visibleTypes = Array.from(/* @__PURE__ */ new Set([
+          ...detectors.map((d) => d.event_type),
+          ...allClips.map((c) => c.eventType)
+        ]));
+        const filteredClips = this._getFilteredClipsForCamera(entityId);
+        const selectedIndex = this._selectedClipId ? filteredClips.findIndex((item) => item.id === this._selectedClipId) : -1;
+        const selectedClip = selectedIndex >= 0 ? filteredClips[selectedIndex] : null;
+        const canPrev = filteredClips.length > 0 && (selectedIndex === -1 || selectedIndex > 0);
+        const canNext = selectedIndex >= 0 && selectedIndex < filteredClips.length;
+        const isLive = !selectedClip;
+        const liveText = this._cameraUi("live", "Live");
+        const allLabel = this._cameraUi("clipsAll", "All");
+        const metaLabel = selectedClip ? `${this._getEventTypeLabel(selectedClip.eventType, selectedClip.label)} · ${this._formatClipTime(selectedClip.timestampMs)} · ${Math.round(selectedClip.durationSec)}s` : filteredClips.length ? this._cameraUi("clipsCount", "{count} clips", { count: String(filteredClips.length) }) : this._cameraUi("clipsWaiting", "Waiting for detection events");
+        return `
+      <div class="camera-timeline" data-camera-timeline>
+        <div class="camera-timeline__top">
+          <div class="camera-timeline__filters" role="group" aria-label="${escapeHtml(this._cameraUi("clipsTimeline", "Event timeline"))}">
+            ${visibleTypes.length > 1 ? `
+              <button type="button" class="camera-timeline__filter${this._clipFilterType === "all" ? " is-active" : ""}" data-camera-action="clip-filter" data-clip-filter="all">${escapeHtml(allLabel)}</button>
+              ${visibleTypes.map((type) => {
+          const meta = getCameraEventTypeMeta(type);
+          const active = this._clipFilterType === type;
+          return `<button type="button" class="camera-timeline__filter${active ? " is-active" : ""}" style="--event-color:${escapeHtml(meta.color)};" data-camera-action="clip-filter" data-clip-filter="${escapeHtml(type)}"><ha-icon icon="${escapeHtml(meta.icon)}"></ha-icon><span>${escapeHtml(this._getEventTypeLabel(type))}</span></button>`;
+        }).join("")}
+            ` : `
+              <span class="camera-timeline__filter is-active" style="--event-color:var(--primary-color, #4da3ff);"><ha-icon icon="mdi:history"></ha-icon><span>${escapeHtml(this._cameraUi("clipsTimeline", "Event timeline"))}</span></span>
+            `}
+          </div>
+          <span class="camera-timeline__meta">${escapeHtml(metaLabel)}</span>
+        </div>
+        <div class="camera-timeline__rail-row">
+          <button type="button" class="camera-timeline__nav" data-camera-action="clip-prev" ${canPrev ? "" : "disabled"} aria-label="${escapeHtml(this._cameraUi("clipPrev", "Previous clip"))}">
+            <ha-icon icon="mdi:chevron-left"></ha-icon>
+          </button>
+          <div class="camera-timeline__strip" role="listbox" aria-label="${escapeHtml(this._cameraUi("clipsTimeline", "Event timeline"))}">
+            ${filteredClips.length ? filteredClips.map((clip) => {
+          const meta = getCameraEventTypeMeta(clip.eventType);
+          const isSelected = clip.id === this._selectedClipId;
+          const timeStr = this._formatClipTime(clip.timestampMs);
+          const eventLabel = this._getEventTypeLabel(clip.eventType, clip.label);
+          return `
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected="${isSelected ? "true" : "false"}"
+                    class="camera-timeline__event${isSelected ? " is-selected" : ""}"
+                    style="--event-color:${escapeHtml(meta.color)};"
+                    data-camera-action="select-clip"
+                    data-clip-id="${escapeHtml(clip.id)}"
+                    title="${escapeHtml(`${eventLabel} · ${timeStr}`)}"
+                  >
+                    <span class="camera-timeline__event-icon" aria-hidden="true"><ha-icon icon="${escapeHtml(meta.icon)}"></ha-icon></span>
+                    <span class="camera-timeline__event-time">${escapeHtml(timeStr)}</span>
+                  </button>
+                `;
+        }).join("") : `<span class="camera-timeline__empty"><ha-icon icon="mdi:motion-sensor"></ha-icon><span>${escapeHtml(this._cameraUi("clipsWaiting", "Waiting for detection events"))}</span></span>`}
+          </div>
+          <button type="button" class="camera-timeline__nav" data-camera-action="clip-next" ${canNext ? "" : "disabled"} aria-label="${escapeHtml(this._cameraUi("clipNext", "Next clip"))}">
+            <ha-icon icon="mdi:chevron-right"></ha-icon>
+          </button>
+          <button type="button" class="camera-timeline__live-btn${isLive ? " is-live" : ""}" data-camera-action="return-live">
+            <span class="camera-card__expanded-live-dot" aria-hidden="true"></span>
+            <span>${escapeHtml(liveText)}</span>
+          </button>
+        </div>
+      </div>
+    `;
+      }
       _renderExpandedActionsMarkup(entityId) {
         const actions = this._getExpandedActionsForCamera(entityId);
         if (!actions.length) {
@@ -3126,6 +3952,10 @@
         const nativeGo2rtc = streamConfig.provider === "frigate_go2rtc" || streamConfig.provider === "go2rtc";
         const iframeUrl = streamConfig.provider === "iframe" ? sanitizeIframeUrl(streamConfig.url) : "";
         const embeddableStreamUrl = isMixedContentUrl(iframeUrl) ? "" : iframeUrl;
+        const selectedClip = this._selectedClipId ? this._getClipsForCamera(entityId).find((item) => item.id === this._selectedClipId) || null : null;
+        const activeDetector = this._getActiveDetectorForCamera(entityId);
+        const activeDetectorMeta = activeDetector ? getCameraEventTypeMeta(activeDetector.event_type) : null;
+        const activeDetectorLabel = activeDetector ? this._getEventTypeLabel(activeDetector.event_type, activeDetector.label) : "";
         return `
       <div class="camera-card__expanded is-open" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
         <button type="button" class="camera-card__expanded-backdrop" data-camera-action="close-expanded" aria-label="${escapeHtml(this._cameraUi("close", "Close"))}"></button>
@@ -3135,7 +3965,7 @@
               <span class="camera-card__expanded-icon" aria-hidden="true"><ha-icon icon="mdi:cctv"></ha-icon></span>
               <div class="camera-card__expanded-copy">
                 <div class="camera-card__expanded-title">${escapeHtml(title)}</div>
-                ${stateLabel ? `<span class="camera-card__expanded-badge${isLiveState ? " is-live" : ""}">${isLiveState ? `<span class="camera-card__expanded-live-dot" aria-hidden="true"></span>` : ""}${escapeHtml(stateLabel)}</span>` : ""}
+                ${selectedClip ? `<span class="camera-card__expanded-badge">${escapeHtml(`${this._getEventTypeLabel(selectedClip.eventType, selectedClip.label)} · ${this._formatClipTime(selectedClip.timestampMs)}`)}</span>` : stateLabel ? `<span class="camera-card__expanded-badge${isLiveState ? " is-live" : ""}">${isLiveState ? `<span class="camera-card__expanded-live-dot" aria-hidden="true"></span>` : ""}${escapeHtml(stateLabel)}</span>` : ""}
               </div>
             </div>
             <div class="camera-card__expanded-toolbar-right">
@@ -3146,21 +3976,30 @@
             </div>
           </div>
           <div class="camera-card__expanded-stage">
-            ${showImage ? `<img class="camera-card__expanded-poster" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" data-camera-poster="true" />` : `<div class="camera-card__expanded-placeholder">
-                  <ha-icon icon="mdi:cctv"></ha-icon>
-                  <span>${escapeHtml(this._cameraUi("cameraUnavailable", "Camera unavailable"))}</span>
-                </div>`}
-            ${streamConfig.provider === "home_assistant" || streamConfig.provider === "frigate_go2rtc" || streamConfig.provider === "go2rtc" ? `<div class="camera-card__expanded-stream" data-camera-expanded-stream></div>` : embeddableStreamUrl ? `<iframe class="camera-card__expanded-stream-frame" src="${escapeHtml(embeddableStreamUrl)}" title="${escapeHtml(title)}" allow="autoplay; fullscreen" sandbox="allow-scripts allow-forms allow-presentation allow-popups" loading="eager" referrerpolicy="no-referrer"></iframe>` : ""}
-            ${nativeGo2rtc ? `
-              <div class="camera-card__stream-status" data-camera-stream-status>
-                <span class="camera-card__stream-indicator" aria-hidden="true">
-                  <span class="camera-card__stream-spinner"></span>
-                  <ha-icon icon="mdi:alert-circle-outline" data-camera-stream-error-icon hidden></ha-icon>
-                </span>
-                <span data-camera-stream-status-label>${escapeHtml(this._cameraUi("connectingLive", "Connecting live stream"))}</span>
-              </div>
-            ` : ""}
+            ${selectedClip ? this._renderClipStageMarkup(selectedClip, showImage ? imageUrl : "") : `
+                ${showImage ? `<img class="camera-card__expanded-poster" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" data-camera-poster="true" />` : `<div class="camera-card__expanded-placeholder">
+                      <ha-icon icon="mdi:cctv"></ha-icon>
+                      <span>${escapeHtml(this._cameraUi("cameraUnavailable", "Camera unavailable"))}</span>
+                    </div>`}
+                ${streamConfig.provider === "home_assistant" || streamConfig.provider === "frigate_go2rtc" || streamConfig.provider === "go2rtc" ? `<div class="camera-card__expanded-stream" data-camera-expanded-stream></div>` : embeddableStreamUrl ? `<iframe class="camera-card__expanded-stream-frame" src="${escapeHtml(embeddableStreamUrl)}" title="${escapeHtml(title)}" allow="autoplay; fullscreen" sandbox="allow-scripts allow-forms allow-presentation allow-popups" loading="eager" referrerpolicy="no-referrer"></iframe>` : ""}
+                ${activeDetectorMeta ? `
+                  <span class="camera-card__clip-overlay-badge camera-card__clip-overlay-badge--live-alert" style="--event-color:${escapeHtml(activeDetectorMeta.color)};">
+                    <span class="camera-card__clip-overlay-dot" aria-hidden="true"><ha-icon icon="${escapeHtml(activeDetectorMeta.icon)}"></ha-icon></span>
+                    <span>${escapeHtml(activeDetectorLabel)}</span>
+                  </span>
+                ` : ""}
+                ${nativeGo2rtc ? `
+                  <div class="camera-card__stream-status" data-camera-stream-status>
+                    <span class="camera-card__stream-indicator" aria-hidden="true">
+                      <span class="camera-card__stream-spinner"></span>
+                      <ha-icon icon="mdi:alert-circle-outline" data-camera-stream-error-icon hidden></ha-icon>
+                    </span>
+                    <span data-camera-stream-status-label>${escapeHtml(this._cameraUi("connectingLive", "Connecting live stream"))}</span>
+                  </div>
+                ` : ""}
+              `}
           </div>
+          ${this._renderClipTimelineMarkup(entityId)}
           ${this._renderExpandedActionsMarkup(entityId)}
         </div>
       </div>
@@ -3623,7 +4462,11 @@
         });
         this._syncExpandedPortal();
         this._mountExpandedCards();
-        void this._mountExpandedStream();
+        if (this._selectedClipId) {
+          this._bindClipVideoControls();
+        } else {
+          void this._mountExpandedStream();
+        }
         const expandedDialog = (this._expandedPortal?.shadowRoot || this.shadowRoot)?.querySelector('.camera-card__expanded[role="dialog"]');
         if (expandedDialog instanceof HTMLElement) {
           window.NodaliaUtils?.bindModalFocus?.(this, expandedDialog, {
@@ -3655,6 +4498,16 @@
     return "value" in control ? control.value : void 0;
   }
 
+  // src/shared/editor-toggle.css
+  var editor_toggle_default = ':is(.editor-toggle,.editor-checkbox){align-items:center;column-gap:10px;cursor:pointer;grid-auto-flow:row;grid-template-columns:auto minmax(0,1fr);justify-content:stretch;min-height:40px;padding-top:0;position:relative}:is(.editor-toggle,.editor-checkbox) input{block-size:1px;inline-size:1px;margin:0;opacity:0;pointer-events:none;position:absolute}.editor-toggle__switch{background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 12%,transparent);border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 6%,transparent);display:inline-flex;font-size:0;height:22px;line-height:0;position:relative;transition:background 160ms ease,border-color 160ms ease,box-shadow 160ms ease;width:40px}.editor-toggle__switch::before{background:rgba(255,255,255,0.92);border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.24);content:"";height:18px;left:1px;position:absolute;top:1px;transition:transform 160ms ease;width:18px}.editor-toggle__label{min-width:0}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch{background:var(--primary-color);border-color:var(--primary-color)}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch::before{transform:translateX(18px)}:is(.editor-toggle,.editor-checkbox) input:focus-visible+.editor-toggle__switch{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary-text-color) 14%,transparent),inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent)}';
+
+  // src/shared/editor-surface.css
+  var editor_surface_default = ":host{display:block}*{box-sizing:border-box}.editor{color:var(--primary-text-color);display:grid;gap:14px;overflow-anchor:none;padding:2px 0 8px}.editor-list{display:grid;gap:12px}.editor-grid--stacked,.editor-field--full,.editor-field:has(>.editor-control-host[data-mounted-control]),.editor-field:has(>ha-icon-picker){grid-column:1 / -1}.editor-field ha-icon-picker,.editor-field ha-entity-picker,.editor-field ha-selector,.editor-control-host,.editor-control-host>*,.native-editor-host,.native-editor-host>*{display:block;min-width:0;width:100%}.editor-field__hint,.editor-empty,.empty-note,.editor-empty-note,.empty{color:var(--secondary-text-color);font-size:12px;font-weight:500;line-height:1.45}.editor-section{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--primary-color, #4da3ff) 7%,transparent) 0%,transparent 46%),color-mix(in srgb,var(--primary-text-color) 3.6%,var(--ha-card-background, transparent));border:0;border-radius:22px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent),0 8px 22px rgba(0,0,0,0.08);display:grid;gap:14px;padding:18px;position:relative;transition:background 180ms ease,box-shadow 180ms ease}.editor-section__header{display:grid;gap:4px}.editor-section__header:has(>button),.editor-section[data-editor-accordion]>.editor-section__header{align-items:center;display:flex;gap:12px;justify-content:space-between}.editor-section[data-editor-accordion]>.editor-section__header{cursor:pointer;user-select:none}.editor-section__heading{display:grid;flex:1 1 auto;gap:3px;min-width:0}.editor-section__header-controls{align-items:center;display:inline-flex;flex:0 0 auto;gap:8px}.editor-section[data-editor-accordion].is-collapsed{gap:0;padding:14px 18px}.editor-section[data-editor-accordion].is-collapsed:hover{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--primary-color, #4da3ff) 11%,transparent) 0%,transparent 48%),color-mix(in srgb,var(--primary-text-color) 5.2%,var(--ha-card-background, transparent))}.editor-section[data-editor-accordion].is-collapsed .editor-section__hint{-webkit-box-orient:vertical;-webkit-line-clamp:1;display:-webkit-box;overflow:hidden}.editor-section[data-editor-accordion=auto].is-collapsed>:not(.editor-section__header){display:none!important}.editor-section__chevron{-webkit-backdrop-filter:blur(14px);align-items:center;appearance:none;backdrop-filter:blur(14px);background:radial-gradient(circle at top left,color-mix(in srgb,var(--primary-text-color) 8%,transparent),transparent 62%),color-mix(in srgb,var(--primary-text-color) 5.5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 11%,transparent),0 4px 10px rgba(0,0,0,0.10);color:var(--secondary-text-color);cursor:pointer;display:inline-flex;flex:0 0 auto;height:32px;justify-content:center;padding:0;transition:transform 200ms cubic-bezier(0.22,1,0.36,1),background 150ms ease,color 150ms ease;width:32px}.editor-section__chevron:hover{background:radial-gradient(circle at top left,color-mix(in srgb,var(--primary-text-color) 12%,transparent),transparent 62%),color-mix(in srgb,var(--primary-text-color) 9%,transparent);color:var(--primary-text-color)}.editor-section__chevron svg{display:block;fill:currentColor;height:18px;transition:transform 220ms cubic-bezier(0.22,1,0.36,1);width:18px}.editor-section__chevron[aria-expanded=true]{background:radial-gradient(circle at 26% 20%,rgba(255,255,255,0.20),transparent 58%),color-mix(in srgb,var(--primary-color, #4da3ff) 20%,transparent);color:var(--primary-text-color)}.editor-section__chevron[aria-expanded=true] svg{transform:rotate(180deg)}.editor-section__title{color:var(--primary-text-color);font-size:14.5px;font-weight:800;letter-spacing:-0.02em;line-height:1.2}.editor-section__hint{color:var(--secondary-text-color);font-size:12px;line-height:1.45;margin-top:2px;opacity:0.9}.editor-grid{align-items:start;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.editor-grid--stacked{grid-template-columns:1fr}.editor-field{display:grid;gap:6px;min-width:0}.editor-field>span{color:var(--secondary-text-color);font-size:11.5px;font-weight:700;letter-spacing:0.01em;line-height:1.25}.editor-field input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.editor-field select,.editor-field textarea{appearance:none;-webkit-appearance:none;background:color-mix(in srgb,var(--primary-text-color) 4.5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 7.5%,transparent);border-radius:14px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.06);color:var(--primary-text-color);font:inherit;font-size:13px;line-height:1.35;min-height:42px;outline:none;padding:10px 13px;transition:border-color 150ms ease,background 150ms ease,box-shadow 150ms ease;width:100%}.editor-field select{background-image:linear-gradient(45deg,transparent 50%,var(--secondary-text-color) 50%),linear-gradient(135deg,var(--secondary-text-color) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-repeat:no-repeat;background-size:5px 5px,5px 5px;cursor:pointer;padding-right:36px}.editor-field input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):hover,.editor-field select:hover,.editor-field textarea:hover{background-color:color-mix(in srgb,var(--primary-text-color) 6.5%,transparent);border-color:color-mix(in srgb,var(--primary-text-color) 13%,transparent)}.editor-field input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):focus,.editor-field select:focus,.editor-field textarea:focus{background-color:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border-color:color-mix(in srgb,var(--primary-color, #4da3ff) 65%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary-color, #4da3ff) 16%,transparent)}.editor-field textarea{min-height:78px;resize:vertical}.editor-field textarea[aria-invalid=true]{border-color:color-mix(in srgb,var(--error-color, #ef4444) 75%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--error-color, #ef4444) 16%,transparent)}.editor-field__error{color:var(--error-color, #ef4444);font-size:11.5px;font-weight:600;line-height:1.4}:is(.editor-toggle,.editor-checkbox){align-items:center;background:color-mix(in srgb,var(--primary-text-color) 3.2%,transparent);border-radius:14px;column-gap:12px;cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr);min-height:42px;padding:8px 12px;position:relative;transition:background 150ms ease}:is(.editor-toggle,.editor-checkbox):hover{background:color-mix(in srgb,var(--primary-text-color) 5.5%,transparent)}:is(.editor-toggle,.editor-checkbox)>span:not(.editor-toggle__switch){color:var(--primary-text-color);font-size:13px;font-weight:600;line-height:1.3}.editor-toggle__switch{background:color-mix(in srgb,var(--primary-text-color) 12%,transparent);border:0;box-shadow:inset 0 1px 2px rgba(0,0,0,0.16);flex:0 0 auto;height:22px;width:40px}.editor-toggle__switch::before{background:linear-gradient(180deg,#ffffff 0%,#f1f4f8 100%);box-shadow:0 2px 6px rgba(0,0,0,0.24);height:18px;left:2px;top:2px;width:18px}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch{background:var(--primary-color, #4da3ff);box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 4px 12px color-mix(in srgb,var(--primary-color, #4da3ff) 32%,transparent)}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch::before{transform:translateX(18px)}.editor-section__toggle-button,.editor-section__header button:not(.editor-section__chevron),.editor-section__actions button,.editor-actions button,.editor-card__header button,.editor-action__buttons button,:is(.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions) button,.editor-button{-webkit-backdrop-filter:blur(14px);align-items:center;appearance:none;backdrop-filter:blur(14px);background:radial-gradient(circle at top left,color-mix(in srgb,var(--primary-text-color) 7%,transparent),transparent 62%),color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 11%,transparent),inset 0 -1px 0 rgba(0,0,0,0.08),0 5px 14px rgba(0,0,0,0.10);color:var(--primary-text-color);cursor:pointer;display:inline-flex;font:inherit;font-size:12px;font-weight:700;gap:6px;justify-content:center;min-height:34px;padding:0 13px;transition:transform 150ms ease,background 150ms ease,box-shadow 150ms ease,color 150ms ease}.editor-section__toggle-button ha-icon,.editor-section__actions button ha-icon,.editor-actions button ha-icon{--mdc-icon-size: 15px}.editor-section__toggle-button:hover:not(:disabled),.editor-section__header button:not(.editor-section__chevron):hover:not(:disabled),.editor-section__actions button:hover:not(:disabled),.editor-actions button:hover:not(:disabled),.editor-card__header button:hover:not(:disabled),.editor-action__buttons button:hover:not(:disabled),:is(.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions) button:hover:not(:disabled),.editor-button:hover:not(:disabled){background:radial-gradient(circle at top left,color-mix(in srgb,var(--primary-text-color) 10%,transparent),transparent 62%),color-mix(in srgb,var(--primary-text-color) 8.5%,transparent);transform:translateY(-1px)}:is(.editor-section__actions,.editor-actions,.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions,.editor-action__buttons) button:disabled{cursor:default;opacity:0.45;transform:none}.editor-section__toggle-button[aria-expanded=true],.editor-button--primary{background:radial-gradient(circle at 26% 20%,rgba(255,255,255,0.22),transparent 58%),linear-gradient(180deg,color-mix(in srgb,var(--primary-color, #4da3ff) 28%,transparent) 0%,color-mix(in srgb,var(--primary-color, #4da3ff) 16%,transparent) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 6px 14px color-mix(in srgb,var(--primary-color, #4da3ff) 18%,rgba(0,0,0,0.10));color:var(--primary-text-color)}.editor-section__header button.danger,.editor-card__header button.danger,:is(.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions,.editor-action__buttons) button.danger,.editor-button--danger{background:radial-gradient(circle at 26% 20%,rgba(255,255,255,0.16),transparent 58%),color-mix(in srgb,var(--error-color, #ef4444) 15%,transparent);color:var(--error-color, #ef4444)}.editor-section__actions,.editor-actions,.editor-action__buttons{display:flex;flex-wrap:wrap;gap:8px}:is(.series-editor-list,.player-editor-list,.scene-editor-list,.power-flow-individual-list){display:grid;gap:12px}.editor-card,.editor-camera-group,.editor-subcard,.editor-action,.series-editor-card,.player-editor-card,.scene-editor-card,.power-flow-individual-card,.item-card{background:color-mix(in srgb,var(--primary-text-color) 3.8%,transparent);border:0;border-radius:18px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 6%,transparent);display:grid;gap:12px;padding:14px}.series-editor-subgroup,.player-editor-subgroup,.editor-styles-subgroup{background:color-mix(in srgb,var(--primary-text-color) 2.5%,transparent);border:0;border-radius:14px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 5%,transparent);display:grid;gap:10px;padding:12px}.series-editor-subgroup__title,.player-editor-subgroup__title,.editor-styles-subgroup__title{font-size:12px;font-weight:700}.editor-styles-subgroup__hint{color:var(--secondary-text-color);font-size:11px;line-height:1.45;margin-top:-4px}.editor-camera-group+.editor-camera-group{border-top:0;padding-top:14px}.editor-card__header,.editor-action__header,.series-editor-card__header,.player-editor-card__header,.scene-editor-card__header,.power-flow-individual-card__header,.item-card__header{align-items:center;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}.editor-card__header strong,.editor-action__title,.series-editor-card__title,.player-editor-card__title,.scene-editor-card__title,.power-flow-individual-card__title,.item-card__title{font-size:13px;font-weight:800;letter-spacing:-0.01em}.editor-action__subtitle{color:var(--secondary-text-color);font-size:11px;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.editor-entity-list{display:grid;gap:8px}.editor-entity-list__row{align-items:center;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto;min-width:0}.editor-entity-list__remove{align-items:center;appearance:none;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 9%,transparent);color:var(--secondary-text-color);cursor:pointer;display:inline-flex;height:34px;justify-content:center;min-width:34px;padding:0;width:34px}.editor-entity-list__remove ha-icon{--mdc-icon-size: 16px}.editor-entity-list__spacer{display:block;width:34px}.editor-chip-radius__options{display:flex;flex-wrap:wrap;gap:8px}.editor-chip-radius__option input[type=radio]{accent-color:var(--primary-color);margin:0;min-height:auto;padding:0;width:auto}.editor-color-field{align-items:center;display:flex;flex-wrap:wrap;gap:10px;min-height:40px}.editor-color-picker{align-items:center;background:radial-gradient(circle at top left,color-mix(in srgb,var(--primary-text-color) 8%,transparent),transparent 60%),color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 11%,transparent),0 5px 12px rgba(0,0,0,0.10);cursor:pointer;display:inline-flex;flex:0 0 auto;height:40px;justify-content:center;position:relative;width:40px}.editor-color-picker input{cursor:pointer;inset:0;opacity:0;position:absolute}.editor-color-swatch{--editor-swatch: #71c0ff;background:linear-gradient(var(--editor-swatch),var(--editor-swatch)),conic-gradient(from 90deg,color-mix(in srgb,var(--primary-text-color) 6%,transparent) 25%,rgba(0,0,0,0.12) 0 50%,color-mix(in srgb,var(--primary-text-color) 6%,transparent) 0 75%,rgba(0,0,0,0.12) 0);background-position:center;background-size:cover,10px 10px;border:1px solid color-mix(in srgb,var(--primary-text-color) 14%,transparent);border-radius:999px;display:block;height:22px;width:22px}@media(max-width:640px){.editor-grid{grid-template-columns:1fr}}.editor-chip-radius__option{background:color-mix(in srgb,var(--primary-text-color) 4.5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);font-size:12px;font-weight:700;padding:8px 13px;transition:background 150ms ease,box-shadow 150ms ease}.editor-chip-radius__option:has(input:checked){background:radial-gradient(circle at 26% 20%,rgba(255,255,255,0.22),transparent 58%),color-mix(in srgb,var(--primary-color, #4da3ff) 22%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 4px 12px color-mix(in srgb,var(--primary-color, #4da3ff) 18%,transparent)}.editor-badge-pill{align-items:center;background:color-mix(in srgb,var(--primary-color, #4da3ff) 16%,transparent);border-radius:999px;color:color-mix(in srgb,var(--primary-color, #4da3ff) 82%,var(--primary-text-color));display:inline-flex;font-size:11px;font-weight:800;gap:5px;line-height:1;padding:5px 10px}";
+
+  // src/shared/editor-toggle-styles.ts
+  var EDITOR_TOGGLE_STYLES = `${editor_toggle_default}
+${editor_surface_default}`;
+
   // src/cards/camera/camera-editor.ts
   function objectRows(value) {
     if (!Array.isArray(value)) return [];
@@ -3669,6 +4522,8 @@
       language: typeof config.language === "string" ? config.language : "auto",
       cameras: cameras.map(normalizeCameraEntityId),
       camera_actions: objectRows(config.camera_actions),
+      camera_detectors: objectRows(config.camera_detectors),
+      event_recording: normalizeEventRecording(config.event_recording),
       expanded_actions: objectRows(config.expanded_actions),
       camera_streams: objectRows(config.camera_streams),
       camera_tap_actions: objectRows(config.camera_tap_actions)
@@ -3740,7 +4595,7 @@
         return window.NodaliaUtils.editorFilteredStatesSignature?.(
           hass,
           this._config?.language,
-          (id) => /^(camera|light|fan|humidifier|vacuum|cover|climate|lock|switch|input_boolean)\./.test(id)
+          (id) => /^(camera|binary_sensor|sensor|event|light|fan|humidifier|vacuum|cover|climate|lock|switch|input_boolean)\./.test(id)
         ) ?? "";
       }
       _captureFocusState() {
@@ -3754,7 +4609,8 @@
         const outgoing = stripEqualToDefaults({
           ...normalized,
           camera_streams: compactCameraStreams(normalized.camera_streams),
-          camera_tap_actions: compactCameraTapActions(normalized.camera_tap_actions, normalized)
+          camera_tap_actions: compactCameraTapActions(normalized.camera_tap_actions, normalized),
+          camera_detectors: compactCameraDetectors(normalized.camera_detectors)
         });
         fireEvent(this, "config-changed", {
           config: outgoing
@@ -3822,6 +4678,13 @@
             }
           });
         }
+        if (Array.isArray(this._config.camera_detectors)) {
+          this._config.camera_detectors.forEach((detector) => {
+            if (detector?.camera === previous) {
+              detector.camera = next;
+            }
+          });
+        }
         if (Array.isArray(this._config.camera_tap_actions)) {
           this._config.camera_tap_actions.forEach((action) => {
             if (action?.camera === previous) {
@@ -3864,7 +4727,7 @@
           this._config.entity = String(value || "").trim();
         }
         this._emitConfig(
-          field === "tap_action" || field === "hold_action" || field.includes("tap_action") || field.endsWith(".provider") || Boolean(cameraField) || field === "entity"
+          field === "tap_action" || field === "hold_action" || field === "event_recording.enabled" || field.includes("tap_action") || field.endsWith(".provider") || Boolean(cameraField) || field === "entity"
         );
       }
       _onShadowValueChanged(event) {
@@ -3921,6 +4784,9 @@
             if (removedCamera && Array.isArray(this._config.camera_actions)) {
               this._config.camera_actions = this._config.camera_actions.filter((item) => item?.camera !== removedCamera);
             }
+            if (removedCamera && Array.isArray(this._config.camera_detectors)) {
+              this._config.camera_detectors = this._config.camera_detectors.filter((item) => item?.camera !== removedCamera);
+            }
             if (removedCamera && Array.isArray(this._config.camera_tap_actions)) {
               this._config.camera_tap_actions = this._config.camera_tap_actions.filter((item) => item?.camera !== removedCamera);
             }
@@ -3956,6 +4822,31 @@
               this._config.camera_actions = [];
             }
             this._config.camera_actions.splice(index, 1);
+            this._emitConfig(true);
+            return;
+          }
+          if (action === "add-camera-detector") {
+            const cameras = this._editorCameras().filter(Boolean);
+            const defaultCamera = String(button.dataset.camera || cameras[0] || this._config.entity || "").trim();
+            if (!Array.isArray(this._config.camera_detectors)) {
+              this._config.camera_detectors = [];
+            }
+            if (this._config.camera_detectors.length < 16) {
+              this._config.camera_detectors.push({
+                camera: defaultCamera,
+                entity: "",
+                event_type: "person",
+                label: ""
+              });
+              if (!this._config.event_recording.enabled) {
+                this._config.event_recording.enabled = true;
+              }
+              this._render();
+            }
+            return;
+          }
+          if (action === "remove-camera-detector" && Number.isInteger(index) && index >= 0 && index < this._config.camera_detectors.length) {
+            this._config.camera_detectors.splice(index, 1);
             this._emitConfig(true);
             return;
           }
@@ -4101,6 +4992,87 @@
             </div>
           `).join("")}
         </div>
+      </section>
+    `;
+      }
+      _renderCameraDetectorsSection(config) {
+        const cameras = this._editorCameras().filter(Boolean);
+        const detectors = Array.isArray(config.camera_detectors) ? config.camera_detectors : [];
+        const recording = normalizeEventRecording(config.event_recording);
+        const showDetails = recording.enabled || detectors.length > 0;
+        const cameraOptions = cameras.map((camId) => ({
+          value: camId,
+          label: this._hass?.states?.[camId]?.attributes?.friendly_name || camId
+        }));
+        const eventTypeOptions = CAMERA_DETECTOR_EVENT_TYPES.map((type) => ({
+          value: type,
+          label: `ed.camera.detector_type_${type}`
+        }));
+        return `
+      <section class="editor-section">
+        <div class="editor-section__header">
+          <div>
+            <div class="editor-section__title">${escapeHtml(this._editorLabel("ed.camera.clips_section_title"))}</div>
+            <div class="editor-section__hint">${escapeHtml(this._editorLabel("ed.camera.clips_section_hint"))}</div>
+          </div>
+          <button type="button" class="editor-button--primary" data-editor-action="add-camera-detector" ${detectors.length >= 16 ? "disabled" : ""}>
+            ${escapeHtml(this._editorLabel("ed.camera.add_detector"))}
+          </button>
+        </div>
+        <div class="editor-grid editor-grid--stacked">
+          ${this._renderCheckboxField("ed.camera.clips_enabled", "event_recording.enabled", recording.enabled)}
+          ${showDetails ? this._renderCheckboxField("ed.camera.clips_auto_record", "event_recording.auto_record", recording.auto_record !== false) : ""}
+        </div>
+        ${detectors.length ? `
+          <div class="editor-list">
+            ${detectors.map((detector, index) => `
+              <div class="editor-card">
+                <div class="editor-card__header">
+                  <strong>${escapeHtml(this._editorLabel("ed.camera.detector_item"))} ${index + 1}</strong>
+                  <button type="button" class="danger" data-editor-action="remove-camera-detector" data-index="${index}">
+                    ${escapeHtml(this._editorLabel("ed.camera.remove_detector"))}
+                  </button>
+                </div>
+                <div class="editor-grid">
+                  ${cameraOptions.length > 1 ? `<label class="editor-field editor-field--full">
+                        <span>${escapeHtml(this._editorLabel("ed.camera.detector_camera"))}</span>
+                        <select data-field="camera_detectors.${index}.camera">
+                          ${cameraOptions.map((opt) => `<option value="${escapeHtml(opt.value)}" ${String(detector.camera || cameras[0]) === opt.value ? "selected" : ""}>${escapeHtml(opt.label)}</option>`).join("")}
+                        </select>
+                      </label>` : ""}
+                  ${this._renderCameraEntityField(
+          "ed.camera.detector_entity",
+          `camera_detectors.${index}.entity`,
+          detector.entity,
+          "binary_sensor,sensor,event,input_boolean,switch"
+        )}
+                  ${this._renderSelectField(
+          "ed.camera.detector_event_type",
+          `camera_detectors.${index}.event_type`,
+          detector.event_type || "motion",
+          eventTypeOptions
+        )}
+                  ${this._renderTextField(
+          "ed.camera.detector_label",
+          `camera_detectors.${index}.label`,
+          detector.label,
+          { placeholder: this._editorLabel("ed.camera.detector_label_placeholder") }
+        )}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+        ${showDetails ? `
+          <div class="editor-grid">
+            ${this._renderTextField("ed.camera.clips_duration", "event_recording.duration", recording.duration, { placeholder: "20" })}
+            ${this._renderTextField("ed.camera.clips_lookback", "event_recording.lookback", recording.lookback, { placeholder: "4" })}
+            ${this._renderTextField("ed.camera.clips_cooldown", "event_recording.cooldown", recording.cooldown, { placeholder: "30" })}
+            ${this._renderTextField("ed.camera.clips_max_clips", "event_recording.max_clips", recording.max_clips, { placeholder: "24" })}
+            ${this._renderTextField("ed.camera.clips_storage_path", "event_recording.storage_path", recording.storage_path, { placeholder: "/media/nodalia_clips", fullWidth: true })}
+            ${this._renderTextField("ed.camera.clips_media_source_dir", "event_recording.media_source_dir", recording.media_source_dir, { placeholder: "media-source://media_source/local/nodalia_clips", fullWidth: true })}
+          </div>
+        ` : ""}
       </section>
     `;
       }
@@ -4276,123 +5248,7 @@
         const config = this._config;
         this.shadowRoot.innerHTML = `
       <style>
-        :host { display: block; }
-        * { box-sizing: border-box; }
-        .editor { color: var(--primary-text-color); display: grid; gap: 16px; }
-        .editor-section {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 18px;
-          display: grid;
-          gap: 14px;
-          padding: 16px;
-        }
-        .editor-section:last-child { margin-bottom: 0; }
-        .editor-section__header { align-items: start; display: flex; gap: 12px; justify-content: space-between; }
-        .editor-section__title { font-size: 15px; font-weight: 700; }
-        .editor-section__hint { color: var(--secondary-text-color); font-size: 12px; line-height: 1.45; }
-        .editor-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .editor-grid--stacked, .editor-field--full { grid-column: 1 / -1; }
-        .editor-field, .editor-toggle { display: grid; gap: 6px; min-width: 0; }
-        .editor-field > span, .editor-toggle > span:not(.editor-toggle__switch) {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          font-weight: 600;
-        }
-        .editor-field input, .editor-field select, .editor-field textarea {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-height: 40px;
-          padding: 10px 12px;
-          width: 100%;
-        }
-        .editor-field textarea { min-height: 76px; resize: vertical; }
-        .editor-control-host, .editor-control-host > * { display: block; width: 100%; }
-        .editor-toggle {
-          align-items: center;
-          column-gap: 10px;
-          cursor: pointer;
-          grid-template-columns: auto minmax(0, 1fr);
-          min-height: 40px;
-          position: relative;
-        }
-        .editor-toggle input {
-          block-size: 1px;
-          inline-size: 1px;
-          margin: 0;
-          opacity: 0;
-          pointer-events: none;
-          position: absolute;
-        }
-        .editor-toggle__switch {
-          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
-          border-radius: 999px;
-          display: inline-flex;
-          height: 22px;
-          position: relative;
-          transition: background 160ms ease, border-color 160ms ease;
-          width: 40px;
-        }
-        .editor-toggle__switch::before {
-          background: rgba(255, 255, 255, 0.92);
-          border-radius: 999px;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
-          content: "";
-          height: 18px;
-          left: 1px;
-          position: absolute;
-          top: 1px;
-          transition: transform 160ms ease;
-          width: 18px;
-        }
-        .editor-toggle input:checked + .editor-toggle__switch {
-          background: var(--primary-color);
-          border-color: var(--primary-color);
-        }
-        .editor-toggle input:checked + .editor-toggle__switch::before {
-          transform: translateX(18px);
-        }
-        .editor-section__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .editor-section__header button,
-        .editor-card__header button {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          color: var(--primary-text-color);
-          cursor: pointer;
-          font: inherit;
-          font-size: 12px;
-          font-weight: 700;
-          min-height: 34px;
-          padding: 0 12px;
-        }
-        .editor-section__header button.danger,
-        .editor-card__header button.danger { color: var(--error-color); }
-        .editor-section__header button:disabled { cursor: default; opacity: 0.45; }
-        .editor-list { display: grid; gap: 12px; }
-        .editor-camera-group { display: grid; gap: 10px; padding-block: 4px 12px; }
-        .editor-camera-group + .editor-camera-group { border-top: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent); padding-top: 16px; }
-        .editor-card {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 14px;
-          display: grid;
-          gap: 12px;
-          padding: 12px;
-        }
-        .editor-card__header {
-          align-items: center;
-          display: flex;
-          gap: 10px;
-          justify-content: space-between;
-        }
-        @media (max-width: 640px) { .editor-grid { grid-template-columns: 1fr; } }
+        ${EDITOR_TOGGLE_STYLES}
       </style>
       <div class="editor">
         <section class="editor-section">
@@ -4413,8 +5269,9 @@
           </div>
         </section>
         ${this._renderCameraListSection(config)}
-        ${this._renderCameraTapActionsSection(config)}
+        ${this._renderCameraDetectorsSection(config)}
         ${this._renderCameraStreamsSection(config)}
+        ${this._renderCameraTapActionsSection(config)}
         ${this._renderExpandedActionsSection(config)}
       </div>
     `;

@@ -612,73 +612,15 @@ class NodaliaCalendarCardEditor extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       <style>
-        :host {
-          display: block;
-        }
-
-        * {
-          box-sizing: border-box;
-        }
-
-        .editor {
-          color: var(--primary-text-color);
-          display: grid;
-          gap: 16px;
-        }
-
-        .editor-section {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 18px;
-          display: grid;
-          gap: 14px;
-          padding: 16px;
-        }
-
-        .editor-section__header {
-          display: grid;
-          gap: 4px;
-        }
-
-        .editor-section__title {
-          font-size: 15px;
-          font-weight: 700;
-        }
-
-        .editor-section__hint {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.45;
-        }
-
         ${EDITOR_SECTION_ACTION_STYLES}
-
-        .editor-grid {
-          display: grid;
-          gap: 12px;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .editor-grid--stacked {
-          grid-template-columns: 1fr;
-        }
-
-        .editor-field,
-        .editor-toggle {
-          display: grid;
-          gap: 6px;
-          min-width: 0;
-        }
-
-        .editor-field--full {
-          grid-column: 1 / -1;
-        }
-
+        ${EDITOR_RADIUS_STYLES}
+        ${EDITOR_COLOR_STYLES}
+        ${EDITOR_TOGGLE_STYLES}
         .editor-tint-block {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-color) 8%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-color) 22%, transparent);
+          background: color-mix(in srgb, var(--primary-color) 10%, transparent);
           border-radius: 16px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-color) 22%, transparent);
           display: flex;
           flex-wrap: wrap;
           gap: 12px 18px;
@@ -686,191 +628,34 @@ class NodaliaCalendarCardEditor extends HTMLElement {
           justify-content: space-between;
           padding: 14px 16px;
         }
-
         .editor-tint-block__text {
           display: grid;
           flex: 1 1 220px;
           gap: 5px;
           min-width: 0;
         }
-
         .editor-tint-block__title {
           font-size: 13px;
           font-weight: 700;
           letter-spacing: -0.01em;
         }
-
         .editor-tint-block__hint {
           color: var(--secondary-text-color);
           font-size: 11px;
           line-height: 1.45;
           max-width: 44em;
         }
-
         .editor-tint-block .editor-toggle {
           align-self: center;
+          background: transparent;
           flex: 0 0 auto;
           margin: 0;
           min-height: 0;
-          padding-top: 0;
+          padding: 0;
         }
-
         .editor-tint-block .editor-toggle__label:empty {
           display: none;
         }
-
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="calendar-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="weather-entity"]),
-        .editor-field:has(> ha-icon-picker) {
-          grid-column: 1 / -1;
-        }
-
-        .editor-field > span,
-        .editor-toggle > span {
-          font-size: 12px;
-          font-weight: 600;
-        }
-
-        .editor-field__hint {
-          color: var(--secondary-text-color);
-          font-size: 11px;
-          font-weight: 500;
-          line-height: 1.45;
-        }
-
-        ${EDITOR_RADIUS_STYLES}
-
-        .editor-field input,
-        .editor-field select,
-        .editor-field textarea,
-        .editor-control-host input,
-        .editor-control-host select,
-        .editor-control-host textarea {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-height: 40px;
-          padding: 10px 12px;
-          width: 100%;
-        }
-
-        .editor-field ha-icon-picker,
-        .editor-field ha-entity-picker,
-        .editor-field ha-selector,
-        .editor-control-host,
-        .editor-control-host > * {
-          display: block;
-          width: 100%;
-        }
-
-        ${EDITOR_COLOR_STYLES}
-
-        .editor-color-picker .editor-color-swatch {
-          height: 22px;
-          width: 22px;
-        }
-
-        .editor-actions {
-          display: flex;
-          justify-content: flex-start;
-        }
-
-        button {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          color: var(--primary-text-color);
-          cursor: pointer;
-          font: inherit;
-          font-size: 12px;
-          font-weight: 700;
-          min-height: 34px;
-          padding: 0 12px;
-        }
-
-        button.danger {
-          color: var(--error-color);
-        }
-
-        button:disabled {
-          cursor: default;
-          opacity: 0.45;
-        }
-
-        .series-editor-list {
-          display: grid;
-          gap: 12px;
-        }
-
-        .series-editor-card {
-          background: rgba(255, 255, 255, 0.025);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 16px;
-          display: grid;
-          gap: 12px;
-          padding: 14px;
-        }
-
-        .series-editor-subgroup {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border-radius: 14px;
-          display: grid;
-          gap: 12px;
-          padding: 12px;
-        }
-
-        .series-editor-subgroup__title {
-          font-size: 12px;
-          font-weight: 700;
-        }
-
-        .series-editor-card__header {
-          align-items: center;
-          display: flex;
-          gap: 10px;
-          justify-content: space-between;
-        }
-
-        .series-editor-card__title {
-          font-size: 13px;
-          font-weight: 700;
-        }
-
-        .series-editor-card__actions {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          justify-content: flex-end;
-        }
-
-        .empty-note {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.5;
-        }
-
-        @media (max-width: 640px) {
-          .editor-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .series-editor-card__header {
-            align-items: start;
-            flex-direction: column;
-          }
-
-          .series-editor-card__actions {
-            justify-content: flex-start;
-          }
-        }
-
-        ${EDITOR_TOGGLE_STYLES}
       </style>
       <div class="editor">
         <section class="editor-section">
@@ -1102,6 +887,7 @@ class NodaliaCalendarCardEditor extends HTMLElement {
       .forEach(host => {
         this._mountCalendarEntityHost(host);
       });
+    window.NodaliaUtils?.enhanceEditorSections?.(this);
   }
 }
   _lazyNodaliaCalendarCardEditor = NodaliaCalendarCardEditor;

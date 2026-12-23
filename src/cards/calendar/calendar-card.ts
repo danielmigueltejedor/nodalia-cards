@@ -2309,7 +2309,7 @@ class NodaliaCalendarCard extends HTMLElement {
           transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
         }
         ha-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2318,8 +2318,8 @@ class NodaliaCalendarCard extends HTMLElement {
         }
         ha-card::after {
           background:
-            radial-gradient(circle at 14% 16%, color-mix(in srgb, ${accentColor} 28%, transparent) 0%, color-mix(in srgb, ${accentColor} 12%, transparent) 34%, transparent 62%),
-            radial-gradient(ellipse 80% 65% at 88% 106%, color-mix(in srgb, ${accentColor} 12%, transparent) 0%, transparent 64%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
+            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%);
           content: "";
           inset: 0;
           pointer-events: none;

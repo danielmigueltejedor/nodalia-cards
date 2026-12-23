@@ -2195,8 +2195,8 @@ class NodaliaPowerFlowCard extends HTMLElement {
 
         .power-flow-card {
           background:
-            radial-gradient(circle at 14% 10%, color-mix(in srgb, ${dominantColor} 26%, transparent) 0%, color-mix(in srgb, ${dominantColor} 10%, transparent) 34%, transparent 62%),
-            radial-gradient(ellipse 80% 65% at 88% 106%, color-mix(in srgb, ${dominantColor} 12%, transparent) 0%, transparent 64%),
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${dominantColor} 10%, transparent) 0%, color-mix(in srgb, ${dominantColor} 4%, transparent) 48%, transparent 86%),
+            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%),
             ${styles.card.background};
           border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};

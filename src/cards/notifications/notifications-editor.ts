@@ -1,6 +1,6 @@
 import { captureHassContext, sameHassContext } from "../../shared/hass-context";
 import type { HassContext } from "../../shared/hass-context";
-import { EDITOR_RADIUS_STYLES, EDITOR_COLOR_STYLES } from "../../shared/editor-toggle-styles";
+import { EDITOR_TOGGLE_STYLES, EDITOR_RADIUS_STYLES, EDITOR_COLOR_STYLES } from "../../shared/editor-toggle-styles";
 import {
   BACKGROUND_MOBILE_MAX_CHUNKS,
   backgroundMobilePayloadOverLimit,
@@ -1205,220 +1205,16 @@ class NodaliaNotificationsCardEditor extends HTMLElement {
     const iconStyles = isObject(config.styles.icon) ? config.styles.icon : DEFAULT_CONFIG.styles.icon;
     this.shadowRoot.innerHTML = `
       <style>
-        :host {
-          display: block;
-          overflow-anchor: none;
-        }
-        * {
-          box-sizing: border-box;
-        }
+        ${EDITOR_RADIUS_STYLES}
+        ${EDITOR_COLOR_STYLES}
+        ${window.NodaliaUtils?.renderEditorEngineBannerStyles?.() || ""}
+        ${EDITOR_TOGGLE_STYLES}
         .editor {
-          color: var(--primary-text-color);
-          display: grid;
-          gap: 16px;
-          margin: 0;
           overflow-anchor: none;
-        }
-        .editor-section {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-          border-radius: 16px;
-          display: grid;
-          gap: 14px;
-          margin: 0;
-          padding: 14px;
         }
         .editor-section:last-child {
           margin-bottom: 0;
         }
-        .editor-section__header {
-          display: grid;
-          gap: 5px;
-        }
-        .editor-section__title {
-          font-size: 15px;
-          font-weight: 800;
-        }
-        .editor-section__hint,
-        .editor-empty {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.35;
-        }
-        .editor-grid {
-          display: grid;
-          gap: 12px;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .editor-field {
-          display: grid;
-          gap: 6px;
-        }
-        .editor-field--full,
-        .editor-grid--stacked {
-          grid-column: 1 / -1;
-        }
-        ${EDITOR_RADIUS_STYLES}
-        .editor-grid--stacked {
-          grid-template-columns: 1fr;
-        }
-        .editor-field > span,
-        .editor-toggle > span:last-child {
-          font-size: 12px;
-          font-weight: 700;
-        }
-        .editor-field input,
-        .editor-field textarea,
-        .editor-field select {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 9%, transparent);
-          border-radius: 12px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-height: 38px;
-          padding: 8px 10px;
-          width: 100%;
-        }
-        .editor-field textarea {
-          min-height: 76px;
-          resize: vertical;
-        }
-        .editor-toggle {
-          align-items: center;
-          cursor: pointer;
-          display: grid;
-          gap: 10px;
-          grid-template-columns: auto minmax(0, 1fr);
-          min-height: 40px;
-        }
-        .editor-toggle input {
-          height: 1px;
-          margin: 0;
-          opacity: 0;
-          position: absolute;
-          width: 1px;
-        }
-        .editor-toggle__switch {
-          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
-          border-radius: 999px;
-          height: 22px;
-          position: relative;
-          width: 40px;
-        }
-        .editor-toggle__switch::before {
-          background: rgba(255, 255, 255, 0.92);
-          border-radius: 999px;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
-          content: "";
-          height: 18px;
-          left: 1px;
-          position: absolute;
-          top: 1px;
-          transition: transform 160ms ease;
-          width: 18px;
-        }
-        .editor-toggle input:checked + .editor-toggle__switch {
-          background: var(--primary-color);
-          border-color: var(--primary-color);
-        }
-        .editor-toggle input:checked + .editor-toggle__switch::before {
-          transform: translateX(18px);
-        }
-        .editor-control-host,
-        .editor-control-host > * {
-          display: block;
-          width: 100%;
-        }
-        ${EDITOR_COLOR_STYLES}
-        .editor-entity-list {
-          display: grid;
-          gap: 8px;
-        }
-        .editor-entity-list__row {
-          align-items: center;
-          display: grid;
-          gap: 8px;
-          grid-template-columns: minmax(0, 1fr) auto;
-          min-width: 0;
-        }
-        .editor-entity-list__remove {
-          align-items: center;
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 9%, transparent);
-          border-radius: 999px;
-          color: var(--secondary-text-color);
-          cursor: pointer;
-          display: inline-flex;
-          height: 34px;
-          justify-content: center;
-          min-width: 34px;
-          padding: 0;
-          width: 34px;
-        }
-        .editor-entity-list__remove ha-icon {
-          --mdc-icon-size: 16px;
-        }
-        .editor-entity-list__spacer {
-          display: block;
-          width: 34px;
-        }
-        .editor-section__actions,
-        .editor-action__buttons {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-        }
-        .editor-section__toggle-button,
-        .editor-section__actions button,
-        .editor-action__buttons button {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 9%, transparent);
-          border-radius: 999px;
-          color: var(--primary-text-color);
-          cursor: pointer;
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          font: inherit;
-          font-size: 12px;
-          font-weight: 750;
-          justify-content: center;
-          min-height: 34px;
-          padding: 0 12px;
-        }
-        .editor-section__toggle-button ha-icon {
-          --mdc-icon-size: 16px;
-        }
-        .editor-action {
-          background: color-mix(in srgb, var(--primary-text-color) 3%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-          border-radius: 16px;
-          display: grid;
-          gap: 12px;
-          padding: 12px;
-        }
-        .editor-action__header {
-          align-items: center;
-          display: flex;
-          gap: 10px;
-          justify-content: space-between;
-        }
-        .editor-action__title {
-          font-size: 13px;
-          font-weight: 800;
-        }
-        .editor-action__subtitle {
-          color: var(--secondary-text-color);
-          font-size: 11px;
-          line-height: 1.35;
-          margin-top: 2px;
-          overflow-wrap: anywhere;
-        }
-        ${window.NodaliaUtils?.renderEditorEngineBannerStyles?.() || ""}
         .editor-engine-banner {
           grid-column: 1 / -1;
         }
@@ -1427,11 +1223,6 @@ class NodaliaNotificationsCardEditor extends HTMLElement {
           font-size: 11px;
           line-height: 1.35;
           overflow-wrap: anywhere;
-        }
-        @media (max-width: 640px) {
-          .editor-grid {
-            grid-template-columns: 1fr;
-          }
         }
       </style>
       <div class="editor">

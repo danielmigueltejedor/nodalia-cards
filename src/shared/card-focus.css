@@ -1,3 +1,40 @@
+/* Nodalia 3.1 shared typography, spring motion tokens, tactile feedback & focus frame */
+:host {
+  --nodalia-font-family: ui-rounded, "SF Pro Rounded", "Avenir Next", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --nodalia-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --nodalia-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --nodalia-ease-press: cubic-bezier(0.2, 0.85, 0.3, 1);
+  font-family: var(--nodalia-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+ha-card {
+  transition:
+    background 340ms var(--nodalia-ease-spring),
+    box-shadow 340ms var(--nodalia-ease-spring),
+    transform 260ms var(--nodalia-ease-spring);
+}
+
+:is(button, [role="button"]):not(:disabled) {
+  transition-timing-function: var(--nodalia-ease-spring);
+}
+
+:is(button, [role="button"]):not(:disabled):active {
+  transform: scale(0.95);
+  transition-duration: 90ms;
+  transition-timing-function: var(--nodalia-ease-press);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ha-card,
+  :is(button, [role="button"]):not(:disabled):active {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 /* The common frame is a layer above the content; an outline can be hidden by
    slotted children and full-bleed charts. It inherits directly from the surface,
    outside HA's slot, so theme/configuration radius changes stay live. */

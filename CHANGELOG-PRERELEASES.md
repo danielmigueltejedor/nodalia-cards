@@ -8,6 +8,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.1.0-alpha.3] - 2026-12-23
+
+### Added
+
+- **Camera Card Apple Home Detection Sensors & Scrubbable Event Clips Timeline:** configure detection sensors (`binary_sensor`, `sensor`, `event`, `input_boolean`, `switch`) per camera directly from the Camera visual editor with event types (**Motion**, **Person**, **Vehicle**, **Animal**, **Package**, **Doorbell**, or **Custom** label), automatic `camera.record` capture with per-camera cooldown and lookback, live frosted detection badges on preview and expanded views, `media_source/browse_media` + `media_source/resolve_media` playback, an Apple Home–style horizontal clip timeline with event-type filter pills, keyboard `←`/`→` navigation, floating frosted video playback controls (`-10s`, play/pause, `+10s`, scrubber, `1×/2×`, mute), and one-tap return to **Live**.
+- **Configurable Card Typography (All 25 Cards & Visual Editors):** introduce a cozy rounded default typeface (`ui-rounded` / SF Pro Rounded with `Avenir Next` / `Plus Jakarta Sans` fallbacks) and add a **Card font family** selector (`font_family`) with curated presets plus custom font-family input right inside every card's visual editor.
+
+### Changed
+
+- **Unified Compact Accordion Redesign Across All 25 Visual Editors:** redesign all 25 card visual editors with Nodalia 3.1's borderless liquid-glass card sections (`22px`), recessed `14px` inputs with focus halos, tactile `40px × 22px` switches, glass-bubble action pills, and automatic collapsible section accordions (keeping **General** open and compacting secondary sections until tapped, with auto-expand when clicking header `Add` buttons). Reorganize section order in Camera, Light, Power Flow, Media Player, and Weather editors for a more intuitive flow.
+- **Refined Silk Atmospheric Gradients & Dark-Mode Elevation:** replace the heavy `alpha.2` top white wash and harsh corner-spotlight blobs across 20+ cards with a silky, full-bleed low-contrast atmospheric gradient and an ultra-crisp `1px` top specular rim for clearer Dark Mode separation on OLED displays (while preserving Light Card's signature ambient outer illumination glow).
+- **Responsive Mobile Scaling & Sleeker Media Player Buttons:** replace opaque gray idle Media Player buttons with crisp dark-crystal glass (keeping artwork-tinted frosted glass during playback), and add `@container` responsive typography and compact spacing to Media Player, Vacuum, and Person cards so names like `Apple TV`, `Televisor`, `HomePod mini`, `Roborock Qrevo S`, `Santi`, and `Arturo` stay legible without clipping on narrow 2- and 3-column mobile grids.
+- **Integral Advance Vacuum Card Redesign:** remove legacy `1px` inner borders from map HUD tools, floating room markers, segmented mode tabs, room chips, and dock/cleaning option pills in favor of frosted borderless liquid-glass controls, a recessed glass utility tray, and framed live map depth.
+- **Spring Tactile Motion Across All 25 Cards:** adopt shared spring easing (`cubic-bezier(0.22, 1, 0.36, 1)`) and crisp tactile press feedback (`:active` compression) with full `prefers-reduced-motion` support.
+
+### Fixed
+
+- **Camera Popup Multi-Camera Live Switching:** fix switching between configured cameras inside the expanded Camera lightbox so tapping another camera pill properly disposes the previous stream, switches the active tab and title, mounts the new live `ha-camera-stream` / go2rtc feed, and refreshes that camera's event clips timeline.
+- **Camera Expanded Viewport Fit:** constrain expanded camera stage height (`max-height: min(56vh, 540px)`) so the toolbar, live/clip stage, and Apple Home timeline dock fit cleanly inside a single screen without scrolling.
+
 ## [3.1.0-alpha.2] - 2026-12-23
 
 ### Changed

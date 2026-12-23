@@ -3027,8 +3027,8 @@ class NodaliaNotificationsCard extends HTMLElement {
           align-items: start;
           align-self: start;
           background:
-            radial-gradient(circle at 14% 20%, color-mix(in srgb, var(--notification-accent) 26%, transparent) 0%, color-mix(in srgb, var(--notification-accent) 10%, transparent) 36%, transparent 64%),
-            radial-gradient(ellipse 80% 70% at 88% 108%, color-mix(in srgb, var(--notification-accent) 10%, transparent) 0%, transparent 64%),
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--notification-accent) 10%, transparent) 0%, color-mix(in srgb, var(--notification-accent) 4%, transparent) 48%, transparent 86%),
+            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%),
             var(--notification-surface-base);
           border: ${styles.card.border};
           border-radius: ${styles.item_radius};

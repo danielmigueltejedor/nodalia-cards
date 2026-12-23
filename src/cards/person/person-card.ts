@@ -1002,6 +1002,7 @@ class NodaliaPersonCard extends HTMLElement {
           border-radius: ${styles.card.border_radius};
           box-shadow: ${cardShadow};
           color: var(--primary-text-color);
+          container-type: inline-size;
           display: flex;
           flex-direction: column;
           flex: 1 1 auto;
@@ -1015,7 +1016,7 @@ class NodaliaPersonCard extends HTMLElement {
         ha-card::before {
           background: ${isUnavailable
             ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)"
-            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)"};
+            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%)"};
           content: "";
           inset: 0;
           pointer-events: none;
@@ -1025,9 +1026,9 @@ class NodaliaPersonCard extends HTMLElement {
 
         ha-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 38%, transparent 72%),
-            radial-gradient(ellipse 80% 70% at 88% 108%, color-mix(in srgb, ${accentColor} 12%, transparent) 0%, transparent 66%),
-            linear-gradient(130deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 80%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
+            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%),
+            linear-gradient(155deg, color-mix(in srgb, ${accentColor} 4%, transparent) 0%, transparent 72%);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -1181,13 +1182,31 @@ class NodaliaPersonCard extends HTMLElement {
 
         .person-card__title {
           font-size: ${effectiveTitleSize};
-          font-weight: 700;
+          font-weight: 650;
           letter-spacing: -0.02em;
-          line-height: ${singleRowLayout ? "1.02" : "1.12"};
+          line-height: ${singleRowLayout ? "1.06" : "1.14"};
           min-width: 0;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
+        }
+
+        @container (max-width: 155px) {
+          .person-card__content {
+            gap: 6px;
+            padding: 8px 9px;
+          }
+          .person-card__avatar-track {
+            flex: 0 0 38px;
+          }
+          .person-card__avatar-shell,
+          .person-card__avatar {
+            height: 32px;
+            width: 32px;
+          }
+          .person-card__title {
+            font-size: clamp(11px, 9.2cqi, 13px);
+          }
         }
 
         .person-card__chips {

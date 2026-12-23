@@ -611,7 +611,7 @@ class NodaliaScenesCard extends HTMLElement {
         }
 
         ha-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 9%, transparent) 0px, color-mix(in srgb, #ffffff 2.8%, transparent) 1.5px, transparent 22%);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -623,7 +623,7 @@ class NodaliaScenesCard extends HTMLElement {
         ha-card::after {
           background:
             radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--scenes-accent) 26%, transparent) 0%, color-mix(in srgb, var(--scenes-accent) 10%, transparent) 34%, transparent 62%),
-            radial-gradient(ellipse 80% 65% at 88% 106%, color-mix(in srgb, var(--scenes-accent) 14%, transparent) 0%, transparent 64%);
+            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%);
           border-radius: inherit;
           content: "";
           inset: 0;
