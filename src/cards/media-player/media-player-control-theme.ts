@@ -115,7 +115,7 @@ export const MEDIA_CONTROL_STYLES = `
     background-image: linear-gradient(180deg, color-mix(in srgb, #ffffff 7%, transparent) 0%, transparent 56%);
     color: var(--media-control-ink, var(--primary-text-color, #fff));
     border-color: transparent;
-    box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 14%, transparent), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 6px 16px rgba(0, 0, 0, 0.18);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 14%, transparent), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 8px 24px rgba(0, 0, 0, 0.20);
     text-shadow: none;
   }
   .media-player-card[data-artwork-controls] :is(.media-player__control, .media-player__volume-button, .media-player__chip, .media-player__collapse, .media-player__transport, .media-player__dots) {

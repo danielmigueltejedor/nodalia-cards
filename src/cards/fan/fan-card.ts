@@ -3164,6 +3164,7 @@ class NodaliaFanCard extends HTMLElement {
           border: 0;
           box-sizing: border-box;
           cursor: pointer;
+          display: block;
           flex: 1;
           height: var(--fan-card-slider-input-height);
           margin: 0;

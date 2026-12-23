@@ -224,23 +224,24 @@
   font: inherit;
   font-size: 13px;
   line-height: 1.35;
-  min-height: 42px;
+  min-height: 40px;
   outline: none;
-  padding: 10px 13px;
+  padding: 9px 13px;
   transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
   width: 100%;
 }
 
 .editor-field select {
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--secondary-text-color) 50%),
-    linear-gradient(135deg, var(--secondary-text-color) 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, var(--secondary-text-color, currentColor) 50%),
+    linear-gradient(135deg, var(--secondary-text-color, currentColor) 50%, transparent 50%);
   background-position:
     calc(100% - 18px) 50%,
     calc(100% - 13px) 50%;
   background-repeat: no-repeat;
   background-size: 5px 5px, 5px 5px;
   cursor: pointer;
+  height: 40px;
   padding-right: 36px;
 }
 

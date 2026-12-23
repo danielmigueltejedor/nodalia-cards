@@ -677,6 +677,7 @@ test("Graph visual editor keeps a new series while its statistics entity is sele
       editor.setConfig(config);
     });
     document.querySelector("#fixture").append(editor);
+    editor.shadowRoot?.querySelectorAll('[data-editor-section-toggle][aria-expanded="false"]').forEach(button => button.click());
   });
 
   const editor = page.locator("nodalia-graph-card-editor");
