@@ -761,7 +761,7 @@ class NodaliaInsigniaCard extends HTMLElement {
           position: relative;
           /* visible: overflow:hidden clipped card box-shadow and rounded bottom in horizontal scroll headers */
           overflow: visible;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .insignia-card--icon-only {
@@ -819,16 +819,15 @@ class NodaliaInsigniaCard extends HTMLElement {
           align-items: center;
           backdrop-filter: blur(16px);
           background: ${strongTint && usesDefaultIconBackground
-            ? `radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
-              linear-gradient(180deg, color-mix(in srgb, ${tint} 34%, transparent) 0%, color-mix(in srgb, ${tint} 20%, transparent) 100%)`
-            : `radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.16), transparent 58%),
+            ? `linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
+              color-mix(in srgb, ${tint} 24%, color-mix(in srgb, var(--primary-text-color) 4%, transparent))`
+            : `linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
               ${styles.icon.background}`};
-          border: 0;
+          border: 0 solid transparent;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.24),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.12),
-            0 6px 14px rgba(0, 0, 0, 0.16);
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
+            0 6px 14px rgba(0, 0, 0, 0.14);
           color: ${strongTint && usesDefaultIconOnColor
             ? `color-mix(in srgb, ${tint} 36%, var(--primary-text-color))`
             : (active ? styles.icon.on_color : (dimIcon ? styles.icon.off_color : "var(--primary-text-color)"))};

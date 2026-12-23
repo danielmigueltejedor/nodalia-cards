@@ -1541,7 +1541,7 @@ class NodaliaWeatherCard extends HTMLElement {
           color: var(--primary-text-color);
           overflow: ${this._forecastPopup || this._forecastHoverPreview ? "visible" : "hidden"};
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .weather-card--clickable {
@@ -1591,7 +1591,7 @@ class NodaliaWeatherCard extends HTMLElement {
         }
 
         .weather-card__hero--entering {
-          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .weather-card__icon {
@@ -1717,7 +1717,7 @@ class NodaliaWeatherCard extends HTMLElement {
         }
 
         .weather-card__copy--entering {
-          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 70ms;
         }
 
@@ -1740,7 +1740,7 @@ class NodaliaWeatherCard extends HTMLElement {
         }
 
         .weather-card__chips--entering {
-          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.94) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.94) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 110ms;
         }
 
@@ -1763,7 +1763,7 @@ class NodaliaWeatherCard extends HTMLElement {
         }
 
         .weather-card__alert-row--entering {
-          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.94) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.94) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 88ms;
         }
 
@@ -1969,7 +1969,7 @@ class NodaliaWeatherCard extends HTMLElement {
         }
 
         .weather-card__metrics--entering {
-          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.94) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.94) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 95ms;
         }
 
@@ -1994,7 +1994,7 @@ class NodaliaWeatherCard extends HTMLElement {
         }
 
         .weather-card__forecast--entering {
-          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.96) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: weather-card-fade-up calc(var(--weather-card-content-duration) * 0.96) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 130ms;
         }
 
@@ -2022,13 +2022,12 @@ class NodaliaWeatherCard extends HTMLElement {
           align-items: center;
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 6px 14px rgba(0, 0, 0, 0.12);
           color: var(--primary-text-color);
           cursor: pointer;
@@ -2083,7 +2082,7 @@ class NodaliaWeatherCard extends HTMLElement {
 
         .weather-card__forecast-tab--active {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.22), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 16%, transparent) 100%);
           box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.24),
@@ -2272,7 +2271,7 @@ class NodaliaWeatherCard extends HTMLElement {
           font-size: 15.8px;
           font-weight: 800;
           paint-order: stroke;
-          stroke: color-mix(in srgb, var(--ha-card-background) 88%, transparent);
+          stroke: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1e26)) 88%, transparent);
           stroke-linejoin: round;
           stroke-width: 4px;
           text-anchor: middle;

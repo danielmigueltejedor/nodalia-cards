@@ -21,19 +21,28 @@ ha-card {
     scale 240ms var(--nodalia-ease-spring);
 }
 
+:is(button, [role="button"], a[href]) {
+  touch-action: manipulation;
+}
+
 :is(button, [role="button"]):not(:disabled) {
   transition-timing-function: var(--nodalia-ease-spring);
 }
 
+:is(button, [role="button"]):not(:disabled):not(ha-card) {
+  transition-property: transform, scale, background, background-color, box-shadow, color, opacity;
+  transition-duration: 240ms;
+}
+
 :is(button, [role="button"]):not(:disabled):not(ha-card):active {
-  scale: 0.945;
-  transition-duration: 85ms;
+  scale: 0.94;
+  transition-duration: 75ms;
   transition-timing-function: var(--nodalia-ease-press);
 }
 
 ha-card[role="button"]:not([aria-disabled="true"]):active {
   scale: 0.985;
-  transition-duration: 95ms;
+  transition-duration: 85ms;
   transition-timing-function: var(--nodalia-ease-press);
 }
 

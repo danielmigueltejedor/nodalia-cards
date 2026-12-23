@@ -1135,7 +1135,7 @@ class NodaliaNavigationBarEditor extends HTMLElement {
         button {
           -webkit-backdrop-filter: blur(14px);
           backdrop-filter: blur(14px);
-          background: radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.22), transparent 58%), linear-gradient(180deg, color-mix(in srgb, var(--primary-color, #4da3ff) 28%, transparent) 0%, color-mix(in srgb, var(--primary-color, #4da3ff) 16%, transparent) 100%);
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%), linear-gradient(180deg, color-mix(in srgb, var(--primary-color, #4da3ff) 28%, transparent) 0%, color-mix(in srgb, var(--primary-color, #4da3ff) 16%, transparent) 100%);
           border: 0;
           border-radius: 999px;
           box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px color-mix(in srgb, var(--primary-color, #4da3ff) 18%, rgba(0, 0, 0, 0.10));

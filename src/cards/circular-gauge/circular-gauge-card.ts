@@ -735,7 +735,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           height: 100%;
           min-height: 0;
           overflow: hidden;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .gauge-card {
@@ -749,7 +749,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           isolation: isolate;
           overflow: hidden;
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .gauge-card::before {
@@ -785,7 +785,6 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           position: relative;
           transform-origin: center;
           transition: transform 160ms ease;
-          will-change: transform;
           z-index: 1;
         }
 
@@ -806,7 +805,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           align-items: center;
           appearance: none;
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             ${styles.icon.background};
           border: 0;
           border-radius: calc(${effectiveIconSize} * 0.5);
@@ -914,7 +913,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         }
 
         .gauge-card__hero--entering {
-          animation: gauge-card-fade-up calc(var(--gauge-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: gauge-card-fade-up calc(var(--gauge-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .gauge-card__dial-wrap {
@@ -926,7 +925,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         }
 
         .gauge-card__dial-wrap--entering {
-          animation: gauge-card-fade-up var(--gauge-card-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: gauge-card-fade-up var(--gauge-card-content-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 40ms;
         }
 
@@ -935,7 +934,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         }
 
         .gauge-card__dial-wrap--entering .gauge-card__dial-center {
-          animation: gauge-card-dial-center-bloom calc(var(--gauge-card-content-duration) * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: gauge-card-dial-center-bloom calc(var(--gauge-card-content-duration) * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 70ms;
         }
 
@@ -966,10 +965,10 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           transform: translateZ(0) scale(1);
           transform-origin: center;
           transition:
-            background 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            border-color 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            box-shadow 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
+            background 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
           width: min(var(--gauge-dial-size), 100%);
           -webkit-backdrop-filter: blur(18px);
           backdrop-filter: blur(18px);
@@ -1100,8 +1099,8 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           text-align: center;
           transform: scale(1);
           transition:
-            opacity 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
+            opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .gauge-card__name-chip {
@@ -1164,7 +1163,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         .gauge-card__bottom-icon {
           align-items: center;
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 8%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             ${styles.icon.background};
           border: 0;
           border-radius: 999px;

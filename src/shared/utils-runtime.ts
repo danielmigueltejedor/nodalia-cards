@@ -2286,9 +2286,10 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     if (!host || !host.style || typeof host.style.setProperty !== "function") return;
     const raw = isObject(config) ? config.font_family : "";
     const resolved = resolveNodaliaFontFamily(raw);
+    const current = host.style.getPropertyValue("--nodalia-font-family");
     if (resolved) {
-      host.style.setProperty("--nodalia-font-family", resolved);
-    } else {
+      if (current !== resolved) host.style.setProperty("--nodalia-font-family", resolved);
+    } else if (current) {
       host.style.removeProperty("--nodalia-font-family");
     }
   }

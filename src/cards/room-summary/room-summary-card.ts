@@ -1527,7 +1527,7 @@ class NodaliaRoomSummaryCard extends HTMLElement {
         .room-hub__body { align-self:start; min-width:0; overflow:visible; }
         /* No animation-fill-mode / lingering transform: transform creates a
            containing block that traps position:fixed overlays (camera expand). */
-        .room-hub__body--enter { animation:room-hub-slide calc(var(--room-hub-duration) * 0.9) cubic-bezier(.22,.84,.26,1); }
+        .room-hub__body--enter { animation:room-hub-slide calc(var(--room-hub-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1); }
         .room-hub__view { align-content:start; display:grid; min-width:0; overflow:visible; }
         .room-hub__view[hidden] { display:none !important; }
         .room-hub__rail {
@@ -1541,12 +1541,11 @@ class NodaliaRoomSummaryCard extends HTMLElement {
           -webkit-backdrop-filter:blur(18px);
           align-items:center; appearance:none; backdrop-filter:blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border:0; border-radius:999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 8px 18px rgba(0, 0, 0, 0.14);
           color:var(--primary-text-color); cursor:pointer; display:inline-flex; height:40px; justify-content:center; padding:0; width:40px;
           transition:transform 150ms ease, background 180ms ease, box-shadow 180ms ease;
@@ -1555,11 +1554,10 @@ class NodaliaRoomSummaryCard extends HTMLElement {
         .room-hub__bubble--large { height:72px; width:72px; }
         .room-hub__bubble--active, .room-hub__device-row.is-on .room-hub__device-icon {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.26),
-            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color:${accentColor};
         }
@@ -1572,7 +1570,7 @@ class NodaliaRoomSummaryCard extends HTMLElement {
           padding:12px; position:relative;
         }
         .room-hub__home--image::before {
-          background:linear-gradient(135deg, color-mix(in srgb, var(--ha-card-background) 72%, transparent), color-mix(in srgb, var(--ha-card-background) 90%, transparent));
+          background:linear-gradient(135deg, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1e26)) 72%, transparent), color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1e26)) 90%, transparent));
           border-radius:inherit; content:""; inset:0; pointer-events:none; position:absolute; z-index:0;
         }
         .room-hub__header, .room-hub__context-actions, .room-hub__device-list, .room-hub__embed-list { position:relative; z-index:1; }
@@ -1583,23 +1581,21 @@ class NodaliaRoomSummaryCard extends HTMLElement {
           -webkit-backdrop-filter:blur(18px);
           align-items:center; appearance:none; backdrop-filter:blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           border:0; border-radius:999px; color:var(--primary-text-color);
           cursor:pointer; display:inline-flex; height:50px; justify-content:center; width:50px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 8px 18px rgba(0, 0, 0, 0.14);
           transition:background 180ms ease, color 180ms ease, transform 150ms ease;
         }
         .room-hub__header--active .room-hub__room-icon {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.26),
-            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color:${accentColor};
         }
@@ -1630,7 +1626,7 @@ class NodaliaRoomSummaryCard extends HTMLElement {
           -webkit-backdrop-filter:blur(18px);
           align-items:center; appearance:none; backdrop-filter:blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border:0; border-radius:999px; color:var(--primary-text-color);
           box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 10px 24px rgba(0, 0, 0, 0.14);
@@ -1644,12 +1640,11 @@ class NodaliaRoomSummaryCard extends HTMLElement {
           -webkit-backdrop-filter:blur(18px);
           align-items:center; backdrop-filter:blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border-radius:999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 8px 18px rgba(0, 0, 0, 0.14);
           display:inline-flex; gap:2px; height:${hubActionSize}; padding:3px;
         }
@@ -1658,13 +1653,12 @@ class NodaliaRoomSummaryCard extends HTMLElement {
             radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.22), transparent 58%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 28%, transparent) 0%, color-mix(in srgb, ${accentColor} 15%, transparent) 100%);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.24),
-            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 20%, rgba(0, 0, 0, 0.10)),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 8px 18px color-mix(in srgb, ${accentColor} 18%, rgba(0, 0, 0, 0.14));
         }
         .room-hub__climate-step-btn {
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 9%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 6%, transparent);
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
@@ -1684,18 +1678,17 @@ class NodaliaRoomSummaryCard extends HTMLElement {
         .room-hub__context-action:active { transform:scale(0.96); }
         .room-hub__context-action--active {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.26),
-            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color:${accentColor};
         }
         .room-hub__context-action--warn { background:color-mix(in srgb, var(--warning-color,#f59e0b) 18%, transparent); color:var(--warning-color,#f59e0b); }
         .room-hub__device-list { display:grid; gap:10px; }
         .room-hub__device-row {
-          align-items:center; background:color-mix(in srgb, var(--primary-text-color) 4.5%, var(--ha-card-background)); border:0;
+          align-items:center; background:color-mix(in srgb, var(--primary-text-color) 4.5%, var(--ha-card-background, var(--card-background-color, #1c1e26))); border:0;
           border-radius:24px; box-shadow:0 6px 16px rgba(0,0,0,0.08); display:grid; gap:12px; grid-template-columns:auto minmax(0,1fr);
           min-height:72px; padding:12px 14px;
         }
@@ -1739,19 +1732,18 @@ class NodaliaRoomSummaryCard extends HTMLElement {
           -webkit-backdrop-filter:blur(18px);
           align-items:center; appearance:none; backdrop-filter:blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border:0; border-radius:999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 6px 14px rgba(0, 0, 0, 0.12);
           color:var(--primary-text-color);
           cursor:pointer; display:inline-flex; height:34px; justify-content:center; width:34px;
         }
         .room-hub__mini-control--primary {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
           box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.26),

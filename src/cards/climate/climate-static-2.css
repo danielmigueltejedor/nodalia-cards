@@ -84,13 +84,14 @@
           position: absolute;
           top: 50%;
           transform: translate(-50%, -50%) scale(1);
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), box-shadow 180ms ease;
+          transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
           width: 22px;
           z-index: 2;
         }
-        .climate-card__compact-slider-shell:hover .climate-card__compact-slider-thumb {
+        .climate-card__compact-slider-shell:hover .climate-card__compact-slider-thumb,
+        .climate-card__compact-slider-shell:active .climate-card__compact-slider-thumb {
           box-shadow:
-            0 4px 12px rgba(0, 0, 0, 0.34),
+            0 4px 12px rgba(0, 0, 0, 0.32),
             0 0 0 2px rgba(255, 255, 255, 0.22);
-          transform: translate(-50%, -50%) scale(1.08);
+          transform: translate(-50%, -50%) scale(1.1);
         }

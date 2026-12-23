@@ -3583,7 +3583,7 @@ class NodaliaMediaPlayer extends HTMLElement {
     const idleCompactChanged = wasIdleCompact !== nextIdleCompact;
     const collapsedToIdle = idleCompactChanged && nextIdleCompact;
     const cardTopHighlight = isLightThemeSurface
-      ? "linear-gradient(180deg, color-mix(in srgb, var(--ha-card-background) 34%, transparent), rgba(255, 255, 255, 0))"
+      ? "linear-gradient(180deg, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1e26)) 34%, transparent), rgba(255, 255, 255, 0))"
       : "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 6%, transparent), rgba(255, 255, 255, 0))";
     // Soft rounded elevation — Material --ha-card-box-shadow reads as a hard
     // square frame once album art fills the card on light themes.
@@ -3859,7 +3859,7 @@ class NodaliaMediaPlayer extends HTMLElement {
         }
 
         .media-player-card:has(.media-player__content--entering) {
-          animation: media-player-rise-in var(--media-player-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: media-player-rise-in var(--media-player-content-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .media-player__content--idle {
@@ -4127,7 +4127,7 @@ class NodaliaMediaPlayer extends HTMLElement {
         }
 
         .media-player__tv-source-panel--entering {
-          animation: media-player-panel-in var(--media-player-panel-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: media-player-panel-in var(--media-player-panel-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .media-player__footer {
@@ -4174,7 +4174,7 @@ class NodaliaMediaPlayer extends HTMLElement {
         }
 
         .media-player__tv-volume-wrap--entering {
-          animation: media-player-panel-in var(--media-player-panel-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: media-player-panel-in var(--media-player-panel-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .media-player__volume-slider-shell {
@@ -4378,7 +4378,6 @@ class NodaliaMediaPlayer extends HTMLElement {
         .media-browser__item-main {
           transform: translateZ(0);
           transform-origin: center;
-          will-change: transform;
         }
 
         :is(
@@ -4390,7 +4389,7 @@ class NodaliaMediaPlayer extends HTMLElement {
           .media-browser__item-play,
           .media-browser__item-main
         ).is-pressing {
-          animation: media-player-button-bounce var(--media-player-button-bounce-duration) cubic-bezier(0.22, 0.84, 0.26, 1);
+          animation: media-player-button-bounce var(--media-player-button-bounce-duration) cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .media-player__control,
@@ -4400,8 +4399,8 @@ class NodaliaMediaPlayer extends HTMLElement {
           appearance: none;
           -webkit-backdrop-filter: blur(22px) saturate(1.35);
           backdrop-filter: blur(22px) saturate(1.35);
-          background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c20)) 72%, color-mix(in srgb, var(--primary-text-color, #f4f4f4) 16%, transparent));
-          border: 1px solid color-mix(in srgb, var(--primary-text-color, #f4f4f4) 22%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color, #f4f4f4) 4.5%, transparent);
+          border: 0 solid transparent;
           border-radius: 999px;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color, #f4f4f4) 14%, transparent), 0 10px 24px rgba(0, 0, 0, 0.28);
           color: var(--primary-text-color, #f4f4f4);
@@ -4497,7 +4496,7 @@ class NodaliaMediaPlayer extends HTMLElement {
         }
 
         .media-browser-backdrop--entering {
-          animation: media-player-browser-backdrop-in var(--media-player-browser-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: media-player-browser-backdrop-in var(--media-player-browser-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .media-browser-panel {

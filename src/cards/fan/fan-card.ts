@@ -2662,7 +2662,7 @@ class NodaliaFanCard extends HTMLElement {
           overflow: hidden;
           padding: ${styles.card.padding};
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .fan-card.is-off {
@@ -2788,7 +2788,7 @@ class NodaliaFanCard extends HTMLElement {
           position: relative;
           transform: scale(1);
           transform-origin: center;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1);
+          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
           justify-self: start;
           width: ${styles.icon.size};
         }
@@ -2809,7 +2809,6 @@ class NodaliaFanCard extends HTMLElement {
           transform: translate3d(-50%, -50%, 0);
           transform-origin: 50% 50%;
           width: calc(${styles.icon.size} * 0.46);
-          will-change: transform;
         }
 
         .fan-card__icon--active-motion > ha-icon {
@@ -2953,13 +2952,13 @@ class NodaliaFanCard extends HTMLElement {
         }
 
         .fan-card__controls-shell--entering {
-          animation: fan-card-controls-expand var(--fan-card-controls-duration) cubic-bezier(0.22, 0.84, 0.26, 1) var(--fan-card-controls-delay, 0ms) both;
+          animation: fan-card-controls-expand var(--fan-card-controls-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--fan-card-controls-delay, 0ms) both;
           overflow: hidden;
           transform-origin: top;
         }
 
         .fan-card__controls-shell--entering .fan-card__controls-inner {
-          animation: fan-card-controls-content-in var(--fan-card-controls-duration) cubic-bezier(0.22, 0.84, 0.26, 1) var(--fan-card-controls-delay, 0ms) both;
+          animation: fan-card-controls-content-in var(--fan-card-controls-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--fan-card-controls-delay, 0ms) both;
           overflow: hidden;
           transform-origin: top;
         }
@@ -3000,13 +2999,12 @@ class NodaliaFanCard extends HTMLElement {
           appearance: none;
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 8px 18px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
@@ -3022,7 +3020,7 @@ class NodaliaFanCard extends HTMLElement {
           position: relative;
           transform: scale(1);
           transform-origin: center;
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), background 160ms ease, box-shadow 160ms ease;
+          transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease, box-shadow 160ms ease;
           width: ${styles.control.size};
         }
 
@@ -3032,11 +3030,10 @@ class NodaliaFanCard extends HTMLElement {
 
         .fan-card__control--active {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.26),
-            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color: ${styles.control.accent_color};
         }
@@ -3102,10 +3099,15 @@ class NodaliaFanCard extends HTMLElement {
           content: "";
           inset: 0 auto 0 0;
           position: absolute;
+          transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
           width: calc(
             var(--fan-card-slider-track-h) +
             ((100% - var(--fan-card-slider-track-h)) * (var(--percentage, ${currentPercentage}) / 100))
           );
+        }
+
+        .fan-card__slider-shell.is-dragging .fan-card__slider-track::before {
+          transition: none;
         }
 
         .fan-card__slider-thumb {
@@ -3125,17 +3127,21 @@ class NodaliaFanCard extends HTMLElement {
           position: absolute;
           top: 50%;
           transform: translate(-50%, -50%) scale(1);
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), box-shadow 180ms ease;
+          transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
           width: calc(var(--fan-card-slider-track-h) - 6px);
           z-index: 2;
+        }
+
+        .fan-card__slider-shell.is-dragging .fan-card__slider-thumb {
+          transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
         }
 
         .fan-card__slider-shell:hover .fan-card__slider-thumb,
         .fan-card__slider-shell.is-dragging .fan-card__slider-thumb {
           box-shadow:
-            0 4px 12px rgba(0, 0, 0, 0.34),
+            0 4px 12px rgba(0, 0, 0, 0.32),
             0 0 0 2px rgba(255, 255, 255, 0.22);
-          transform: translate(-50%, -50%) scale(1.08);
+          transform: translate(-50%, -50%) scale(1.1);
         }
 
         .fan-card__slider-shell--percentage-fill .fan-card__slider-track::before {
@@ -3240,12 +3246,12 @@ class NodaliaFanCard extends HTMLElement {
         }
 
         .fan-card__preset-panel-shell--entering {
-          animation: fan-card-preset-panel-expand var(--fan-card-panel-duration) cubic-bezier(0.22, 0.84, 0.26, 1) var(--fan-card-panel-delay, 0ms) both;
+          animation: fan-card-preset-panel-expand var(--fan-card-panel-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--fan-card-panel-delay, 0ms) both;
           transform-origin: top;
         }
 
         .fan-card__preset-panel-shell--entering .fan-card__preset-panel-inner {
-          animation: fan-card-preset-panel-content-in var(--fan-card-panel-duration) cubic-bezier(0.22, 0.84, 0.26, 1) var(--fan-card-panel-delay, 0ms) both;
+          animation: fan-card-preset-panel-content-in var(--fan-card-panel-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--fan-card-panel-delay, 0ms) both;
           transform-origin: top;
         }
 
@@ -3282,7 +3288,7 @@ class NodaliaFanCard extends HTMLElement {
           padding: 0 14px;
           transform: scale(1);
           transform-origin: center;
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1);
+          transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
           white-space: nowrap;
         }
 
@@ -3347,11 +3353,10 @@ class NodaliaFanCard extends HTMLElement {
           transform: translateZ(0) scale(1);
           transform-origin: center;
           transition:
-            background 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            border-color 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            box-shadow 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
-          will-change: transform, box-shadow;
+            background 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
           width: min(280px, 100%);
         }
 
@@ -3475,8 +3480,8 @@ class NodaliaFanCard extends HTMLElement {
           text-align: center;
           transform: scale(1);
           transition:
-            opacity 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
+            opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .fan-card__circular-dial.is-dragging .fan-card__circular-center {

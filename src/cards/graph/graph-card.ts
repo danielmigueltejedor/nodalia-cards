@@ -2107,7 +2107,7 @@ class NodaliaGraphCard extends HTMLElement {
         }
 
         .graph-card__content--entering {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.25) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.25) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .graph-card__header {
@@ -2119,7 +2119,7 @@ class NodaliaGraphCard extends HTMLElement {
         }
 
         .graph-card__content--entering .graph-card__header {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 35ms;
         }
 
@@ -2177,13 +2177,12 @@ class NodaliaGraphCard extends HTMLElement {
           align-items: center;
           backdrop-filter: blur(14px);
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.22), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
           border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.24),
-            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 20%, rgba(0, 0, 0, 0.12)),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 10px 24px rgba(0, 0, 0, 0.16);
           color: ${iconGlyphColor};
           display: inline-flex;
@@ -2248,7 +2247,7 @@ class NodaliaGraphCard extends HTMLElement {
 
         .graph-card__content--entering > .graph-card__value,
         .graph-card__content--entering .graph-card__primary-row .graph-card__value {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.2) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.2) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 75ms;
         }
 
@@ -2283,7 +2282,7 @@ class NodaliaGraphCard extends HTMLElement {
 
         .graph-card__content--entering > .graph-card__legend,
         .graph-card__content--entering .graph-card__primary-row .graph-card__legend {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 105ms;
         }
 
@@ -2312,7 +2311,6 @@ class NodaliaGraphCard extends HTMLElement {
           transform: translateZ(0);
           transform-origin: center;
           transition: opacity 160ms ease, transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
-          will-change: transform;
         }
 
         .graph-card__content--entering .graph-card__legend-item {
@@ -2386,7 +2384,7 @@ class NodaliaGraphCard extends HTMLElement {
         }
 
         .graph-card__chart-series-fill--entering {
-          animation: graph-card-area-in var(--graph-card-line-draw-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-area-in var(--graph-card-line-draw-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(40ms + var(--series-delay, 0ms));
         }
 
@@ -2437,26 +2435,26 @@ class NodaliaGraphCard extends HTMLElement {
         }
 
         .graph-card__chart-series-glow--entering {
-          animation: graph-card-glow-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-glow-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(70ms + var(--series-delay, 0ms));
         }
 
         .graph-card__chart-series-line--entering {
-          animation: graph-card-line-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-line-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(70ms + var(--series-delay, 0ms));
         }
 
         .graph-card__hover-points-layer--entering .graph-card__hover-point {
-          animation: graph-card-hover-point-in var(--graph-card-hover-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-hover-point-in var(--graph-card-hover-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .graph-card__hover-line--entering {
-          animation: graph-card-hover-line-in var(--graph-card-hover-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-hover-line-in var(--graph-card-hover-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .graph-card__legend-item.is-pressing,
         .graph-card__content.is-pressing {
-          animation: graph-card-button-bounce var(--graph-card-button-bounce-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-button-bounce var(--graph-card-button-bounce-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         @keyframes graph-card-fade-up {

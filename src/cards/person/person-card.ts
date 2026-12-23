@@ -1010,7 +1010,7 @@ class NodaliaPersonCard extends HTMLElement {
           min-height: 0;
           overflow: hidden;
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         ha-card::before {
@@ -1052,7 +1052,6 @@ class NodaliaPersonCard extends HTMLElement {
           position: relative;
           transform-origin: center;
           transition: transform 160ms ease;
-          will-change: transform;
           z-index: 1;
         }
 
@@ -1073,7 +1072,7 @@ class NodaliaPersonCard extends HTMLElement {
         }
 
         .person-card__content--entering {
-          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .person-card__content.is-pressing {
@@ -1100,8 +1099,7 @@ class NodaliaPersonCard extends HTMLElement {
           overflow: visible;
           position: relative;
           transform-origin: center;
-          transition: transform 160ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease, color 180ms ease;
-          will-change: transform;
+          transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), scale 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
           width: ${avatarSize};
         }
 
@@ -1175,7 +1173,7 @@ class NodaliaPersonCard extends HTMLElement {
         }
 
         .person-card__copy--entering {
-          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 75ms;
         }
 
@@ -1217,7 +1215,7 @@ class NodaliaPersonCard extends HTMLElement {
         }
 
         .person-card__chips--entering {
-          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.94) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.94) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 110ms;
         }
 

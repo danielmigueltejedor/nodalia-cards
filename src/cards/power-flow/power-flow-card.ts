@@ -2520,7 +2520,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__home-popup-node--entering {
-          animation: power-flow-card-fade-up 360ms cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: power-flow-card-fade-up 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: var(--device-enter-delay, 0ms);
         }
 
@@ -2607,7 +2607,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__header--entering {
-          animation: power-flow-card-fade-up calc(var(--power-flow-card-content-duration) * 0.82) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: power-flow-card-fade-up calc(var(--power-flow-card-content-duration) * 0.82) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .power-flow-card__title {
@@ -2640,7 +2640,6 @@ class NodaliaPowerFlowCard extends HTMLElement {
           padding: 0 12px;
           transform-origin: center;
           transition: transform 160ms ease, border-color 160ms ease, box-shadow 180ms ease, background 180ms ease;
-          will-change: transform;
         }
 
         .power-flow-card__dashboard-button:hover {
@@ -2672,7 +2671,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__content--entering {
-          animation: power-flow-card-fade-up var(--power-flow-card-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: power-flow-card-fade-up var(--power-flow-card-content-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 34ms;
         }
 
@@ -2716,7 +2715,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__surface--entering .power-flow-card__svg--lines {
-          animation: power-flow-card-lines-in calc(var(--power-flow-card-content-duration) * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: power-flow-card-lines-in calc(var(--power-flow-card-content-duration) * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 82ms;
           transform-origin: center;
         }
@@ -2726,7 +2725,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__surface--entering .power-flow-card__svg--dots {
-          animation: power-flow-card-dots-in calc(var(--power-flow-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: power-flow-card-dots-in calc(var(--power-flow-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 124ms;
           transform: none;
           transform-origin: center;
@@ -2770,7 +2769,6 @@ class NodaliaPowerFlowCard extends HTMLElement {
           position: absolute;
           transform: translate(-50%, -50%);
           transform-origin: center;
-          will-change: opacity, transform;
           z-index: 1;
         }
 
@@ -2894,7 +2892,6 @@ class NodaliaPowerFlowCard extends HTMLElement {
           position: relative;
           transform-origin: center;
           transition: transform 160ms ease, box-shadow 180ms ease, background 180ms ease;
-          will-change: transform;
           z-index: 1;
           width: var(--node-size);
         }
@@ -3021,7 +3018,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__node--home .power-flow-card__chip--label {
-          background: color-mix(in srgb, var(--ha-card-background) 86%, transparent);
+          background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1e26)) 86%, transparent);
           border-radius: 999px;
           padding: 1px 8px;
         }

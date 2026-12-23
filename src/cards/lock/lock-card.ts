@@ -253,13 +253,12 @@ export function loadNodaliaLockCard(): CustomElementConstructor {
             width:var(--lock-handle-size); height:var(--lock-handle-size); border-radius:999px;
             display:grid; place-items:center;
             background:
-              radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 8%, transparent), transparent 60%),
+              linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
               ${styles.control.background};
             color:var(--primary-text-color);
             border:0;
             box-shadow:
-              inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 12%, transparent),
-              inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+              inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
               0 8px 18px rgba(0, 0, 0, 0.16);
             touch-action:none; cursor:grab; transition:left 160ms ease;
           }
@@ -272,12 +271,11 @@ export function loadNodaliaLockCard(): CustomElementConstructor {
             min-height:44px; border:0;
             border-radius:999px;
             background:
-              radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+              linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
               color-mix(in srgb, var(--primary-text-color) 5%, transparent);
             color:var(--primary-text-color); font:inherit; font-size:12px; font-weight:700; cursor:pointer;
             box-shadow:
-              inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-              inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+              inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
               0 8px 18px rgba(0, 0, 0, 0.14);
           }
           button:disabled { opacity:.5; cursor:default; }
@@ -285,9 +283,9 @@ export function loadNodaliaLockCard(): CustomElementConstructor {
           .slider:focus-visible + .help { position:static; width:auto; height:auto; margin:8px 4px 0; clip-path:none; white-space:normal; font-size:11px; color:var(--secondary-text-color, #aeb6c5); }
           .error { color:var(--error-color, #ff7777); font-size:12px; }
           .is-entering .icon { animation:lock-bloom calc(var(--lock-content-duration) * .92) cubic-bezier(.2,.9,.24,1) 40ms both; }
-          .is-entering .header > div { animation:lock-fade-up calc(var(--lock-content-duration) * .92) cubic-bezier(.22,.84,.26,1) 75ms both; }
+          .is-entering .header > div { animation:lock-fade-up calc(var(--lock-content-duration) * .92) cubic-bezier(0.22, 1, 0.36, 1) 75ms both; }
           /* Translation only: the unlock gesture measures the track and must not be scaled. */
-          .is-entering [data-view-key=command] { animation:lock-rise calc(var(--lock-content-duration) * .94) cubic-bezier(.22,.84,.26,1) 110ms both; }
+          .is-entering [data-view-key=command] { animation:lock-rise calc(var(--lock-content-duration) * .94) cubic-bezier(0.22, 1, 0.36, 1) 110ms both; }
           @keyframes lock-bloom { 0% { opacity:0; transform:scale(.94); } 65% { opacity:1; transform:scale(1.015); } 100% { opacity:1; transform:scale(1); } }
           @keyframes lock-fade-up { 0% { opacity:0; transform:translate3d(0, 7px, 0) scale(.988); } 100% { opacity:1; transform:translate3d(0, 0, 0) scale(1); } }
           @keyframes lock-rise { 0% { opacity:0; transform:translate3d(0, 6px, 0) scale(.986); } 100% { opacity:1; transform:translate3d(0, 0, 0) scale(1); } }

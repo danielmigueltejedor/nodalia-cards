@@ -2305,7 +2305,7 @@ class NodaliaCalendarCard extends HTMLElement {
           overflow: hidden;
           overscroll-behavior-y: contain;
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         ha-card::before {
           background: linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px);
@@ -2333,18 +2333,18 @@ class NodaliaCalendarCard extends HTMLElement {
           z-index: 1;
         }
         .calendar-header--entering {
-          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .calendar-icon-bubble--entering {
           animation: calendar-card-bubble-bloom calc(${animationDuration}ms * 0.92) cubic-bezier(0.2, 0.9, 0.24, 1) both;
           animation-delay: 40ms;
         }
         .calendar-title--entering {
-          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 70ms;
         }
         .calendar-chip--entering {
-          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.94) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.94) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 110ms;
         }
         .calendar-chip--entering .calendar-chip__text {
@@ -2352,7 +2352,7 @@ class NodaliaCalendarCard extends HTMLElement {
           animation-delay: 130ms;
         }
         .calendar-events-scroll--entering {
-          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.96) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.96) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 130ms;
         }
         .calendar-events-scroll--entering .calendar-day {
@@ -2360,7 +2360,7 @@ class NodaliaCalendarCard extends HTMLElement {
           animation-delay: calc(70ms + (var(--calendar-day-index, 0) * 40ms));
         }
         .calendar-events-scroll--entering .calendar-day__label {
-          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.6) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.6) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(84ms + (var(--calendar-day-index, 0) * 40ms));
         }
         .calendar-header {

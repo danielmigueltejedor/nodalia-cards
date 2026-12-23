@@ -141,6 +141,11 @@ class NodaliaCameraCard extends HTMLElement {
     this._animateContentOnNextRender = true;
     this._expandedOpen = false;
     this._expandedEntityId = "";
+    this._selectedClipId = "";
+    this._selectedClipUrl = "";
+    this._selectedClipLoading = false;
+    this._clipResolveGeneration += 1;
+    this._clipBrowseGeneration += 1;
     this._expandedReturnFocus = null;
     this._failedImageUrls = new Set();
     // entityId -> access_token that already 401'd. Map (not FIFO Set) so a live
@@ -184,6 +189,11 @@ class NodaliaCameraCard extends HTMLElement {
     this._emitOverlayChange(false);
     this._expandedOpen = false;
     this._expandedEntityId = "";
+    this._selectedClipId = "";
+    this._selectedClipUrl = "";
+    this._selectedClipLoading = false;
+    this._clipResolveGeneration += 1;
+    this._clipBrowseGeneration += 1;
     this._expandedReturnFocus = null;
     this._expandedStreamMountId += 1;
     this._disposeExpandedStream();
@@ -882,6 +892,9 @@ class NodaliaCameraCard extends HTMLElement {
     if (!(portal instanceof HTMLElement)) {
       return;
     }
+    portal.shadowRoot?.querySelectorAll("video").forEach(video => {
+      try { video.pause(); video.removeAttribute("src"); video.load(); } catch (_error) { /* ignore detached media errors */ }
+    });
     portal.shadowRoot?.removeEventListener("click", this._onShadowClick);
     portal.shadowRoot?.removeEventListener("keydown", this._onShadowKeyDown);
     portal.remove();
@@ -2177,7 +2190,7 @@ class NodaliaCameraCard extends HTMLElement {
           isolation: isolate;
           overflow: hidden;
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         ha-card::before {
@@ -2199,7 +2212,7 @@ class NodaliaCameraCard extends HTMLElement {
         }
 
         .camera-card__content--entering {
-          animation: camera-card-fade-up calc(var(--camera-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: camera-card-fade-up calc(var(--camera-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .camera-card__preview {

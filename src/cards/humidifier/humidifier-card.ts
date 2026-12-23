@@ -2840,7 +2840,7 @@ class NodaliaHumidifierCard extends HTMLElement {
           overflow: hidden;
           padding: ${styles.card.padding};
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .humidifier-card.is-off {
@@ -2901,7 +2901,7 @@ class NodaliaHumidifierCard extends HTMLElement {
         }
 
         .humidifier-card__content--entering {
-          animation: humidifier-card-fade-up var(--humidifier-card-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: humidifier-card-fade-up var(--humidifier-card-content-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .humidifier-card__hero {
@@ -2970,7 +2970,7 @@ class NodaliaHumidifierCard extends HTMLElement {
           position: relative;
           transform: scale(1);
           transform-origin: center;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1);
+          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
           justify-self: start;
           width: ${styles.icon.size};
         }
@@ -3207,11 +3207,10 @@ class NodaliaHumidifierCard extends HTMLElement {
           transform: translateZ(0) scale(1);
           transform-origin: center;
           transition:
-            background 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            border-color 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            box-shadow 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
-          will-change: transform, box-shadow;
+            background 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
           width: min(280px, 100%);
         }
 
@@ -3335,8 +3334,8 @@ class NodaliaHumidifierCard extends HTMLElement {
           text-align: center;
           transform: scale(1);
           transition:
-            opacity 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
+            opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .humidifier-card__circular-dial.is-dragging .humidifier-card__circular-center {
@@ -3388,13 +3387,12 @@ class NodaliaHumidifierCard extends HTMLElement {
           appearance: none;
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border: 0;
           border-radius: 50%;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 8px 18px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
@@ -3404,17 +3402,16 @@ class NodaliaHumidifierCard extends HTMLElement {
           height: 50px;
           justify-content: center;
           padding: 0;
-          transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+          transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), scale 220ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
           width: 50px;
         }
 
         .humidifier-card__circular-power.is-active {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.26),
-            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
         }
 
@@ -3450,13 +3447,13 @@ class NodaliaHumidifierCard extends HTMLElement {
         }
 
         .humidifier-card__controls-shell--entering {
-          animation: humidifier-card-controls-expand var(--humidifier-card-controls-duration) cubic-bezier(0.22, 0.84, 0.26, 1) var(--humidifier-card-controls-delay, 0ms) both;
+          animation: humidifier-card-controls-expand var(--humidifier-card-controls-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--humidifier-card-controls-delay, 0ms) both;
           overflow: hidden;
           transform-origin: top;
         }
 
         .humidifier-card__controls-shell--entering .humidifier-card__controls-inner {
-          animation: humidifier-card-controls-content-in var(--humidifier-card-controls-duration) cubic-bezier(0.22, 0.84, 0.26, 1) var(--humidifier-card-controls-delay, 0ms) both;
+          animation: humidifier-card-controls-content-in var(--humidifier-card-controls-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--humidifier-card-controls-delay, 0ms) both;
           overflow: hidden;
           transform-origin: top;
         }
@@ -3528,10 +3525,15 @@ class NodaliaHumidifierCard extends HTMLElement {
           content: "";
           inset: 0 auto 0 0;
           position: absolute;
+          transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
           width: calc(
             var(--humidifier-card-slider-track-h) +
             ((100% - var(--humidifier-card-slider-track-h)) * (var(--humidity, ${clamp(humidityProgress, 0, 100)}) / 100))
           );
+        }
+
+        .humidifier-card__slider-shell.is-dragging .humidifier-card__slider-track::before {
+          transition: none;
         }
 
         .humidifier-card__slider-thumb {
@@ -3551,17 +3553,21 @@ class NodaliaHumidifierCard extends HTMLElement {
           position: absolute;
           top: 50%;
           transform: translate(-50%, -50%) scale(1);
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), box-shadow 180ms ease;
+          transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
           width: calc(var(--humidifier-card-slider-track-h) - 6px);
           z-index: 2;
+        }
+
+        .humidifier-card__slider-shell.is-dragging .humidifier-card__slider-thumb {
+          transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
         }
 
         .humidifier-card__slider-shell:hover .humidifier-card__slider-thumb,
         .humidifier-card__slider-shell.is-dragging .humidifier-card__slider-thumb {
           box-shadow:
-            0 4px 12px rgba(0, 0, 0, 0.34),
+            0 4px 12px rgba(0, 0, 0, 0.32),
             0 0 0 2px rgba(255, 255, 255, 0.22);
-          transform: translate(-50%, -50%) scale(1.08);
+          transform: translate(-50%, -50%) scale(1.1);
         }
 
         .humidifier-card__slider-shell--humidity-fill .humidifier-card__slider-track::before {
@@ -3663,13 +3669,12 @@ class NodaliaHumidifierCard extends HTMLElement {
           appearance: none;
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 8px 18px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
@@ -3685,7 +3690,7 @@ class NodaliaHumidifierCard extends HTMLElement {
           position: relative;
           transform: scale(1);
           transform-origin: center;
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), background 160ms ease, box-shadow 160ms ease;
+          transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease, box-shadow 160ms ease;
           width: ${styles.control.size};
         }
 
@@ -3695,11 +3700,10 @@ class NodaliaHumidifierCard extends HTMLElement {
 
         .humidifier-card__control--active {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.26),
-            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color: ${styles.control.accent_color};
         }
@@ -3735,12 +3739,12 @@ class NodaliaHumidifierCard extends HTMLElement {
         }
 
         .humidifier-card__panel-shell--entering {
-          animation: humidifier-card-panel-expand var(--humidifier-card-panel-duration) cubic-bezier(0.22, 0.84, 0.26, 1) var(--humidifier-card-panel-delay, 0ms) both;
+          animation: humidifier-card-panel-expand var(--humidifier-card-panel-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--humidifier-card-panel-delay, 0ms) both;
           transform-origin: top;
         }
 
         .humidifier-card__panel-shell--entering .humidifier-card__panel-inner {
-          animation: humidifier-card-panel-content-in var(--humidifier-card-panel-duration) cubic-bezier(0.22, 0.84, 0.26, 1) var(--humidifier-card-panel-delay, 0ms) both;
+          animation: humidifier-card-panel-content-in var(--humidifier-card-panel-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--humidifier-card-panel-delay, 0ms) both;
           transform-origin: top;
         }
 
@@ -3762,13 +3766,12 @@ class NodaliaHumidifierCard extends HTMLElement {
           appearance: none;
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 6px 16px rgba(0, 0, 0, 0.13);
           color: var(--primary-text-color);
           cursor: pointer;
@@ -3784,17 +3787,16 @@ class NodaliaHumidifierCard extends HTMLElement {
           padding: 0 14px;
           transform: scale(1);
           transform-origin: center;
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), background 160ms ease, box-shadow 160ms ease;
+          transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease, box-shadow 160ms ease;
           white-space: nowrap;
         }
 
         .humidifier-card__option.is-active {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.26),
-            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color: ${styles.control.accent_color};
         }

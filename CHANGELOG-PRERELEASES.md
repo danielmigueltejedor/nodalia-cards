@@ -8,6 +8,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.1.0-alpha.5] - 2026-12-23
+
+### Changed
+
+- **Flat Planar Crystal Lens Finish in Dark & Light Mode:** replace 63 spherical spotlight `radial-gradient` highlights (`circle at 26% 20%` / `top left`) and sunken dark lower-belly bevels across all cards, tinted badges, active presets, navigation dock tabs, and visual editors with a crisp planar top crystal sheen (`linear-gradient(180deg, ...)`) so tinted controls in Dark Mode read as flat precision crystal lenses instead of 3D water drops.
+- **Unified Media Player Frosted Crystal Buttons:** align `.media-player__control`, `.media-player__volume-button`, `.media-player__chip`, and transport dock styling with sibling cards' borderless flat crystal lens surface (`border: 0 solid transparent`, balanced `4.5%` idle fill and soft elevation) while preserving live blurred album-artwork glass (`backdrop-filter: blur(22px) saturate(1.35)` over `[data-artwork-controls]`).
+- **Deeper Suite-Wide Spring Motion & Liquid Sliders:**
+  - Add smooth spring glide (`220ms cubic-bezier(0.22, 1, 0.36, 1)`) to slider fills and circular thumbs across Light, Fan, Humidifier, Cover, and Compact Climate when tapping presets or receiving Home Assistant updates, while disabling position transitions during `.is-dragging` for instant zero-lag 1:1 finger tracking.
+  - Standardize critically-damped Apple spring curves (`cubic-bezier(0.22, 1, 0.36, 1)`) across 32 card modules, enforce global `touch-action: manipulation` on buttons/links (zero 300ms iOS tap delay), refine `:active` tactile press (`75ms` press, `240ms` spring release), and add smooth stage reveal animation to Camera's expanded viewer.
+
+### Performance & Fixed
+
+- **Lower GPU Memory & Zero-Allocation DOM Reconciliation:** remove 24 permanent idle `will-change` layer promotions across cards (preserving `will-change` only on active animations and map panning), rewrite `src/shared/view-reconcile.ts` to eliminate intermediate array allocations on every Home Assistant state tick, and avoid redundant `--nodalia-font-family` style invalidations in `applyCardFontFamily`.
+- **Theme Surface Fallbacks (`--card-background-color`):** add safe `--card-background-color` fallbacks to remaining bare `color-mix(..., var(--ha-card-background))` usages in Room Summary metric chips, Power Flow, Weather chart strokes, and Media Player.
+- **Camera Clip Playback Cleanup:** immediately pause and unload `<video>` elements when tearing down the expanded Camera portal and cancel in-flight clip browse/resolve generations on `disconnectedCallback` so Safari/iOS stops audio and buffering instantly on close or view switch.
+
 ## [3.1.0-alpha.4] - 2026-12-23
 
 ### Changed

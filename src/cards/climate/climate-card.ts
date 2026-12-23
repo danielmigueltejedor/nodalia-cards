@@ -4897,7 +4897,7 @@ class NodaliaClimateCard extends HTMLElement {
           height: auto;
           min-height: ${climateCardMinHeightPx}px;
           overflow: hidden;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .climate-card {
@@ -4916,7 +4916,7 @@ class NodaliaClimateCard extends HTMLElement {
           isolation: isolate;
           overflow: hidden;
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .climate-card::before {
@@ -4970,7 +4970,7 @@ class NodaliaClimateCard extends HTMLElement {
           align-items: center;
           appearance: none;
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             ${styles.icon.background};
           border: 0;
           border-radius: calc(${styles.icon.size} * 0.5);
@@ -4994,7 +4994,6 @@ class NodaliaClimateCard extends HTMLElement {
             box-shadow 180ms ease,
             color 180ms ease,
             transform 160ms ease;
-          will-change: transform;
           width: ${effectiveIconSize};
         }
 
@@ -5134,6 +5133,7 @@ class NodaliaClimateCard extends HTMLElement {
           content: "";
           inset: 0 auto 0 0;
           position: absolute;
+          transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
           width: calc(28px + ((100% - 28px) * var(--compact-progress, 0)));
         }
         .climate-card__compact-slider input {
@@ -5220,12 +5220,11 @@ class NodaliaClimateCard extends HTMLElement {
             color 160ms ease,
             transform 160ms ease;
           width: ${stepControlSize}px;
-          will-change: transform;
         }
 
         .climate-card__schedule-button--dial {
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             ${styles.icon.background};
           border: 0;
           bottom: ${tightLayout ? "2px" : compactLayout ? "4px" : "6px"};
@@ -5266,7 +5265,7 @@ class NodaliaClimateCard extends HTMLElement {
           appearance: none;
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
           border-radius: 999px;
@@ -5444,13 +5443,12 @@ class NodaliaClimateCard extends HTMLElement {
           transform: translateZ(0) scale(1);
           transform-origin: center;
           transition:
-            background 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            border-color 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            box-shadow 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
+            background 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
           user-select: none;
           -webkit-user-select: none;
-          will-change: transform, box-shadow;
           width: min(var(--climate-dial-size), 100%);
         }
 
@@ -5626,7 +5624,7 @@ class NodaliaClimateCard extends HTMLElement {
           transition:
             left var(--climate-card-dial-duration) ease-out,
             top var(--climate-card-dial-duration) ease-out,
-            transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1),
+            transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
             border-color var(--climate-card-dial-duration) ease,
             box-shadow var(--climate-card-dial-duration) ease,
             background var(--climate-card-dial-duration) ease;
@@ -5743,8 +5741,8 @@ class NodaliaClimateCard extends HTMLElement {
           text-align: center;
           transform: scale(1);
           transition:
-            opacity 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
+            opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
           z-index: 1;
         }
 
@@ -5900,13 +5898,12 @@ class NodaliaClimateCard extends HTMLElement {
             transform 160ms ease,
             box-shadow 160ms ease,
             color 160ms ease;
-          will-change: transform;
         }
 
         .climate-card__mode-button {
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           height: ${modeControlRenderPx}px;
           width: ${modeControlRenderPx}px;
@@ -5952,11 +5949,11 @@ class NodaliaClimateCard extends HTMLElement {
         }
 
         .climate-card__hero--entering {
-          animation: climate-card-fade-up calc(var(--climate-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: climate-card-fade-up calc(var(--climate-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .climate-card__dial-wrap--entering {
-          animation: climate-card-fade-up var(--climate-card-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: climate-card-fade-up var(--climate-card-content-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 40ms;
         }
 
@@ -5965,19 +5962,19 @@ class NodaliaClimateCard extends HTMLElement {
         }
 
         .climate-card__dial-wrap--entering .climate-card__dial-center {
-          animation: climate-card-dial-center-bloom calc(var(--climate-card-content-duration) * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: climate-card-dial-center-bloom calc(var(--climate-card-content-duration) * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 70ms;
         }
 
         .climate-card__steps--entering {
-          animation: climate-card-fade-up calc(var(--climate-card-content-duration) * 0.88) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: climate-card-fade-up calc(var(--climate-card-content-duration) * 0.88) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 90ms;
         }
 
         .climate-card__step-button {
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 5%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           color: var(--primary-text-color);
           font-size: calc(${stepControlSize}px * 0.8);

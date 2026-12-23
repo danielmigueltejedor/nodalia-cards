@@ -2837,25 +2837,25 @@ class NodaliaNavigationBarCard extends HTMLElement {
         }
 
         ha-card.navbar-card.navbar-card--entering-bottom {
-          animation: nodalia-navbar-dock-in-from-bottom ${animations.dockEntranceDuration}ms cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: nodalia-navbar-dock-in-from-bottom ${animations.dockEntranceDuration}ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         ha-card.navbar-card.navbar-card--entering-top {
-          animation: nodalia-navbar-dock-in-from-top ${animations.dockEntranceDuration}ms cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: nodalia-navbar-dock-in-from-top ${animations.dockEntranceDuration}ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .nav-item.nav-item--entering {
-          animation: nodalia-navbar-chip-in ${Math.round(animations.dockEntranceDuration * 0.92)}ms cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: nodalia-navbar-chip-in ${Math.round(animations.dockEntranceDuration * 0.92)}ms cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: var(--nav-enter-delay, 0ms);
         }
 
         .navbar-title.navbar-title--entering {
-          animation: nodalia-navbar-soft-in ${Math.round(animations.dockEntranceDuration * 0.78)}ms cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: nodalia-navbar-soft-in ${Math.round(animations.dockEntranceDuration * 0.78)}ms cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: ${Math.round(animations.dockEntranceDuration * 0.1)}ms;
         }
 
         .media-player-toggle-wrap.media-player-toggle-wrap--entering {
-          animation: nodalia-navbar-soft-in ${Math.round(animations.dockEntranceDuration * 0.72)}ms cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: nodalia-navbar-soft-in ${Math.round(animations.dockEntranceDuration * 0.72)}ms cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: ${Math.round(animations.dockEntranceDuration * 0.06)}ms;
         }
 
@@ -2914,27 +2914,25 @@ class NodaliaNavigationBarCard extends HTMLElement {
 
         .nav-item.active .nav-icon-wrap {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             var(--route-active-background);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.26),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.10),
-            0 8px 20px color-mix(in srgb, var(--primary-color) 20%, rgba(0, 0, 0, 0.16));
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            0 6px 18px color-mix(in srgb, var(--primary-color) 18%, rgba(0, 0, 0, 0.14));
         }
 
         .nav-icon-wrap {
           -webkit-backdrop-filter: blur(18px);
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             var(--route-background);
           border: 0;
           width: ${config.styles.button.size};
           height: ${config.styles.button.size};
           border-radius: ${config.styles.button.border_radius};
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 8px 18px rgba(0, 0, 0, 0.15);
           display: flex;
           align-items: center;
@@ -3068,7 +3066,7 @@ class NodaliaNavigationBarCard extends HTMLElement {
         }
 
         .popup-panel.popup-panel--entering {
-          ${animations.enabled ? `animation: nodalia-navbar-surface-in ${animations.popupDuration}ms cubic-bezier(0.22, 0.84, 0.26, 1) both;` : ""}
+          ${animations.enabled ? `animation: nodalia-navbar-surface-in ${animations.popupDuration}ms cubic-bezier(0.22, 1, 0.36, 1) both;` : ""}
         }
 
         .popup-panel > * {
@@ -3139,7 +3137,7 @@ class NodaliaNavigationBarCard extends HTMLElement {
           padding: 14px;
           position: fixed;
           z-index: ${Number(config.layout.z_index) + 4};
-          ${animations.enabled ? `animation: nodalia-navbar-surface-in ${animations.mediaDuration}ms cubic-bezier(0.22, 0.84, 0.26, 1) both;` : ""}
+          ${animations.enabled ? `animation: nodalia-navbar-surface-in ${animations.mediaDuration}ms cubic-bezier(0.22, 1, 0.36, 1) both;` : ""}
         }
 
         .media-browser__header {
@@ -3420,7 +3418,7 @@ class NodaliaNavigationBarCard extends HTMLElement {
         }
 
         .media-player-card.media-player-card--entering {
-          ${animations.enabled ? `animation: nodalia-navbar-surface-in ${animations.mediaDuration}ms cubic-bezier(0.22, 0.84, 0.26, 1) both;` : ""}
+          ${animations.enabled ? `animation: nodalia-navbar-surface-in ${animations.mediaDuration}ms cubic-bezier(0.22, 1, 0.36, 1) both;` : ""}
         }
 
         .media-player-card::before {
@@ -3881,7 +3879,7 @@ class NodaliaNavigationBarCard extends HTMLElement {
         }
 
         .media-player-toggle.media-player-toggle--entering {
-          ${animations.enabled ? `animation: nodalia-navbar-surface-in ${animations.mediaDuration}ms cubic-bezier(0.22, 0.84, 0.26, 1) both;` : ""}
+          ${animations.enabled ? `animation: nodalia-navbar-surface-in ${animations.mediaDuration}ms cubic-bezier(0.22, 1, 0.36, 1) both;` : ""}
         }
 
         .media-player-toggle__artwork {

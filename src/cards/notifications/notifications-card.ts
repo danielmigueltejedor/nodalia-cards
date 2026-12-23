@@ -2989,13 +2989,12 @@ class NodaliaNotificationsCard extends HTMLElement {
           appearance: none;
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 6px 14px rgba(0, 0, 0, 0.12);
           color: var(--nodalia-text, var(--primary-text-color));
           cursor: pointer;
@@ -3005,7 +3004,7 @@ class NodaliaNotificationsCard extends HTMLElement {
           margin: 0;
           min-height: 24px;
           padding: 0 10px;
-          transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+          transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), scale 220ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .notifications-stack-toggle:hover,
         .notification-item__dismiss:hover,
@@ -3189,7 +3188,7 @@ class NodaliaNotificationsCard extends HTMLElement {
         }
         .notification-item__action {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.20), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, var(--notification-accent) 28%, transparent) 0%, color-mix(in srgb, var(--notification-accent) 15%, transparent) 100%);
           box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.22),

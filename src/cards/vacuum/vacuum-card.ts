@@ -2674,7 +2674,7 @@ class NodaliaVacuumCard extends HTMLElement {
           overflow: hidden;
           padding: ${styles.card.padding};
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         ha-card::before {
@@ -2713,7 +2713,7 @@ class NodaliaVacuumCard extends HTMLElement {
         }
 
         .vacuum-card--entering {
-          animation: vacuum-card-fade-up var(--vacuum-card-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: vacuum-card-fade-up var(--vacuum-card-content-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .vacuum-card__icon-button,
@@ -2721,7 +2721,6 @@ class NodaliaVacuumCard extends HTMLElement {
         .vacuum-card__preset {
           transform: translateZ(0);
           transform-origin: center;
-          will-change: transform;
         }
 
         :is(.vacuum-card__icon-button, .vacuum-card__control, .vacuum-card__preset):active:not(:disabled),
@@ -2772,7 +2771,7 @@ class NodaliaVacuumCard extends HTMLElement {
           outline: none;
           padding: 0;
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1);
+          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
           width: ${styles.icon.size};
         }
 
@@ -2788,7 +2787,6 @@ class NodaliaVacuumCard extends HTMLElement {
           transform: translate3d(-50%, -50%, 0);
           transform-origin: 50% 70%;
           width: calc(${styles.icon.size} * 0.46);
-          will-change: transform;
         }
 
         .vacuum-card__icon-button--active-motion > ha-icon {
@@ -3063,13 +3061,12 @@ class NodaliaVacuumCard extends HTMLElement {
           appearance: none;
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 8px 18px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
@@ -3085,7 +3082,7 @@ class NodaliaVacuumCard extends HTMLElement {
           place-content: center;
           place-items: center;
           position: relative;
-          transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+          transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), scale 220ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
           width: ${styles.control.size};
         }
 
@@ -3095,11 +3092,10 @@ class NodaliaVacuumCard extends HTMLElement {
 
         .vacuum-card__control--active {
           background:
-            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
             linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.26),
-            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color: ${styles.control.accent_color};
         }
@@ -3218,11 +3214,11 @@ class NodaliaVacuumCard extends HTMLElement {
         }
 
         .vacuum-card__panel-shell--entering {
-          animation: vacuum-card-panel-shell-in var(--vacuum-card-panel-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: vacuum-card-panel-shell-in var(--vacuum-card-panel-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .vacuum-card__panel-shell--entering .vacuum-card__panel-inner {
-          animation: vacuum-card-panel-content-in var(--vacuum-card-panel-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: vacuum-card-panel-content-in var(--vacuum-card-panel-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .vacuum-card__panel-shell--leaving {

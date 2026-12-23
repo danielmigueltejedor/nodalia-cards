@@ -16,7 +16,7 @@
         }
 
         .media-browser-panel--entering {
-          animation: media-player-browser-panel-in var(--media-player-browser-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: media-player-browser-panel-in var(--media-player-browser-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .media-browser__header {

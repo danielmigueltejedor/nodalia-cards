@@ -22,7 +22,7 @@
         }
         .notifications-card--animated.notifications-card--enter .notifications-empty-inline,
         .notifications-card--animated.notifications-card--enter .notification-item {
-          animation: notifications-card-fade-up calc(var(--notifications-content-duration, 420ms) * 0.96) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: notifications-card-fade-up calc(var(--notifications-content-duration, 420ms) * 0.96) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(70ms + (var(--notification-index, 0) * 40ms));
         }
         .notifications-card--animated.notifications-card--enter .notification-item__icon {
@@ -32,7 +32,7 @@
         .notifications-card--animated.notifications-card--enter .notification-item__title,
         .notifications-card--animated.notifications-card--enter .notification-item__message,
         .notifications-card--animated.notifications-card--enter .notification-item__actions {
-          animation: notifications-card-fade-up calc(var(--notifications-content-duration, 420ms) * 0.72) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: notifications-card-fade-up calc(var(--notifications-content-duration, 420ms) * 0.72) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(92ms + (var(--notification-index, 0) * 40ms));
         }
         .notifications-card--animated.notifications-card--enter .notification-item__chip {
@@ -48,13 +48,13 @@
           animation-delay: calc(var(--notification-index, 0) * 34ms);
         }
         .notifications-card--animated.notifications-card--stack-collapse .notification-item--collapsing-tail {
-          animation: notifications-stack-tail-out calc(var(--notifications-content-duration, 420ms) * 0.62) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: notifications-stack-tail-out calc(var(--notifications-content-duration, 420ms) * 0.62) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(var(--notification-exit-index, 0) * 28ms);
           transform-origin: center top;
         }
         .notifications-card--animated.notifications-card--stack-collapse-final .notification-stack-card,
         .notifications-card--animated.notifications-card--stack-collapse-final .notifications-stack-toggle {
-          animation: notifications-stack-collapse calc(var(--notifications-content-duration, 420ms) * 0.66) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: notifications-stack-collapse calc(var(--notifications-content-duration, 420ms) * 0.66) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .notifications-card--animated .notifications-stack-toggle.is-pressing,
         .notifications-card--animated .notification-item__dismiss.is-pressing,

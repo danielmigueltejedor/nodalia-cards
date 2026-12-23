@@ -645,7 +645,7 @@ class NodaliaScenesCard extends HTMLElement {
         }
 
         .scenes-card__header--entering {
-          animation: scenes-card-fade-up calc(var(--scenes-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: scenes-card-fade-up calc(var(--scenes-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .scenes-card__brand {
@@ -659,7 +659,7 @@ class NodaliaScenesCard extends HTMLElement {
         .scenes-card__brand-icon {
           align-items: center;
           background:
-            radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--scenes-accent) 28%, transparent), transparent 62%),
+            linear-gradient(180deg, color-mix(in srgb, var(--scenes-accent) 16%, transparent) 0%, transparent 54%),
             color-mix(in srgb, var(--scenes-accent) 14%, ${styles.icon.background});
           border: 0;
           border-radius: 999px;
@@ -730,7 +730,7 @@ class NodaliaScenesCard extends HTMLElement {
         }
 
         .scenes-card__grid--entering {
-          animation: scenes-card-fade-up calc(var(--scenes-card-content-duration) * 0.95) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: scenes-card-fade-up calc(var(--scenes-card-content-duration) * 0.95) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 40ms;
         }
 
@@ -742,8 +742,7 @@ class NodaliaScenesCard extends HTMLElement {
           border: 0;
           border-radius: ${tileBorderRadius};
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 12%, transparent),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
             0 10px 22px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
@@ -941,7 +940,7 @@ class NodaliaScenesCard extends HTMLElement {
           align-items: center;
           backdrop-filter: blur(10px);
           background:
-            radial-gradient(circle at 30% 22%, color-mix(in srgb, var(--scene-accent) 34%, transparent), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, var(--scene-accent) 16%, transparent) 0%, transparent 54%),
             color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           border: 1px solid color-mix(in srgb, var(--scene-accent) 32%, color-mix(in srgb, var(--primary-text-color) 10%, transparent));
           border-radius: 999px;

@@ -1,5 +1,5 @@
 .advance-vacuum-card--entering {
-          animation: advance-vacuum-card-enter var(--advance-vacuum-card-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: advance-vacuum-card-enter var(--advance-vacuum-card-content-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .advance-vacuum-card--entering .advance-vacuum-card__map {
@@ -7,7 +7,7 @@
         }
 
         .advance-vacuum-card--entering .advance-vacuum-card__footer {
-          animation: advance-vacuum-footer-enter var(--advance-vacuum-card-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) 100ms both;
+          animation: advance-vacuum-footer-enter var(--advance-vacuum-card-content-duration) cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
         }
 
         .advance-vacuum-card__footer {
