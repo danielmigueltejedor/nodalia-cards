@@ -2913,18 +2913,29 @@ class NodaliaNavigationBarCard extends HTMLElement {
         }
 
         .nav-item.active .nav-icon-wrap {
-          background: var(--route-active-background);
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            var(--route-active-background);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.10),
+            0 8px 20px color-mix(in srgb, var(--primary-color) 20%, rgba(0, 0, 0, 0.16));
         }
 
         .nav-icon-wrap {
-          background: var(--route-background);
+          -webkit-backdrop-filter: blur(18px);
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            var(--route-background);
           border: 0;
           width: ${config.styles.button.size};
           height: ${config.styles.button.size};
           border-radius: ${config.styles.button.border_radius};
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 10px 24px rgba(0, 0, 0, 0.16);
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 8px 18px rgba(0, 0, 0, 0.15);
           display: flex;
           align-items: center;
           justify-content: center;

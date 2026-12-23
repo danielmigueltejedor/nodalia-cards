@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.1";
+  var CARD_VERSION = "3.1.0-alpha.2";
 
   // src/shared/device-control-geometry.ts
   var CIRCULAR_LAYOUT_DIAL_START_ANGLE = 135;
@@ -2788,6 +2788,7 @@
                 style="--humidity:${clamp(humidityProgress, 0, 100)};"
                 aria-label="${escapeHtml(this._humidifierAria("targetHumidity", "Target humidity"))}"
               />
+              <div class="humidifier-card__slider-thumb" aria-hidden="true"></div>
             </div>
           </div>
           ${showCompactSecondary ? `
@@ -2991,7 +2992,7 @@
         }
 
         ha-card::before {
-          background: ${isOn ? `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 18%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0))` : "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent), rgba(255, 255, 255, 0))"};
+          background: ${isOn ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)" : "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)"};
           content: "";
           inset: 0;
           pointer-events: none;
@@ -3001,8 +3002,9 @@
 
         ha-card::after {
           background:
-            radial-gradient(circle at 18% 18%, color-mix(in srgb, ${accentColor} 22%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 50%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 34%, transparent 64%),
+            radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
+            linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, color-mix(in srgb, ${accentColor} 5%, transparent) 48%, transparent 82%);
           content: "";
           inset: 0;
           opacity: ${isOn ? "1" : "0"};
@@ -3266,10 +3268,10 @@
         .humidifier-card__chip {
           align-items: center;
           backdrop-filter: blur(18px);
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           color: var(--secondary-text-color);
           display: inline-flex;
           font-size: ${styles.chip_font_size};
@@ -3326,13 +3328,10 @@
         .humidifier-card__circular-dial {
           -webkit-backdrop-filter: blur(18px);
           backdrop-filter: blur(18px);
-          background:
-            radial-gradient(circle at 24% 18%, color-mix(in srgb, ${accentColor} 20%, transparent), transparent 30%),
-            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 14%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 42%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 16%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)) 0%, color-mix(in srgb, ${accentColor} 8%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)) 60%, color-mix(in srgb, var(--primary-text-color) 5%, transparent) 100%);
-          border: 1px solid color-mix(in srgb, ${accentColor} 10%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+          background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--primary-text-color) 4%, transparent), transparent 72%);
+          border: 0;
           border-radius: 50%;
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent), 0 18px 38px rgba(0, 0, 0, 0.16);
+          box-shadow: none;
           aspect-ratio: 1;
           box-sizing: border-box;
           cursor: pointer;
@@ -3518,12 +3517,19 @@
 
         .humidifier-card__circular-step,
         .humidifier-card__circular-power {
+          -webkit-backdrop-filter: blur(18px);
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 9%, transparent);
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border: 0;
           border-radius: 50%;
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent), 0 10px 24px rgba(0, 0, 0, 0.16);
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 8px 18px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
@@ -3532,12 +3538,18 @@
           height: 50px;
           justify-content: center;
           padding: 0;
+          transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
           width: 50px;
         }
 
         .humidifier-card__circular-power.is-active {
-          background: color-mix(in srgb, ${accentColor} 22%, ${styles.control.accent_background});
-          border-color: color-mix(in srgb, ${accentColor} 50%, transparent);
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
         }
 
         .humidifier-card__circular-power ha-icon {
@@ -3610,6 +3622,7 @@
         }
 
         .humidifier-card__slider-wrap {
+          --humidifier-card-slider-track-h: max(28px, ${styles.slider_height});
           --humidifier-card-slider-input-height: max(44px, var(--humidifier-card-slider-thumb-size));
           --humidifier-card-slider-thumb-size: calc(${styles.slider_thumb_size} + 12px);
           align-items: center;
@@ -3625,13 +3638,15 @@
         .humidifier-card__slider-shell {
           flex: 1;
           min-width: 0;
+          overflow: visible;
           position: relative;
         }
 
         .humidifier-card__slider-track {
-          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 9%, transparent);
           border-radius: 999px;
-          height: max(28px, ${styles.slider_height});
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+          height: var(--humidifier-card-slider-track-h);
           left: 0;
           overflow: hidden;
           pointer-events: none;
@@ -3645,14 +3660,46 @@
           background: ${styles.slider_color};
           border-radius: inherit;
           content: "";
-          inset: 0;
+          inset: 0 auto 0 0;
           position: absolute;
-          transform: scaleX(calc(var(--humidity, ${clamp(humidityProgress, 0, 100)}) / 100));
-          transform-origin: left center;
+          width: calc(
+            var(--humidifier-card-slider-track-h) +
+            ((100% - var(--humidifier-card-slider-track-h)) * (var(--humidity, ${clamp(humidityProgress, 0, 100)}) / 100))
+          );
+        }
+
+        .humidifier-card__slider-thumb {
+          background: linear-gradient(180deg, #ffffff 0%, #f3f5f8 100%);
+          border: 0;
+          border-radius: 999px;
+          box-shadow:
+            0 2px 8px rgba(0, 0, 0, 0.28),
+            0 0 0 1px rgba(0, 0, 0, 0.08);
+          display: block;
+          height: calc(var(--humidifier-card-slider-track-h) - 6px);
+          left: calc(
+            (var(--humidifier-card-slider-track-h) / 2) +
+            ((100% - var(--humidifier-card-slider-track-h)) * (var(--humidity, ${clamp(humidityProgress, 0, 100)}) / 100))
+          );
+          pointer-events: none;
+          position: absolute;
+          top: 50%;
+          transform: translate(-50%, -50%) scale(1);
+          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), box-shadow 180ms ease;
+          width: calc(var(--humidifier-card-slider-track-h) - 6px);
+          z-index: 2;
+        }
+
+        .humidifier-card__slider-shell:hover .humidifier-card__slider-thumb,
+        .humidifier-card__slider-shell.is-dragging .humidifier-card__slider-thumb {
+          box-shadow:
+            0 4px 12px rgba(0, 0, 0, 0.34),
+            0 0 0 2px rgba(255, 255, 255, 0.22);
+          transform: translate(-50%, -50%) scale(1.08);
         }
 
         .humidifier-card__slider-shell--humidity-fill .humidifier-card__slider-track::before {
-          transform: scaleX(0.01);
+          width: var(--humidifier-card-slider-track-h);
           animation: humidifier-card-humidity-fill var(--humidifier-card-humidity-fill-duration) cubic-bezier(0.2, 0.86, 0.18, 1) var(--humidifier-card-humidity-fill-delay, 0ms) both;
         }
 
@@ -3740,13 +3787,20 @@
         }
 
         .humidifier-card__control {
+          -webkit-backdrop-filter: blur(18px);
           -webkit-tap-highlight-color: transparent;
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border: 0;
           border-radius: 999px;
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0, 0, 0, 0.16);
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 8px 18px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
@@ -3761,13 +3815,22 @@
           position: relative;
           transform: scale(1);
           transform-origin: center;
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1);
+          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), background 160ms ease, box-shadow 160ms ease;
           width: ${styles.control.size};
         }
 
+        .humidifier-card__control:hover {
+          transform: translateY(-1px);
+        }
+
         .humidifier-card__control--active {
-          background: color-mix(in srgb, ${accentColor} 18%, ${styles.control.accent_background});
-          border-color: color-mix(in srgb, ${accentColor} 48%, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color: ${styles.control.accent_color};
         }
 
@@ -3823,14 +3886,21 @@
         }
 
         .humidifier-card__option {
+          -webkit-backdrop-filter: blur(18px);
           -webkit-tap-highlight-color: transparent;
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border: 0;
           border-radius: 999px;
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          color: var(--secondary-text-color);
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 6px 16px rgba(0, 0, 0, 0.13);
+          color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
           font: inherit;
@@ -3844,13 +3914,18 @@
           padding: 0 14px;
           transform: scale(1);
           transform-origin: center;
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1);
+          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), background 160ms ease, box-shadow 160ms ease;
           white-space: nowrap;
         }
 
         .humidifier-card__option.is-active {
-          background: ${styles.control.accent_background};
-          border-color: color-mix(in srgb, ${accentColor} 48%, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color: ${styles.control.accent_color};
         }
 
@@ -3928,19 +4003,25 @@
 
         @keyframes humidifier-card-humidity-fill {
           0% {
-            transform: scaleX(0.01);
+            width: var(--humidifier-card-slider-track-h);
           }
           100% {
-            transform: scaleX(calc(var(--humidity-target, var(--humidity, ${clamp(humidityProgress, 0, 100)})) / 100));
+            width: calc(
+              var(--humidifier-card-slider-track-h) +
+              ((100% - var(--humidifier-card-slider-track-h)) * (var(--humidity-target, var(--humidity, ${clamp(humidityProgress, 0, 100)})) / 100))
+            );
           }
         }
 
         @keyframes humidifier-card-humidity-empty {
           0% {
-            transform: scaleX(calc(var(--humidity-target, var(--humidity, 0)) / 100));
+            width: calc(
+              var(--humidifier-card-slider-track-h) +
+              ((100% - var(--humidifier-card-slider-track-h)) * (var(--humidity-target, var(--humidity, 0)) / 100))
+            );
           }
           100% {
-            transform: scaleX(0.01);
+            width: var(--humidifier-card-slider-track-h);
           }
         }
 

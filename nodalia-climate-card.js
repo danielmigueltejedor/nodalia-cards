@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.1";
+  var CARD_VERSION = "3.1.0-alpha.2";
 
   // src/cards/climate/climate-constants.ts
   var CARD_TAG = "nodalia-climate-card";
@@ -831,10 +831,10 @@ ${weekdayYaml}
   var card_focus_default = "[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}";
 
   // src/cards/climate/climate-static-2.css
-  var climate_static_2_default = ".climate-card--layout-compact .climate-card__copy{gap:10px}.climate-card--layout-compact .climate-card__headline{gap:10px}.climate-card--layout-compact .climate-card__title{font-size:12px;line-height:1.15}.climate-card--layout-compact .climate-card__chips{gap:10px}.climate-card--layout-compact .climate-card__chip{font-size:11px;height:24px;padding:0 9px}.climate-card__compact-degree{font-size:.42em;font-weight:600;margin-left:2px;vertical-align:top}.climate-card__chip--target .climate-card__compact-degree{font-size:1em;margin-left:1px;vertical-align:baseline}.climate-card__compact-controls-shell{display:grid;grid-template-rows:1fr;margin-top:16px;min-width:0;overflow:visible}.climate-card__compact-controls-inner{display:grid;gap:10px;min-width:0}.climate-card__compact-slider-row{align-items:center;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) auto;min-width:0;overflow:visible;padding-inline:4px}.climate-card__compact-sliders{display:grid;gap:8px;min-width:0}.climate-card__compact-slider{align-items:center;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);min-width:0}.climate-card__compact-slider-label,.climate-card__compact-slider>strong{color:var(--secondary-text-color);font-size:11px;font-weight:700;white-space:nowrap}.climate-card__compact-sliders--single :is(.climate-card__compact-slider-label,.climate-card__compact-slider>strong){display:none}.climate-card__compact-sliders--range .climate-card__compact-slider{grid-template-columns:auto minmax(80px,1fr) auto}.climate-card__compact-slider>strong{color:var(--primary-text-color);min-width:42px;text-align:right}.climate-card__compact-slider-shell{align-items:center;background:transparent;border:0;border-radius:999px;box-shadow:none;display:flex;height:48px;min-width:0;padding:0;position:relative}.climate-card__compact-slider-track{background:color-mix(in srgb,var(--primary-text-color) 10%,transparent);border-radius:999px;height:28px;inset:50% 0 auto;overflow:hidden;pointer-events:none;position:absolute;transform:translateY(-50%)}";
+  var climate_static_2_default = ".climate-card--layout-compact .climate-card__copy{gap:10px}.climate-card--layout-compact .climate-card__headline{gap:10px}.climate-card--layout-compact .climate-card__title{font-size:12px;line-height:1.15}.climate-card--layout-compact .climate-card__chips{gap:10px}.climate-card--layout-compact .climate-card__chip{font-size:11px;height:24px;padding:0 9px}.climate-card__compact-degree{font-size:.42em;font-weight:600;margin-left:2px;vertical-align:top}.climate-card__chip--target .climate-card__compact-degree{font-size:1em;margin-left:1px;vertical-align:baseline}.climate-card__compact-controls-shell{display:grid;grid-template-rows:1fr;margin-top:16px;min-width:0;overflow:visible}.climate-card__compact-controls-inner{display:grid;gap:10px;min-width:0}.climate-card__compact-slider-row{align-items:center;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) auto;min-width:0;overflow:visible;padding-inline:4px}.climate-card__compact-sliders{display:grid;gap:8px;min-width:0}.climate-card__compact-slider{align-items:center;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);min-width:0}.climate-card__compact-slider-label,.climate-card__compact-slider>strong{color:var(--secondary-text-color);font-size:11px;font-weight:700;white-space:nowrap}.climate-card__compact-sliders--single :is(.climate-card__compact-slider-label,.climate-card__compact-slider>strong){display:none}.climate-card__compact-sliders--range .climate-card__compact-slider{grid-template-columns:auto minmax(80px,1fr) auto}.climate-card__compact-slider>strong{color:var(--primary-text-color);min-width:42px;text-align:right}.climate-card__compact-slider-shell{align-items:center;background:transparent;border:0;border-radius:999px;box-shadow:none;display:flex;height:48px;min-width:0;overflow:visible;padding:0;position:relative}.climate-card__compact-slider-track{background:color-mix(in srgb,var(--primary-text-color) 9%,transparent);border-radius:999px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.14);height:28px;inset:50% 0 auto;overflow:hidden;pointer-events:none;position:absolute;transform:translateY(-50%)}.climate-card__compact-slider-thumb{background:linear-gradient(180deg,#ffffff 0%,#f3f5f8 100%);border:0;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.28),0 0 0 1px rgba(0,0,0,0.08);display:block;height:22px;left:calc(14px + ((100% - 28px) * var(--compact-progress, 0)));pointer-events:none;position:absolute;top:50%;transform:translate(-50%,-50%) scale(1);transition:transform 180ms cubic-bezier(0.22,0.84,0.26,1),box-shadow 180ms ease;width:22px;z-index:2}.climate-card__compact-slider-shell:hover .climate-card__compact-slider-thumb{box-shadow:0 4px 12px rgba(0,0,0,0.34),0 0 0 2px rgba(255,255,255,0.22);transform:translate(-50%,-50%) scale(1.08)}";
 
   // src/cards/climate/climate-static-1.css
-  var climate_static_1_default = '.climate-schedule-expanded{--climate-schedule-accent: var(--primary-color);inset:0;opacity:0;pointer-events:none;position:fixed;transition:opacity 220ms cubic-bezier(0.16,0.84,0.22,1);z-index:120}.climate-schedule-expanded.is-open{opacity:1;pointer-events:auto}.climate-schedule-expanded__backdrop{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:rgba(8,10,16,0.44);inset:0;position:absolute}.climate-schedule-expanded__panel{background:radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--climate-schedule-accent) 16%,transparent) 0%,transparent 48%),var(--ha-card-background, var(--card-background-color, #1d212b));border:0;border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,0.36),inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:var(--primary-text-color);display:grid;gap:14px;isolation:isolate;left:50%;max-height:min(92vh,920px);max-height:min(92dvh,920px);max-width:min(calc(100vw - 24px),920px);overflow:hidden;padding:20px;position:absolute;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 24px),920px);z-index:1}.climate-schedule-expanded__toolbar{align-items:flex-start;display:flex;gap:10px;justify-content:space-between}.climate-schedule-expanded__toolbar-copy{display:grid;flex:1 1 auto;gap:4px;min-width:0}.climate-schedule-expanded__title{font-size:16px;font-weight:800;letter-spacing:-0.02em}.climate-schedule-expanded__hint{color:var(--secondary-text-color);font-size:12px;line-height:1.45}.climate-schedule-expanded__close{align-items:center;appearance:none;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:var(--primary-text-color);cursor:pointer;display:inline-flex;flex:0 0 auto;height:34px;justify-content:center;margin:0;padding:0;width:34px}.climate-schedule-expanded__close ha-icon{--mdc-icon-size: 18px}.climate-schedule-expanded__error{align-items:flex-start;background:color-mix(in srgb,var(--error-color, #db4437) 12%,transparent);border:1px solid color-mix(in srgb,var(--error-color, #db4437) 35%,transparent);border-radius:10px;color:var(--error-color, #db4437);display:flex;font-size:12px;gap:8px;line-height:1.4;padding:8px 10px}.climate-schedule-expanded__error ha-icon{--mdc-icon-size: 16px;flex:0 0 auto;margin-top:1px}.climate-schedule-expanded__enabled{align-items:center;cursor:pointer;display:inline-flex;gap:10px;min-height:34px}.climate-schedule-expanded__enabled input{block-size:1px;inline-size:1px;margin:0;opacity:0;pointer-events:none;position:absolute}.climate-schedule-expanded__enabled-switch{background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 12%,transparent);border-radius:999px;display:inline-flex;height:22px;position:relative;width:40px}.climate-schedule-expanded__enabled-switch::before{background:rgba(255,255,255,0.92);border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.24);content:"";height:18px;left:1px;position:absolute;top:1px;transition:transform 160ms ease;width:18px}.climate-schedule-expanded__enabled input:checked+.climate-schedule-expanded__enabled-switch{background:var(--primary-color);border-color:var(--primary-color)}.climate-schedule-expanded__enabled input:checked+.climate-schedule-expanded__enabled-switch::before{transform:translateX(18px)}.climate-schedule-agenda{display:grid;gap:12px;max-height:min(58vh,560px);overflow:auto;overscroll-behavior:contain;padding-right:2px;touch-action:pan-y;-webkit-overflow-scrolling:touch}.climate-schedule-agenda__row{display:grid;gap:8px}.climate-schedule-agenda__row-head{align-items:center;display:grid;gap:8px;grid-template-columns:minmax(72px,92px) minmax(0,1fr)}.climate-schedule-agenda__day-label{font-size:13px;font-weight:800;text-transform:capitalize}.climate-schedule-agenda__day-add{align-items:center;appearance:none;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);border:0;border-radius:999px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;height:32px;justify-content:center;justify-self:end;margin:0;padding:0;width:32px}.climate-schedule-agenda__day-add ha-icon{--mdc-icon-size: 18px}.climate-schedule-agenda__timeline-wrap{display:grid;gap:4px;grid-column:1 / -1}.climate-schedule-agenda__track{background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);border:0;border-radius:16px;height:56px;overflow:hidden;position:relative;touch-action:none;user-select:none}.climate-schedule-agenda__track-grid{display:grid;grid-template-columns:repeat(4,1fr);height:100%;inset:0;pointer-events:none;position:absolute;z-index:0}.climate-schedule-agenda__track-grid span{border-right:1px dashed color-mix(in srgb,var(--primary-text-color) 10%,transparent)}.climate-schedule-agenda__track-grid span:last-child{border-right:0}.climate-schedule-agenda__blocks{height:100%;inset:0;position:absolute;z-index:1}.climate-schedule-agenda__track-empty{color:var(--secondary-text-color);font-size:11px;font-weight:600;left:50%;position:absolute;top:50%;transform:translate(-50%,-50%);white-space:nowrap}.climate-schedule-agenda__axis{color:var(--secondary-text-color);display:grid;font-size:10px;font-weight:700;grid-template-columns:repeat(5,1fr);letter-spacing:0.02em;text-align:center}.climate-schedule-agenda__block{align-items:stretch;background:color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 78%,transparent);border:1px solid color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 42%,transparent);border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.2);cursor:pointer;display:grid;grid-template-columns:8px minmax(0,1fr) 8px;height:calc(100% - 8px);left:var(--block-left, 0%);min-width:44px;overflow:hidden;position:absolute;top:4px;touch-action:none;width:var(--block-width, 20%);z-index:1}.climate-schedule-agenda__block.is-selected{border-color:color-mix(in srgb,var(--primary-text-color) 28%,var(--schedule-accent, var(--climate-schedule-accent)));box-shadow:0 0 0 2px color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 35%,transparent),inset 0 1px 0 rgba(255,255,255,0.24);z-index:2}.climate-schedule-agenda__block:active{cursor:grabbing}.climate-schedule-agenda__block-grip{cursor:ew-resize;display:block;flex:0 0 10px;min-height:100%;touch-action:none;z-index:2}.climate-schedule-agenda__block-body{align-items:center;display:flex;flex-direction:column;gap:1px;justify-content:center;min-width:0;overflow:hidden;padding:0 2px;pointer-events:none}.climate-schedule-agenda__block-time{font-size:9px;font-weight:800;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.climate-schedule-agenda__block-temp{font-size:10px;font-weight:700;line-height:1.1;opacity:0.92}.climate-schedule-agenda__editor{display:none;gap:8px;grid-column:1 / -1;grid-template-columns:repeat(2,minmax(0,1fr)) auto}.climate-schedule-agenda__editor.is-visible{display:grid}.climate-schedule-agenda__editor-field{display:grid;gap:4px;min-width:0}.climate-schedule-agenda__editor-field--temp{grid-column:1 / -1}.climate-schedule-agenda__editor-field>span{color:var(--secondary-text-color);font-size:10px;font-weight:700}.climate-schedule-agenda__editor-field input{appearance:none;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:10px;color:var(--primary-text-color);font:inherit;font-size:12px;font-weight:700;min-height:36px;padding:6px 8px;width:100%}.climate-schedule-agenda__editor-remove{align-items:center;appearance:none;align-self:end;background:color-mix(in srgb,var(--error-color, #db4437) 10%,transparent);border:1px solid color-mix(in srgb,var(--error-color, #db4437) 28%,transparent);border-radius:999px;color:var(--error-color, #db4437);cursor:pointer;display:inline-flex;height:36px;justify-content:center;margin:0;padding:0;width:36px}.climate-schedule-agenda__editor-remove ha-icon{--mdc-icon-size: 18px}.climate-schedule-expanded__actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.climate-schedule-expanded__btn{appearance:none;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:999px;color:var(--primary-text-color);cursor:pointer;font:inherit;font-size:12px;font-weight:700;min-height:36px;padding:0 14px}.climate-schedule-expanded__btn:disabled{cursor:default;opacity:0.5}.climate-schedule-expanded__btn--primary{background:color-mix(in srgb,var(--climate-schedule-accent) 22%,transparent);border-color:color-mix(in srgb,var(--climate-schedule-accent) 38%,var(--divider-color))}@media(max-width:640px){.climate-schedule-expanded__panel{border-radius:14px;max-height:94vh;max-height:94dvh;max-width:min(calc(100vw - 16px),920px);left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 16px),920px)}.climate-schedule-agenda__row-head{grid-template-columns:minmax(64px,80px) minmax(0,1fr)}}';
+  var climate_static_1_default = '.climate-schedule-expanded{--climate-schedule-accent: var(--primary-color);inset:0;opacity:0;pointer-events:none;position:fixed;transition:opacity 220ms cubic-bezier(0.16,0.84,0.22,1);z-index:120}.climate-schedule-expanded.is-open{opacity:1;pointer-events:auto}.climate-schedule-expanded__backdrop{-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15);background:rgba(8,10,16,0.54);inset:0;position:absolute}.climate-schedule-expanded__panel{background:radial-gradient(circle at 12% 6%,color-mix(in srgb,var(--climate-schedule-accent) 18%,transparent) 0%,transparent 46%),var(--ha-card-background, var(--card-background-color, #1d212b));border:0;border-radius:30px;box-shadow:0 32px 80px rgba(0,0,0,0.42),inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 9%,transparent);color:var(--primary-text-color);display:grid;gap:14px;grid-template-rows:auto auto minmax(0,1fr) auto;isolation:isolate;left:50%;max-height:min(90vh,920px);max-height:min(90dvh,920px);max-width:min(calc(100vw - 24px),920px);overflow:hidden;padding:22px;position:absolute;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 24px),920px);z-index:1}.climate-schedule-expanded__toolbar{align-items:center;display:flex;gap:12px;justify-content:space-between}.climate-schedule-expanded__toolbar-lead{align-items:center;display:flex;flex:1 1 auto;gap:12px;min-width:0}.climate-schedule-expanded__toolbar-icon{align-items:center;background:color-mix(in srgb,var(--climate-schedule-accent) 20%,color-mix(in srgb,var(--primary-text-color) 6%,transparent));border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 10%,transparent);color:var(--climate-schedule-accent);display:inline-flex;flex:0 0 auto;height:42px;justify-content:center;width:42px}.climate-schedule-expanded__toolbar-icon ha-icon{--mdc-icon-size: 21px}.climate-schedule-expanded__toolbar-copy{display:grid;flex:1 1 auto;gap:3px;min-width:0}.climate-schedule-expanded__title{font-size:18px;font-weight:800;letter-spacing:-0.025em;line-height:1.15}.climate-schedule-expanded__hint{color:var(--secondary-text-color);font-size:12px;line-height:1.4}.climate-schedule-expanded__close{align-items:center;appearance:none;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:var(--primary-text-color);cursor:pointer;display:inline-flex;flex:0 0 auto;height:36px;justify-content:center;margin:0;padding:0;transition:background 150ms ease;width:36px}.climate-schedule-expanded__close:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}.climate-schedule-expanded__close ha-icon{--mdc-icon-size: 18px}.climate-schedule-expanded__error{align-items:flex-start;background:color-mix(in srgb,var(--error-color, #db4437) 12%,transparent);border:1px solid color-mix(in srgb,var(--error-color, #db4437) 35%,transparent);border-radius:10px;color:var(--error-color, #db4437);display:flex;font-size:12px;gap:8px;line-height:1.4;padding:8px 10px}.climate-schedule-expanded__error ha-icon{--mdc-icon-size: 16px;flex:0 0 auto;margin-top:1px}.climate-schedule-expanded__enabled{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 4.5%,transparent);border-radius:18px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 5%,transparent);cursor:pointer;display:flex;gap:12px;justify-content:space-between;min-height:46px;padding:10px 16px;width:100%}.climate-schedule-expanded__enabled-label{font-size:13.5px;font-weight:700;letter-spacing:-0.01em}.climate-schedule-expanded__enabled input{block-size:1px;inline-size:1px;margin:0;opacity:0;pointer-events:none;position:absolute}.climate-schedule-expanded__enabled-switch{background:color-mix(in srgb,var(--primary-text-color) 12%,transparent);border:0;border-radius:999px;display:inline-flex;flex:0 0 auto;height:24px;position:relative;transition:background 160ms ease;width:44px}.climate-schedule-expanded__enabled-switch::before{background:#ffffff;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.26);content:"";height:18px;left:3px;position:absolute;top:3px;transition:transform 160ms cubic-bezier(0.22,0.84,0.26,1);width:18px}.climate-schedule-expanded__enabled input:checked+.climate-schedule-expanded__enabled-switch{background:var(--climate-schedule-accent)}.climate-schedule-expanded__enabled input:checked+.climate-schedule-expanded__enabled-switch::before{transform:translateX(20px)}.climate-schedule-agenda{display:grid;gap:10px;max-height:min(54vh,520px);overflow:auto;overscroll-behavior:contain;padding:2px 2px 6px 0;touch-action:pan-y;-webkit-overflow-scrolling:touch}.climate-schedule-agenda__row{background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);border-radius:20px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 5%,transparent);display:grid;gap:8px;padding:12px 14px}.climate-schedule-agenda__row-head{align-items:center;display:grid;gap:8px;grid-template-columns:minmax(84px,110px) minmax(0,1fr)}.climate-schedule-agenda__day-label{font-size:13.5px;font-weight:800;letter-spacing:-0.01em;text-transform:capitalize}.climate-schedule-agenda__day-add{align-items:center;appearance:none;background:color-mix(in srgb,var(--climate-schedule-accent) 16%,color-mix(in srgb,var(--primary-text-color) 5%,transparent));border:0;border-radius:999px;color:var(--climate-schedule-accent);cursor:pointer;display:inline-flex;height:30px;justify-content:center;justify-self:end;margin:0;padding:0;transition:background 150ms ease,transform 150ms ease;width:30px}.climate-schedule-agenda__day-add:hover{background:color-mix(in srgb,var(--climate-schedule-accent) 26%,color-mix(in srgb,var(--primary-text-color) 6%,transparent))}.climate-schedule-agenda__day-add ha-icon{--mdc-icon-size: 18px}.climate-schedule-agenda__timeline-wrap{display:grid;gap:4px;grid-column:1 / -1}.climate-schedule-agenda__track{background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);border:0;border-radius:16px;height:56px;overflow:hidden;position:relative;touch-action:none;user-select:none}.climate-schedule-agenda__track-grid{display:grid;grid-template-columns:repeat(4,1fr);height:100%;inset:0;pointer-events:none;position:absolute;z-index:0}.climate-schedule-agenda__track-grid span{border-right:1px dashed color-mix(in srgb,var(--primary-text-color) 10%,transparent)}.climate-schedule-agenda__track-grid span:last-child{border-right:0}.climate-schedule-agenda__blocks{height:100%;inset:0;position:absolute;z-index:1}.climate-schedule-agenda__track-empty{color:var(--secondary-text-color);font-size:11px;font-weight:600;left:50%;position:absolute;top:50%;transform:translate(-50%,-50%);white-space:nowrap}.climate-schedule-agenda__axis{color:var(--secondary-text-color);display:grid;font-size:10px;font-weight:700;grid-template-columns:repeat(5,1fr);letter-spacing:0.02em;text-align:center}.climate-schedule-agenda__block{align-items:stretch;background:linear-gradient(135deg,color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 92%,#ffffff) 0%,color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 88%,#b85d14) 100%);border:0;border-radius:12px;box-shadow:0 4px 12px color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 28%,transparent),inset 0 1px 0 rgba(255,255,255,0.28);color:#ffffff;cursor:pointer;display:grid;grid-template-columns:8px minmax(0,1fr) 8px;height:calc(100% - 8px);left:var(--block-left, 0%);min-width:46px;overflow:hidden;position:absolute;text-shadow:0 1px 2px rgba(0,0,0,0.22);top:4px;touch-action:none;width:var(--block-width, 20%);z-index:1}.climate-schedule-agenda__block.is-selected{box-shadow:0 0 0 2px color-mix(in srgb,var(--primary-text-color) 42%,var(--schedule-accent, var(--climate-schedule-accent))),0 6px 16px color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 36%,transparent),inset 0 1px 0 rgba(255,255,255,0.34);z-index:2}.climate-schedule-agenda__block:active{cursor:grabbing}.climate-schedule-agenda__block-grip{cursor:ew-resize;display:block;flex:0 0 10px;min-height:100%;touch-action:none;z-index:2}.climate-schedule-agenda__block-body{align-items:center;display:flex;flex-direction:column;gap:1px;justify-content:center;min-width:0;overflow:hidden;padding:0 2px;pointer-events:none}.climate-schedule-agenda__block-time{font-size:10px;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.15;max-width:100%;opacity:0.92;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.climate-schedule-agenda__block-temp{font-size:11.5px;font-variant-numeric:tabular-nums;font-weight:800;line-height:1.15}.climate-schedule-agenda__editor{display:none;gap:8px;grid-column:1 / -1;grid-template-columns:repeat(2,minmax(0,1fr)) auto}.climate-schedule-agenda__editor.is-visible{display:grid}.climate-schedule-agenda__editor-field{display:grid;gap:4px;min-width:0}.climate-schedule-agenda__editor-field--temp{grid-column:1 / -1}.climate-schedule-agenda__editor-field>span{color:var(--secondary-text-color);font-size:10px;font-weight:700}.climate-schedule-agenda__editor-field input{appearance:none;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);border:0;border-radius:12px;color:var(--primary-text-color);font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;font-weight:700;min-height:38px;padding:6px 10px;width:100%}.climate-schedule-agenda__editor-remove{align-items:center;appearance:none;align-self:end;background:color-mix(in srgb,var(--error-color, #db4437) 14%,transparent);border:0;border-radius:999px;color:var(--error-color, #db4437);cursor:pointer;display:inline-flex;height:38px;justify-content:center;margin:0;padding:0;width:38px}.climate-schedule-agenda__editor-remove ha-icon{--mdc-icon-size: 18px}.climate-schedule-expanded__actions{border-top:1px solid color-mix(in srgb,var(--primary-text-color) 6%,transparent);display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding-top:12px}.climate-schedule-expanded__btn{appearance:none;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:0;border-radius:999px;color:var(--primary-text-color);cursor:pointer;font:inherit;font-size:13px;font-weight:700;min-height:40px;padding:0 18px;transition:background 150ms ease,transform 150ms ease,box-shadow 150ms ease}.climate-schedule-expanded__btn:hover:not(:disabled){background:color-mix(in srgb,var(--primary-text-color) 13%,transparent)}.climate-schedule-expanded__btn:disabled{cursor:default;opacity:0.5}.climate-schedule-expanded__btn--primary{background:var(--climate-schedule-accent);box-shadow:0 8px 20px color-mix(in srgb,var(--climate-schedule-accent) 34%,transparent);color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.16)}.climate-schedule-expanded__btn--primary:hover:not(:disabled){background:color-mix(in srgb,var(--climate-schedule-accent) 88%,#ffffff)}@media(max-width:640px){.climate-schedule-expanded__panel{border-radius:14px;max-height:94vh;max-height:94dvh;max-width:min(calc(100vw - 16px),920px);left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 16px),920px)}.climate-schedule-agenda__row-head{grid-template-columns:minmax(64px,80px) minmax(0,1fr)}}';
 
   // src/cards/climate/climate-static-0.css
   var climate_static_0_default = "@keyframes climate-card-button-bounce{0%{transform:scale(1)}45%{transform:scale(1.1)}72%{transform:scale(1.03)}100%{transform:scale(1)}}@keyframes climate-card-fade-up{0%{opacity:0;transform:translateY(14px) scale(0.965)}100%{opacity:1;transform:translateY(0) scale(1)}}@keyframes climate-card-dial-bloom{0%{opacity:0;transform:translateZ(0) scale(0.95);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 2%,transparent),0 10px 24px rgba(0,0,0,0.08)}55%{opacity:1;transform:translateZ(0) scale(1.015);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 6%,transparent),0 22px 42px rgba(0,0,0,0.16)}100%{opacity:1;transform:translateZ(0) scale(1);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 5%,transparent),0 18px 38px rgba(0,0,0,0.16)}}@keyframes climate-card-dial-center-bloom{0%{opacity:0;transform:scale(0.96)}100%{opacity:1;transform:scale(1)}}@keyframes climate-card-dial-thumb-pop{0%{transform:translate(-50%,-50%) scale(1)}48%{transform:translate(-50%,-50%) scale(1.24)}72%{transform:translate(-50%,-50%) scale(1.09)}100%{transform:translate(-50%,-50%) scale(1.15)}}";
@@ -1211,18 +1211,18 @@ ${weekdayYaml}
   function getClimateDialCenterInsetCss(modeDialButtonCount, tightLayout, compactLayout) {
     const pick = (tightStr, compactStr, regularStr) => tightLayout ? tightStr : compactLayout ? compactStr : regularStr;
     if (modeDialButtonCount === 5 || modeDialButtonCount === 6) {
-      return pick("22% 12.5% 16.5% 12.5%", "23% 14% 17% 14%", "24% 14% 17.5% 14%");
+      return pick("19% 15.5% 19.5% 15.5%", "19.5% 16% 20% 16%", "20% 16% 20.5% 16%");
     }
     if (modeDialButtonCount >= 7) {
-      return pick("24% 12% 12% 12%", "25% 13.5% 13% 13.5%", "26% 14% 13.5% 14%");
+      return pick("18.5% 15% 16.5% 15%", "19% 15.5% 17% 15.5%", "19.5% 15.5% 17.5% 15.5%");
     }
     if (modeDialButtonCount === 4) {
-      return pick("24% 13.5% 15.5% 13.5%", "25% 15% 16.5% 15%", "26% 14.5% 17% 14.5%");
+      return pick("19.5% 16.5% 20% 16.5%", "20% 16.5% 20.5% 16.5%", "20% 17% 21% 17%");
     }
     if (modeDialButtonCount === 3) {
-      return pick("24% 14% 16% 14%", "25% 15% 17% 15%", "26% 15% 17.5% 15%");
+      return pick("20% 17% 21.5% 17%", "20% 17.5% 22% 17.5%", "20% 17.5% 22.5% 17.5%");
     }
-    return pick("22% 14% 16% 14%", "22% 15.5% 17% 15.5%", "21% 15% 18% 15%");
+    return pick("20% 16% 20% 16%", "20% 16.5% 20.5% 16.5%", "20% 16.5% 21% 16.5%");
   }
   function getDialValueFromPoint(dial, clientX, clientY, range, step, fallbackValue = null, geometry = null) {
     const rect = geometry || dial.getBoundingClientRect();
@@ -1608,6 +1608,7 @@ ${weekdayYaml}
       setConfig(config) {
         this._resetContext();
         const prevEntity = this._config?.entity;
+        this._explicitShowCurrentTempChip = isObject(config) && config.show_current_temperature_chip === true;
         this._config = normalizeConfig(config || {});
         window.NodaliaUtils?.applyDefaultConfigNameFromEntity?.(this._config, this._hass);
         if (prevEntity && prevEntity !== this._config.entity) {
@@ -4820,9 +4821,14 @@ ${weekdayYaml}
           aria-label="${escapeHtml(title)}"
         >
           <div class="climate-schedule-expanded__toolbar">
-            <div class="climate-schedule-expanded__toolbar-copy">
-              <div class="climate-schedule-expanded__title">${escapeHtml(title)}</div>
-              <div class="climate-schedule-expanded__hint">${escapeHtml(hint)}</div>
+            <div class="climate-schedule-expanded__toolbar-lead">
+              <span class="climate-schedule-expanded__toolbar-icon" aria-hidden="true">
+                <ha-icon icon="mdi:calendar-clock"></ha-icon>
+              </span>
+              <div class="climate-schedule-expanded__toolbar-copy">
+                <div class="climate-schedule-expanded__title">${escapeHtml(title)}</div>
+                <div class="climate-schedule-expanded__hint">${escapeHtml(hint)}</div>
+              </div>
             </div>
             <button
               type="button"
@@ -4836,13 +4842,13 @@ ${weekdayYaml}
           </div>
           ${this._renderScheduleComposerErrorHtml()}
           <label class="climate-schedule-expanded__enabled">
+            <span class="climate-schedule-expanded__enabled-label">${escapeHtml(enabledLabel)}</span>
             <input
               type="checkbox"
               ${schedule.enabled ? "checked" : ""}
               data-climate-schedule-field="enabled"
             />
             <span class="climate-schedule-expanded__enabled-switch" aria-hidden="true"></span>
-            <span>${escapeHtml(enabledLabel)}</span>
           </label>
           <div class="climate-schedule-agenda">
             ${agendaRows}
@@ -5055,11 +5061,11 @@ ${weekdayYaml}
           Math.min(parseSizeToPixels(styles.step_control.size, 50), tightLayout ? 42 : compactLayout ? 46 : 50)
         );
         const modeControlSize = Math.max(
-          32,
-          Math.min(parseSizeToPixels(styles.control.size, 42) - 4, tightLayout ? 34 : compactLayout ? 36 : 38)
+          26,
+          Math.min(parseSizeToPixels(styles.control.size, 42) - 10, tightLayout ? 28 : compactLayout ? 29 : 30)
         );
-        const modeControlRenderPx = modeDialButtonCount >= 8 ? Math.max(24, Math.round(modeControlSize - 9)) : modeDialButtonCount >= 5 ? Math.max(28, Math.round(modeControlSize - 6)) : modeControlSize;
-        const modeDialButtonGap = modeDialButtonCount >= 8 ? "3px" : modeDialButtonCount >= 7 ? "4px" : modeDialButtonCount >= 5 ? tightLayout ? "4px" : "5px" : tightLayout ? "8px" : "10px";
+        const modeControlRenderPx = modeDialButtonCount >= 8 ? Math.max(22, Math.round(modeControlSize - 7)) : modeDialButtonCount >= 5 ? Math.max(25, Math.round(modeControlSize - 4)) : modeControlSize;
+        const modeDialButtonGap = modeDialButtonCount >= 8 ? "3px" : modeDialButtonCount >= 7 ? "4px" : modeDialButtonCount >= 5 ? tightLayout ? "4px" : "5px" : tightLayout ? "5px" : "6px";
         const interBlockGapPx = showStepControls ? tightLayout ? 16 : compactLayout ? 18 : 20 : tightLayout ? 10 : compactLayout ? 12 : 14;
         const showScheduleButton = config.show_schedule_button !== false;
         const showEngineOverride = this._engineOverride?.available === true && showScheduleButton;
@@ -5079,12 +5085,12 @@ ${weekdayYaml}
             cardPaddingY * 2 + effectiveIconSizePx + dialSizePx + overrideBlockPx + (showStepControls ? stepControlSize : 0) + interBlockGapPx
           )
         );
-        const dialCenterGridGap = modeDialButtonCount >= 5 ? tightLayout ? "6px" : compactLayout ? "7px" : "8px" : modeDialButtonCount >= 3 ? tightLayout ? "8px" : compactLayout ? "9px" : "11px" : tightLayout ? "10px" : compactLayout ? "12px" : "15px";
+        const dialCenterGridGap = modeDialButtonCount >= 5 ? tightLayout ? "5px" : compactLayout ? "6px" : "6px" : modeDialButtonCount >= 3 ? tightLayout ? "6px" : compactLayout ? "7px" : "8px" : tightLayout ? "8px" : compactLayout ? "10px" : "12px";
         const dialCenterInsetCss = getClimateDialCenterInsetCss(modeDialButtonCount, tightLayout, compactLayout);
-        const dialCenterAlignContent = modeDialButtonCount >= 3 ? "start" : "center";
-        const stackedModeControlsGap = modeDialButtonCount >= 5 ? tightLayout ? "6px" : compactLayout ? "6px" : "7px" : tightLayout ? "7px" : "9px";
-        const targetUnitTopEm = modeDialButtonCount >= 3 ? "0.44em" : "0.14em";
-        const targetBlockPaddingTop = modeDialButtonCount >= 3 ? "0.12em" : "0";
+        const dialCenterAlignContent = modeDialButtonCount >= 5 ? "start" : "center";
+        const stackedModeControlsGap = modeDialButtonCount >= 5 ? tightLayout ? "5px" : compactLayout ? "5px" : "6px" : tightLayout ? "6px" : "7px";
+        const targetUnitTopEm = "0.18em";
+        const targetBlockPaddingTop = "0";
         const tempSpan = Math.max(temperatureRange.max - temperatureRange.min, temperatureStep);
         const chips = [];
         let ratio;
@@ -5167,7 +5173,8 @@ ${weekdayYaml}
         if (config.show_state_chip !== false) {
           chips.push(`<div class="climate-card__chip climate-card__chip--state">${escapeHtml(this._getStateLabel(state))}</div>`);
         }
-        if (config.show_current_temperature_chip !== false && currentTemperature !== null) {
+        const currentTempShownInDial = !isCompactCardLayout && !isRangeMode && !noSetpointDial && mainTemperaturePref !== "current";
+        if (config.show_current_temperature_chip !== false && currentTemperature !== null && (!currentTempShownInDial || this._explicitShowCurrentTempChip)) {
           chips.push(`<div class="climate-card__chip">${escapeHtml(formatTemperature(currentTemperature, temperatureStep, true, hass))}</div>`);
         }
         if (config.show_humidity_chip !== false && currentHumidity !== null) {
@@ -5188,14 +5195,11 @@ ${weekdayYaml}
         const ariaDialSemanticValue = climateFinite(targetFin) ? targetFin : dialPrimaryReadoutValue;
         const ariaDialValue = !isRangeMode && !noSetpointDial && climateFinite(ariaDialSemanticValue) ? ariaDialSemanticValue : null;
         const cardBackground = isOff ? styles.card.background : `
-        linear-gradient(135deg, color-mix(in srgb, ${accentColor} 22%, transparent) 0%, color-mix(in srgb, ${accentColor} 12%, transparent) 56%, transparent 100%), ${styles.card.background}
+        linear-gradient(135deg, color-mix(in srgb, ${accentColor} 22%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 50%, transparent 100%), ${styles.card.background}
       `.trim();
         const cardBorder = styles.card.border;
         const cardShadow = isOff ? styles.card.box_shadow : `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
-        const dialSurfaceBackground = `
-      radial-gradient(circle at 24% 18%, color-mix(in srgb, ${accentColor} 14%, transparent), transparent 45%),
-      color-mix(in srgb, var(--primary-text-color) 4%, ${styles.dial.background})
-    `.trim();
+        const dialSurfaceBackground = styles.dial.background !== DEFAULT_CONFIG.styles.dial.background ? styles.dial.background : `radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--primary-text-color) 4%, transparent), transparent 72%)`;
         const dialTrackColor = `color-mix(in srgb, ${styles.dial.track_color} 52%, var(--primary-text-color) 48%)`;
         const dialHeatStroke = String(styles.dial.heat_color || "#f59f42").trim();
         const dialCoolStroke = String(styles.dial.cool_color || "#71c0ff").trim();
@@ -5269,6 +5273,7 @@ ${weekdayYaml}
           <span class="climate-card__compact-slider-shell">
             <span class="climate-card__compact-slider-track" aria-hidden="true"></span>
             <input type="range" min="${temperatureRange.min}" max="${temperatureRange.max}" step="${temperatureStep}" value="${value}" data-climate-compact-field="${escapeHtml(field)}" aria-label="${escapeHtml(label)}" />
+            <span class="climate-card__compact-slider-thumb" aria-hidden="true"></span>
           </span>
           <strong data-climate-compact-value>${escapeHtml(formatTemperature(value, temperatureStep, true, hass))}</strong>
         </label>`;
@@ -5348,7 +5353,7 @@ ${weekdayYaml}
         }
 
         .climate-card::before {
-          background: ${isOff ? "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent), rgba(255, 255, 255, 0))" : `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 28%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0))`};
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -5357,9 +5362,10 @@ ${weekdayYaml}
         }
 
         .climate-card::after {
-          background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 28%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 54%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, transparent 68%);
+          background: ${isCompactCardLayout ? `radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 34%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 36%, transparent 66%),
+              radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
+              linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 68%)` : `radial-gradient(circle at 16% 14%, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 52%),
+              radial-gradient(ellipse 80% 65% at 86% 104%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 64%)`};
           content: "";
           inset: 0;
           opacity: ${isOff ? "0" : "1"};
@@ -5512,13 +5518,14 @@ ${weekdayYaml}
         .climate-card__chip {
           align-items: center;
           backdrop-filter: blur(18px);
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           color: var(--primary-text-color);
           display: inline-flex;
           font-size: ${effectiveChipFontSize};
+          font-variant-numeric: tabular-nums;
           font-weight: 700;
           height: ${effectiveChipHeight};
           max-width: 100%;
@@ -5550,10 +5557,9 @@ ${weekdayYaml}
           background: var(--compact-slider-color, ${accentColor});
           border-radius: inherit;
           content: "";
-          inset: 0;
+          inset: 0 auto 0 0;
           position: absolute;
-          transform: scaleX(var(--compact-progress, 0));
-          transform-origin: left center;
+          width: calc(28px + ((100% - 28px) * var(--compact-progress, 0)));
         }
         .climate-card__compact-slider input {
           appearance: none;
@@ -5848,11 +5854,9 @@ ${weekdayYaml}
           -webkit-backdrop-filter: blur(18px);
           backdrop-filter: blur(18px);
           background: ${dialSurfaceBackground};
-          border: 1px solid color-mix(in srgb, ${accentColor} 10%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+          border: 0;
           border-radius: 50%;
-          box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent),
-            0 18px 38px rgba(0, 0, 0, 0.16);
+          box-shadow: none;
           box-sizing: border-box;
           cursor: ${supportsTargetTemperature && !isRangeMode ? "grab" : "default"};
           flex-shrink: 0;
@@ -6219,11 +6223,11 @@ ${weekdayYaml}
         }
 
         .climate-card__divider {
-          background: color-mix(in srgb, var(--primary-text-color) 18%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
           border-radius: 999px;
           height: 1px;
           pointer-events: none;
-          width: clamp(84px, 72%, 148px);
+          width: clamp(56px, 50%, 96px);
         }
 
         .climate-card__dial-meta {
@@ -6359,10 +6363,15 @@ ${weekdayYaml}
         }
 
         .climate-card__steps {
-          display: flex;
+          align-items: center;
+          align-self: center;
+          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          border-radius: 999px;
+          display: inline-flex;
           flex: 0 0 auto;
-          gap: ${tightLayout ? "10px" : compactLayout ? "12px" : "14px"};
+          gap: ${tightLayout ? "8px" : compactLayout ? "10px" : "12px"};
           justify-content: center;
+          padding: 5px;
         }
 
         .climate-card__hero--entering {

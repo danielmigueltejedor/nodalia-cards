@@ -2678,8 +2678,8 @@ class NodaliaVacuumCard extends HTMLElement {
 
         ha-card::before {
           background: ${isTintedState
-            ? `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 22%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0))`
-            : "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent), rgba(255, 255, 255, 0))"};
+            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)"
+            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)"};
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2689,8 +2689,9 @@ class NodaliaVacuumCard extends HTMLElement {
 
         ha-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 34%, transparent) 0%, color-mix(in srgb, ${accentColor} 15%, transparent) 36%, transparent 66%),
+            radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
+            linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, color-mix(in srgb, ${accentColor} 5%, transparent) 48%, transparent 82%);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -2879,13 +2880,14 @@ class NodaliaVacuumCard extends HTMLElement {
         .vacuum-card__chip {
           align-items: center;
           backdrop-filter: blur(18px);
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           color: var(--secondary-text-color);
           display: inline-flex;
           font-size: ${styles.chip_font_size};
+          font-variant-numeric: tabular-nums;
           font-weight: 700;
           height: ${styles.chip_height};
           max-width: 100%;
@@ -2936,10 +2938,17 @@ class NodaliaVacuumCard extends HTMLElement {
         }
 
         .vacuum-card__controls {
-          display: flex;
+          align-items: center;
+          background: transparent;
+          border-radius: 999px;
+          display: inline-flex;
           flex-wrap: wrap;
           gap: 10px;
           justify-content: center;
+          justify-self: center;
+          margin: 0 auto;
+          padding: 0;
+          width: fit-content;
         }
 
         .vacuum-card--compact .vacuum-card__controls {
@@ -2985,12 +2994,13 @@ class NodaliaVacuumCard extends HTMLElement {
         }
 
         .vacuum-card--dense .vacuum-card__controls {
-          display: flex;
+          background: transparent;
+          display: inline-flex;
           flex-wrap: nowrap;
           gap: 10px;
           justify-content: center;
-          padding-block: 0;
-          width: 100%;
+          padding: 0;
+          width: fit-content;
         }
 
         .vacuum-card--dense .vacuum-card__control {
@@ -3022,13 +3032,20 @@ class NodaliaVacuumCard extends HTMLElement {
         }
 
         .vacuum-card__control {
+          -webkit-backdrop-filter: blur(18px);
           -webkit-tap-highlight-color: transparent;
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border: 0;
           border-radius: 999px;
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0, 0, 0, 0.16);
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 8px 18px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
@@ -3043,12 +3060,22 @@ class NodaliaVacuumCard extends HTMLElement {
           place-content: center;
           place-items: center;
           position: relative;
+          transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
           width: ${styles.control.size};
         }
 
+        .vacuum-card__control:hover {
+          transform: translateY(-1px);
+        }
+
         .vacuum-card__control--active {
-          background: color-mix(in srgb, ${accentColor} 18%, ${styles.control.accent_background});
-          border-color: color-mix(in srgb, ${accentColor} 48%, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color: ${styles.control.accent_color};
         }
 

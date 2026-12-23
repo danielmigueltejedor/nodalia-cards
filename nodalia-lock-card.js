@@ -63,7 +63,7 @@
   }
 
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.1";
+  var CARD_VERSION = "3.1.0-alpha.2";
 
   // src/cards/lock/lock-config.ts
   var CARD_TAG = "nodalia-lock-card";
@@ -433,12 +433,15 @@
           }
           ha-card::before {
             content:""; position:absolute; inset:0; pointer-events:none;
-            background:linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent), transparent);
+            background:linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
           }
           ha-card > * { position:relative; z-index:1; }
           ha-card::after {
             content:""; position:absolute; inset:0; pointer-events:none; opacity:0;
-            background:linear-gradient(135deg, color-mix(in srgb, var(--lock-accent) 18%, var(--lock-surface)), color-mix(in srgb, var(--lock-accent) 10%, var(--lock-surface)) 52%, var(--lock-surface));
+            background:
+              radial-gradient(circle at 16% 20%, color-mix(in srgb, var(--lock-accent) 34%, transparent) 0%, color-mix(in srgb, var(--lock-accent) 14%, transparent) 36%, transparent 66%),
+              radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, var(--lock-accent) 14%, transparent) 0%, transparent 66%),
+              linear-gradient(135deg, color-mix(in srgb, var(--lock-accent) 20%, transparent), color-mix(in srgb, var(--lock-accent) 8%, transparent) 54%, transparent);
             transition:opacity 220ms ease;
           }
           ha-card.is-locked::after { opacity:1; }
@@ -466,26 +469,32 @@
           .state {
             display:inline-flex; align-items:center; min-height:22px; padding:0 9px; margin-top:6px;
             border-radius:${styles.chip_border_radius}; font-size:${styles.chip_font_size}; font-weight:600; line-height:1;
-            background:color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-            border:1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+            background:color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+            border:0;
             color:var(--secondary-text-color, #aeb6c5);
           }
           .slider {
             --progress:0; height:calc(var(--lock-handle-size) + 10px); position:relative;
-            border-radius:999px; background:color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-            border:1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-            box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+            border-radius:999px; background:color-mix(in srgb, var(--primary-text-color) 6.5%, transparent);
+            border:0;
+            box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
             user-select:none;
           }
           .track-label { position:absolute; inset:0; display:grid; place-items:center; padding-left:calc(var(--lock-handle-size) + 6px); font-size:12px; font-weight:600; pointer-events:none; }
           .handle {
+            -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
             position:absolute; left:calc(4px + (100% - var(--lock-handle-size) - 8px) * var(--progress)); top:4px;
             width:var(--lock-handle-size); height:var(--lock-handle-size); border-radius:999px;
             display:grid; place-items:center;
-            background:${styles.control.background};
+            background:
+              radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 8%, transparent), transparent 60%),
+              ${styles.control.background};
             color:var(--primary-text-color);
-            border:1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-            box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0,0,0,.16);
+            border:0;
+            box-shadow:
+              inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 12%, transparent),
+              inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+              0 8px 18px rgba(0, 0, 0, 0.16);
             touch-action:none; cursor:grab; transition:left 160ms ease;
           }
           .handle ha-icon { --mdc-icon-size:20px; width:20px; height:20px; }
@@ -493,10 +502,17 @@
           [aria-disabled=true] { opacity:.5; }
           [aria-disabled=true] .handle { cursor:default; }
           button {
-            min-height:44px; border:1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-            border-radius:999px; background:color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-            color:var(--primary-text-color); font:inherit; font-size:12px; font-weight:600; cursor:pointer;
-            box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+            -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+            min-height:44px; border:0;
+            border-radius:999px;
+            background:
+              radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+              color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+            color:var(--primary-text-color); font:inherit; font-size:12px; font-weight:700; cursor:pointer;
+            box-shadow:
+              inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+              inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+              0 8px 18px rgba(0, 0, 0, 0.14);
           }
           button:disabled { opacity:.5; cursor:default; }
           .help { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

@@ -1071,7 +1071,7 @@
   }
 
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.1";
+  var CARD_VERSION = "3.1.0-alpha.2";
 
   // src/cards/camera/camera-constants.ts
   var CARD_TAG = "nodalia-camera-card";
@@ -1797,7 +1797,7 @@
   var card_focus_default = "[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}";
 
   // src/cards/camera/camera-expanded.css
-  var camera_expanded_default = ".camera-card__expanded{display:none;inset:0;position:fixed;z-index:2147483001}.camera-card__expanded.is-open{display:block}.camera-card__expanded-backdrop{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);background:rgba(8,10,16,0.62);border:0;cursor:pointer;height:100%;inset:0;margin:0;padding:0;position:absolute;width:100%}.camera-card__expanded-panel{background:var(--ha-card-background, #181b22);border:0;border-radius:28px;box-shadow:0 28px 70px rgba(0,0,0,0.45),inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);display:grid;gap:14px;inset:auto;left:50%;max-height:min(90vh,920px);max-width:min(96vw,1080px);overflow:auto;padding:18px;position:absolute;top:50%;transform:translate(-50%,-50%);width:min(96vw,1080px)}.camera-card__expanded-toolbar{align-items:center;display:flex;gap:12px;justify-content:space-between;padding-inline:4px}.camera-card__expanded-title{font-size:16px;font-weight:700;letter-spacing:-0.015em;min-width:0}.camera-card__expanded-close{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 9%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:var(--primary-text-color);cursor:pointer;display:inline-flex;height:36px;justify-content:center;width:36px}.camera-card__expanded-stage{aspect-ratio:16 / 9;background:#0b0e14;border-radius:20px;overflow:hidden;position:relative}.camera-card__expanded-poster,.camera-card__expanded-stream,.camera-card__expanded-stream-frame{inset:0;position:absolute}.camera-card__expanded-poster{height:100%;object-fit:contain;width:100%}.camera-card__expanded-stream,.camera-card__expanded-stream>*,.camera-card__expanded-stream-frame{border:0;display:block;height:100%;width:100%}.camera-card__expanded-stream ha-camera-stream{background:#000;object-fit:contain}.camera-card__stream-status{align-items:center;backdrop-filter:blur(14px);background:rgba(12,16,24,0.68);border:0;border-radius:999px;bottom:14px;color:#fff;display:inline-flex;font-size:12px;font-weight:650;gap:7px;left:14px;max-width:calc(100% - 28px);padding:7px 12px;position:absolute;z-index:2}.camera-card__stream-status[hidden]{display:none}.camera-card__stream-indicator{display:grid;flex:0 0 auto;height:17px;place-items:center;width:17px}.camera-card__stream-spinner{animation:camera-card-stream-spin 760ms linear infinite;background:conic-gradient(from 0deg,transparent 0 62%,currentColor 84% 100%);border-radius:50%;height:16px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);transform-origin:50% 50%;width:16px}.camera-card__stream-indicator ha-icon{height:17px;width:17px}.camera-card__stream-indicator ha-icon[hidden],.camera-card__stream-status.is-error .camera-card__stream-spinner{display:none}.camera-card__stream-status.is-error .camera-card__stream-indicator ha-icon{color:var(--error-color, #db4437)}.camera-card__stream-status [data-camera-stream-status-label]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-card__expanded-actions{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}.camera-card__expanded-card-host,.camera-card__expanded-card-host>*{display:block;min-width:0;width:100%}@keyframes camera-card-fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes camera-card-stream-spin{to{transform:rotate(360deg)}}@media(max-width:720px){.camera-card__expanded-panel{border-radius:18px 18px 0 0;bottom:0;max-height:92vh;max-height:92dvh;top:auto;transform:translateX(-50%);width:100%}}";
+  var camera_expanded_default = ".camera-card__expanded{display:none;inset:0;position:fixed;z-index:2147483001}.camera-card__expanded.is-open{display:block}.camera-card__expanded-backdrop{-webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);background:rgba(8,10,16,0.64);border:0;cursor:pointer;height:100%;inset:0;margin:0;padding:0;position:absolute;width:100%}.camera-card__expanded-panel{background:radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--primary-color, #4da3ff) 14%,transparent) 0%,transparent 44%),var(--ha-card-background, #181b22);border:0;border-radius:30px;box-shadow:0 32px 84px rgba(0,0,0,0.5),inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 9%,transparent);display:grid;gap:16px;inset:auto;left:50%;max-height:min(90vh,920px);max-width:min(96vw,1080px);overflow:auto;padding:20px;position:absolute;top:50%;transform:translate(-50%,-50%);width:min(96vw,1080px)}.camera-card__expanded-toolbar{align-items:center;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-inline:2px}.camera-card__expanded-lead{align-items:center;display:flex;gap:12px;min-width:0}.camera-card__expanded-icon{align-items:center;background:color-mix(in srgb,var(--primary-color, #4da3ff) 18%,color-mix(in srgb,var(--primary-text-color) 6%,transparent));border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 10%,transparent);color:var(--primary-color, #4da3ff);display:inline-flex;flex:0 0 auto;height:40px;justify-content:center;width:40px}.camera-card__expanded-icon ha-icon{--mdc-icon-size: 20px}.camera-card__expanded-copy{align-items:center;display:flex;flex-wrap:wrap;gap:8px;min-width:0}.camera-card__expanded-title{font-size:18px;font-weight:800;letter-spacing:-0.025em;line-height:1.15;min-width:0}.camera-card__expanded-badge{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:999px;color:var(--secondary-text-color);display:inline-flex;font-size:11px;font-weight:700;gap:6px;line-height:1;padding:6px 10px;white-space:nowrap}.camera-card__expanded-badge.is-live{background:color-mix(in srgb,#ff4d6d 18%,transparent);color:#ff6b85}.camera-card__expanded-live-dot{background:#ff4d6d;border-radius:999px;box-shadow:0 0 8px rgba(255,77,109,0.75);display:inline-block;height:6px;width:6px}.camera-card__expanded-toolbar-right{align-items:center;display:inline-flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}.camera-card__expanded-switcher{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);border-radius:999px;display:inline-flex;gap:4px;padding:4px}.camera-card__expanded-switch{appearance:none;background:transparent;border:0;border-radius:999px;color:var(--secondary-text-color);cursor:pointer;font:inherit;font-size:12px;font-weight:700;line-height:1;min-height:30px;padding:0 12px;transition:background 150ms ease,color 150ms ease}.camera-card__expanded-switch:hover{color:var(--primary-text-color)}.camera-card__expanded-switch.is-active{background:color-mix(in srgb,var(--primary-color, #4da3ff) 22%,color-mix(in srgb,var(--primary-text-color) 8%,transparent));color:var(--primary-text-color)}.camera-card__expanded-close{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:var(--primary-text-color);cursor:pointer;display:inline-flex;height:36px;justify-content:center;transition:background 150ms ease;width:36px}.camera-card__expanded-close:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}.camera-card__expanded-stage{aspect-ratio:16 / 9;background:#0b0e14;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06),0 12px 32px rgba(0,0,0,0.28);overflow:hidden;position:relative}.camera-card__expanded-poster,.camera-card__expanded-stream,.camera-card__expanded-stream-frame{inset:0;position:absolute}.camera-card__expanded-poster{height:100%;object-fit:contain;width:100%}.camera-card__expanded-stream,.camera-card__expanded-stream>*,.camera-card__expanded-stream-frame{border:0;display:block;height:100%;width:100%}.camera-card__expanded-stream ha-camera-stream{background:#000;object-fit:contain}.camera-card__stream-status{align-items:center;backdrop-filter:blur(14px);background:rgba(12,16,24,0.68);border:0;border-radius:999px;bottom:14px;color:#fff;display:inline-flex;font-size:12px;font-weight:650;gap:7px;left:14px;max-width:calc(100% - 28px);padding:7px 12px;position:absolute;z-index:2}.camera-card__stream-status[hidden]{display:none}.camera-card__stream-indicator{display:grid;flex:0 0 auto;height:17px;place-items:center;width:17px}.camera-card__stream-spinner{animation:camera-card-stream-spin 760ms linear infinite;background:conic-gradient(from 0deg,transparent 0 62%,currentColor 84% 100%);border-radius:50%;height:16px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);transform-origin:50% 50%;width:16px}.camera-card__stream-indicator ha-icon{height:17px;width:17px}.camera-card__stream-indicator ha-icon[hidden],.camera-card__stream-status.is-error .camera-card__stream-spinner{display:none}.camera-card__stream-status.is-error .camera-card__stream-indicator ha-icon{color:var(--error-color, #db4437)}.camera-card__stream-status [data-camera-stream-status-label]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-card__expanded-actions{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}.camera-card__expanded-card-host,.camera-card__expanded-card-host>*{display:block;min-width:0;width:100%}@keyframes camera-card-fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes camera-card-stream-spin{to{transform:rotate(360deg)}}@media(max-width:720px){.camera-card__expanded-panel{border-radius:18px 18px 0 0;bottom:0;max-height:92vh;max-height:92dvh;top:auto;transform:translateX(-50%);width:100%}}";
 
   // src/shared/date-time-format.ts
   var CACHE_LIMIT = 48;
@@ -2601,6 +2601,16 @@
           this._performCameraTapAction(button.dataset.cameraEntity || this._config?.entity, button);
           return;
         }
+        if (action === "switch-expanded") {
+          event.preventDefault();
+          event.stopPropagation();
+          const nextEntity = String(button.dataset.cameraEntity || "").trim();
+          if (nextEntity && nextEntity !== this._expandedEntityId) {
+            this._triggerHaptic("selection");
+            this._openExpanded(nextEntity);
+          }
+          return;
+        }
         if (action === "close-expanded") {
           event.preventDefault();
           event.stopPropagation();
@@ -2666,10 +2676,14 @@
         const cells = cameraIds.map((entityId, index) => {
           const state = this._getState(entityId);
           const imageUrl = this._getCameraImageUrl(state, entityId);
+          const cellTitle = this._getTitle(state, entityId);
+          const cellStateLabel = index === 0 && this._config?.show_state !== false ? this._translateState(state) : "";
           const area = count === 3 ? index === 0 ? "main" : index === 1 ? "top" : "bottom" : count === 4 ? index === 0 ? "a" : index === 1 ? "b" : index === 2 ? "c" : "d" : "";
           return `
         <div class="camera-card__mosaic-cell ${area ? `camera-card__mosaic-cell--${area}` : ""}" data-camera-entity="${escapeHtml(entityId)}">
           ${this._renderPreviewMarkup(state, imageUrl, layout, entityId)}
+          ${count > 1 && cellStateLabel ? `<span class="camera-card__mosaic-live"><span class="camera-card__mosaic-live-dot" aria-hidden="true"></span>${escapeHtml(cellStateLabel)}</span>` : ""}
+          ${count > 1 && this._config?.show_name !== false ? `<span class="camera-card__mosaic-label">${escapeHtml(cellTitle)}</span>` : ""}
         </div>
       `;
         }).join("");
@@ -3097,6 +3111,17 @@
         const imageFailed = imageUrl && this._failedImageUrls.has(imageUrl);
         const showImage = Boolean(imageUrl) && !unavailable && !imageFailed;
         const title = this._getTitle(state, entityId);
+        const stateLabel = this._translateState(state);
+        const isLiveState = normalizeTextKey(state?.state) === "streaming" || normalizeTextKey(state?.state) === "recording";
+        const cameraIds = this._getCameraIds();
+        const switcherMarkup = cameraIds.length > 1 ? `<div class="camera-card__expanded-switcher" role="tablist" aria-label="${escapeHtml(title)}">
+          ${cameraIds.map((camId) => {
+          const camState = this._getState(camId);
+          const camName = this._getTitle(camState, camId);
+          const isActive = camId === entityId;
+          return `<button type="button" role="tab" aria-selected="${isActive ? "true" : "false"}" class="camera-card__expanded-switch${isActive ? " is-active" : ""}" data-camera-action="switch-expanded" data-camera-entity="${escapeHtml(camId)}">${escapeHtml(camName)}</button>`;
+        }).join("")}
+        </div>` : "";
         const streamConfig = this._getCameraStreamConfig(entityId);
         const nativeGo2rtc = streamConfig.provider === "frigate_go2rtc" || streamConfig.provider === "go2rtc";
         const iframeUrl = streamConfig.provider === "iframe" ? sanitizeIframeUrl(streamConfig.url) : "";
@@ -3106,10 +3131,19 @@
         <button type="button" class="camera-card__expanded-backdrop" data-camera-action="close-expanded" aria-label="${escapeHtml(this._cameraUi("close", "Close"))}"></button>
         <div class="camera-card__expanded-panel">
           <div class="camera-card__expanded-toolbar">
-            <div class="camera-card__expanded-title">${escapeHtml(title)}</div>
-            <button type="button" class="camera-card__expanded-close" data-camera-action="close-expanded" aria-label="${escapeHtml(this._cameraUi("close", "Close"))}">
-              <ha-icon icon="mdi:close"></ha-icon>
-            </button>
+            <div class="camera-card__expanded-lead">
+              <span class="camera-card__expanded-icon" aria-hidden="true"><ha-icon icon="mdi:cctv"></ha-icon></span>
+              <div class="camera-card__expanded-copy">
+                <div class="camera-card__expanded-title">${escapeHtml(title)}</div>
+                ${stateLabel ? `<span class="camera-card__expanded-badge${isLiveState ? " is-live" : ""}">${isLiveState ? `<span class="camera-card__expanded-live-dot" aria-hidden="true"></span>` : ""}${escapeHtml(stateLabel)}</span>` : ""}
+              </div>
+            </div>
+            <div class="camera-card__expanded-toolbar-right">
+              ${switcherMarkup}
+              <button type="button" class="camera-card__expanded-close" data-camera-action="close-expanded" aria-label="${escapeHtml(this._cameraUi("close", "Close"))}">
+                <ha-icon icon="mdi:close"></ha-icon>
+              </button>
+            </div>
           </div>
           <div class="camera-card__expanded-stage">
             ${showImage ? `<img class="camera-card__expanded-poster" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" data-camera-poster="true" />` : `<div class="camera-card__expanded-placeholder">
@@ -3197,7 +3231,7 @@
         const previewRadius = feedLayout ? "0" : escapeHtml(String(styles.preview?.border_radius || DEFAULT_CONFIG.styles.preview.border_radius || "18px"));
         const cardBackground = unavailable ? styles.card.background : securityLayout ? `linear-gradient(180deg, color-mix(in srgb, #ff4d6d 10%, transparent) 0%, transparent 100%), ${styles.card.background}` : styles.card.background;
         const cardBorder = styles.card.border;
-        const showHeader = config.show_name !== false || stateLabel;
+        const showHeader = !(mosaicLayout && cameraIds.length > 1) && (config.show_name !== false || Boolean(stateLabel));
         const expandedEntity = this._expandedEntityId || primaryEntity;
         const expandedState = this._getState(expandedEntity);
         const expandedImageUrl = this._getCameraImageUrl(expandedState, expandedEntity);
@@ -3303,7 +3337,71 @@
 
         .camera-card__mosaic-cell {
           min-height: 0;
+          overflow: hidden;
           position: relative;
+        }
+
+        .camera-card__mosaic-cell .camera-card__preview-age {
+          bottom: auto;
+          left: auto;
+          right: 10px;
+          top: 10px;
+        }
+
+        .camera-card__mosaic-live {
+          align-items: center;
+          backdrop-filter: blur(12px) saturate(1.1);
+          -webkit-backdrop-filter: blur(12px) saturate(1.1);
+          background: rgba(12, 16, 24, 0.56);
+          border: 0;
+          border-radius: 999px;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 16px rgba(0, 0, 0, 0.24);
+          color: #fff;
+          display: inline-flex;
+          font-size: 11px;
+          font-weight: 650;
+          gap: 6px;
+          left: 10px;
+          line-height: 1;
+          padding: 5px 10px;
+          pointer-events: none;
+          position: absolute;
+          top: 10px;
+          white-space: nowrap;
+          z-index: 2;
+        }
+
+        .camera-card__mosaic-live-dot {
+          background: #ff4d6d;
+          border-radius: 999px;
+          box-shadow: 0 0 8px rgba(255, 77, 109, 0.72);
+          display: inline-block;
+          flex: 0 0 auto;
+          height: 6px;
+          width: 6px;
+        }
+
+        .camera-card__mosaic-label {
+          backdrop-filter: blur(12px) saturate(1.1);
+          -webkit-backdrop-filter: blur(12px) saturate(1.1);
+          background: rgba(12, 16, 24, 0.56);
+          border: 0;
+          border-radius: 999px;
+          bottom: 10px;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 16px rgba(0, 0, 0, 0.24);
+          color: #fff;
+          font-size: 11px;
+          font-weight: 650;
+          left: 10px;
+          line-height: 1;
+          max-width: calc(100% - 20px);
+          overflow: hidden;
+          padding: 5px 10px;
+          pointer-events: none;
+          position: absolute;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          z-index: 2;
         }
 
         .camera-card__mosaic-cell .camera-card__preview {
@@ -3326,6 +3424,7 @@
 
         .camera-card__image,
         .camera-card__placeholder,
+        .camera-card__expanded-placeholder,
         .camera-card__overlay,
         .camera-card__preview-open {
           inset: 0;
@@ -3361,21 +3460,21 @@
         }
 
         .camera-card__preview-age {
-          backdrop-filter: blur(10px) saturate(1.08);
-          -webkit-backdrop-filter: blur(10px) saturate(1.08);
+          backdrop-filter: blur(12px) saturate(1.08);
+          -webkit-backdrop-filter: blur(12px) saturate(1.08);
           background: rgba(0, 0, 0, 0.34);
-          border: 1px solid rgba(255, 255, 255, 0.14);
+          border: 0;
           border-radius: 999px;
           bottom: 12px;
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 20px rgba(0, 0, 0, 0.2);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 20px rgba(0, 0, 0, 0.24);
           color: #fff;
-          font-size: 12px;
-          font-weight: 600;
+          font-size: 11.5px;
+          font-weight: 650;
           left: 12px;
           line-height: 1;
           max-width: calc(100% - 24px);
           overflow: hidden;
-          padding: 5px 9px;
+          padding: 6px 10px;
           pointer-events: none;
           position: absolute;
           text-overflow: ellipsis;
@@ -3396,28 +3495,31 @@
         }
 
         .camera-card__header {
+          align-items: center;
           cursor: pointer;
-          display: grid;
-          gap: 4px;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px 10px;
+          justify-content: space-between;
           min-width: 0;
-          padding: ${feedLayout ? "12px 14px 0" : "0"};
+          padding: ${feedLayout ? "12px 16px" : "0"};
         }
 
         .camera-card__chips {
           display: flex;
           flex-wrap: wrap;
           gap: 6px;
-          padding: ${feedLayout ? "0 14px 12px" : "0"};
+          padding: ${feedLayout ? "0 16px 12px" : "0"};
         }
 
         .camera-card__chip {
           align-items: center;
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent);
           display: inline-flex;
           font-size: ${chipFontSize};
-          font-weight: 600;
+          font-weight: 650;
           line-height: 1;
           min-height: ${chipHeight};
           padding: ${chipPadding};

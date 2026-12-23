@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.1";
+  var CARD_VERSION = "3.1.0-alpha.2";
 
   // src/cards/news/news-constants.ts
   var CARD_TAG = "nodalia-news-card";
@@ -1575,7 +1575,7 @@
         class="news-card__article news-card__article--${variant}${disabledClass}"
         ${typeAttr}${tabindexAttr}${actionAttrs}${ariaLabel}
       >
-        ${variant === "hero" ? `${copyMarkup}${imageMarkup}` : `${imageMarkup}${copyMarkup}`}
+        ${imageMarkup}${copyMarkup}
       </${tag}>
     `;
       }
@@ -1884,17 +1884,30 @@
         }
 
         .news-card__carousel-btn {
+          -webkit-backdrop-filter: blur(18px);
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border: 0;
           border-radius: 999px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 6px 14px rgba(0, 0, 0, 0.13);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
           font: inherit;
           height: 34px;
           justify-content: center;
+          transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
           width: 34px;
+        }
+
+        .news-card__carousel-btn:hover:not(:disabled) {
+          transform: translateY(-1px);
         }
 
         .news-card__carousel-btn:hover:not(:disabled),
@@ -1992,19 +2005,20 @@
         }
 
         .news-card__headline--hero {
-          font-size: clamp(1.45rem, 2.8vw, 2rem);
+          font-size: clamp(1.08rem, 1.65vw, 1.32rem);
+          line-height: 1.24;
         }
 
         .news-card__article--compact .news-card__headline,
         .news-card__article--list .news-card__headline {
-          font-size: clamp(1rem, 1.8vw, 1.18rem);
+          font-size: clamp(0.98rem, 1.5vw, 1.12rem);
         }
 
         .news-card__summary {
           color: var(--secondary-text-color);
           font-family: var(--nodalia-news-body-font);
           font-size: ${styles.body_size};
-          line-height: 1.55;
+          line-height: 1.48;
           margin: 0;
         }
 
@@ -2016,7 +2030,7 @@
           font-family: var(--nodalia-news-body-font);
           font-size: ${styles.meta_size};
           gap: 6px;
-          letter-spacing: 0.02em;
+          letter-spacing: 0.01em;
         }
 
         .news-card__meta-sep {
@@ -2024,16 +2038,32 @@
         }
 
         .news-card__category {
-          background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+          background: color-mix(in srgb, var(--primary-color) 14%, transparent);
           border-radius: ${styles.chip_border_radius};
-          padding: 2px 8px;
+          color: color-mix(in srgb, var(--primary-color) 84%, var(--primary-text-color));
+          font-weight: 700;
+          padding: 3px 9px;
         }
 
         .news-card__read-more {
-          color: var(--primary-color);
+          -webkit-backdrop-filter: blur(16px);
+          align-items: center;
+          backdrop-filter: blur(16px);
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.20), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-color) 28%, transparent) 0%, color-mix(in srgb, var(--primary-color) 15%, transparent) 100%);
+          border-radius: 999px;
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.22),
+            0 6px 14px color-mix(in srgb, var(--primary-color) 16%, rgba(0, 0, 0, 0.12));
+          color: color-mix(in srgb, var(--primary-color) 88%, var(--primary-text-color));
+          display: inline-flex;
           font-family: var(--nodalia-news-body-font);
-          font-size: 0.82rem;
-          font-weight: 600;
+          font-size: 0.78rem;
+          font-weight: 700;
+          justify-self: start;
+          margin-top: 2px;
+          padding: 6px 13px;
         }
 
         .news-card__media {

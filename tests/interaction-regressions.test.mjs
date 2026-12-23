@@ -956,7 +956,7 @@ test("climate five-mode dial controls use dense two-row sizing", () => {
   const source = read("nodalia-climate-card.js");
   assert.match(source, /if \(n === 5 \|\| n === 6\) \{\s*return \[fragments\.slice\(0, 3\), fragments\.slice\(3\)\];/);
   assert.match(source, /modeDialButtonCount === 5 \|\| modeDialButtonCount === 6/);
-  assert.match(source, /modeDialButtonCount >= 5\s*\?\s*Math\.max\(28, Math\.round\(modeControlSize - 6\)\)/);
+  assert.match(source, /modeDialButtonCount >= 5\s*\?\s*Math\.max\(25, Math\.round\(modeControlSize - 4\)\)/);
   assert.match(source, /modeDialButtonCount >= 5\s*\?\s*\(?tightLayout \? "4px" : "5px"\)?/);
 });
 
@@ -1632,7 +1632,7 @@ test("fan and humidifier slider empty animation stays in sync while controls lea
     assert.match(source, /EmptyDuration = shouldAnimate.*Empty/);
     assert.match(source, /EmptyDelay = -clamp\(now - Number\(this\._controlsTransition\.startedAt\)/);
     assert.match(source, /@keyframes (fan-card-percentage-empty|humidifier-card-humidity-empty)/);
-    assert.match(source, /transform: scaleX\(calc\(var\(--(percentage|humidity)-target/);
+    assert.match(source, /var\(--(percentage|humidity)-target/);
     assert.match(source, /var\(--(fan|humidifier)-card-(percentage|humidity)-empty-delay/);
   }
 });

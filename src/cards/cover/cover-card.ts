@@ -1281,6 +1281,7 @@ class NodaliaCoverCard extends HTMLElement {
               style="--percentage:${percentage};"
               aria-label="${escapeHtml(label)}"
             />
+            <div class="fan-card__slider-thumb" aria-hidden="true"></div>
           </div>
         </div>
       </div>
@@ -1432,8 +1433,8 @@ class NodaliaCoverCard extends HTMLElement {
         }
         ha-card::before {
           background: ${isActive
-            ? `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 18%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0))`
-            : "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent), rgba(255, 255, 255, 0))"};
+            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)"
+            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)"};
           content: "";
           inset: 0;
           pointer-events: none;
@@ -1442,8 +1443,9 @@ class NodaliaCoverCard extends HTMLElement {
         }
         ha-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 34%, transparent 64%),
+            radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
+            linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, color-mix(in srgb, ${accentColor} 5%, transparent) 48%, transparent 82%);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -1539,8 +1541,8 @@ class NodaliaCoverCard extends HTMLElement {
         .fan-card__chip {
           align-items: center;
           backdrop-filter: blur(18px);
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
           color: var(--secondary-text-color);
           display: inline-flex;
@@ -1581,13 +1583,10 @@ class NodaliaCoverCard extends HTMLElement {
           -webkit-backdrop-filter: blur(18px);
           backdrop-filter: blur(18px);
           aspect-ratio: 1;
-          background:
-            radial-gradient(circle at 24% 18%, color-mix(in srgb, ${accentColor} 20%, transparent), transparent 30%),
-            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 14%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 42%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 16%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)) 0%, color-mix(in srgb, ${accentColor} 8%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)) 60%, color-mix(in srgb, var(--primary-text-color) 5%, transparent) 100%);
-          border: 1px solid color-mix(in srgb, ${accentColor} 10%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+          background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--primary-text-color) 4%, transparent), transparent 72%);
+          border: 0;
           border-radius: 50%;
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent), 0 18px 38px rgba(0, 0, 0, 0.16);
+          box-shadow: none;
           box-sizing: border-box;
           cursor: pointer;
           max-width: 100%;
@@ -1849,8 +1848,13 @@ class NodaliaCoverCard extends HTMLElement {
           justify-content: center;
         }
         .fan-card__control--active {
-          background: color-mix(in srgb, ${accentColor} 18%, ${styles.control.accent_background});
-          border-color: color-mix(in srgb, ${accentColor} 48%, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color: ${styles.control.accent_color};
         }
         .fan-card__slider-row--stack {
@@ -1867,13 +1871,20 @@ class NodaliaCoverCard extends HTMLElement {
         }
         .fan-card__control,
         .fan-card__preset {
+          -webkit-backdrop-filter: blur(18px);
           -webkit-tap-highlight-color: transparent;
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border: 0;
           border-radius: 999px;
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0, 0, 0, 0.16);
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 8px 18px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
@@ -1888,13 +1899,21 @@ class NodaliaCoverCard extends HTMLElement {
           outline: none;
           padding: 0 14px;
           transform-origin: center;
+          transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
           white-space: nowrap;
         }
+        .fan-card__control:hover,
+        .fan-card__preset:hover { transform: translateY(-1px); }
         .fan-card__control { padding: 0; width: ${styles.control.size}; }
         .fan-card__control ha-icon { --mdc-icon-size: calc(${styles.control.size} * 0.46); }
         .fan-card__preset.is-active {
-          background: ${styles.control.accent_background};
-          border-color: color-mix(in srgb, ${accentColor} 48%, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color: ${styles.control.accent_color};
         }
         .fan-card__slider-row {
@@ -1910,6 +1929,7 @@ class NodaliaCoverCard extends HTMLElement {
           grid-template-columns: minmax(0, 1fr);
         }
         .fan-card__slider-wrap {
+          --fan-card-slider-track-h: max(28px, ${styles.slider_height});
           --fan-card-slider-input-height: max(44px, calc(${styles.slider_thumb_size} + 12px));
           align-items: center;
           background: transparent;
@@ -1919,11 +1939,12 @@ class NodaliaCoverCard extends HTMLElement {
           min-height: ${styles.slider_wrap_height};
           padding: 0;
         }
-        .fan-card__slider-shell { flex: 1; min-width: 0; position: relative; }
+        .fan-card__slider-shell { flex: 1; min-width: 0; overflow: visible; position: relative; }
         .fan-card__slider-track {
-          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 9%, transparent);
           border-radius: 999px;
-          height: ${styles.slider_height};
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+          height: var(--fan-card-slider-track-h);
           left: 0;
           overflow: hidden;
           pointer-events: none;
@@ -1936,10 +1957,40 @@ class NodaliaCoverCard extends HTMLElement {
           background: ${styles.slider_color};
           border-radius: inherit;
           content: "";
-          inset: 0;
+          inset: 0 auto 0 0;
           position: absolute;
-          transform: scaleX(calc(var(--percentage, 0) / 100));
-          transform-origin: left center;
+          width: calc(
+            var(--fan-card-slider-track-h) +
+            ((100% - var(--fan-card-slider-track-h)) * (var(--percentage, 0) / 100))
+          );
+        }
+        .fan-card__slider-thumb {
+          background: linear-gradient(180deg, #ffffff 0%, #f3f5f8 100%);
+          border: 0;
+          border-radius: 999px;
+          box-shadow:
+            0 2px 8px rgba(0, 0, 0, 0.28),
+            0 0 0 1px rgba(0, 0, 0, 0.08);
+          display: block;
+          height: calc(var(--fan-card-slider-track-h) - 6px);
+          left: calc(
+            (var(--fan-card-slider-track-h) / 2) +
+            ((100% - var(--fan-card-slider-track-h)) * (var(--percentage, 0) / 100))
+          );
+          pointer-events: none;
+          position: absolute;
+          top: 50%;
+          transform: translate(-50%, -50%) scale(1);
+          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), box-shadow 180ms ease;
+          width: calc(var(--fan-card-slider-track-h) - 6px);
+          z-index: 2;
+        }
+        .fan-card__slider-shell:hover .fan-card__slider-thumb,
+        .fan-card__slider-shell.is-dragging .fan-card__slider-thumb {
+          box-shadow:
+            0 4px 12px rgba(0, 0, 0, 0.34),
+            0 0 0 2px rgba(255, 255, 255, 0.22);
+          transform: translate(-50%, -50%) scale(1.08);
         }
         .fan-card__slider {
           -webkit-appearance: none;

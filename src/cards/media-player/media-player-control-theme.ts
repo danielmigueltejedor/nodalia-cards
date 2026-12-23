@@ -107,10 +107,11 @@ export const MEDIA_CONTROL_STYLES = `
     outline-offset: 3px;
   }
   .media-player-card :is(.media-player__control, .media-player__volume-button, .media-player__chip, .media-player__collapse, .media-player__transport, .media-player__dots) {
-    background: color-mix(in srgb, var(--media-control-tint, var(--primary-text-color, #fff)) 24%, transparent);
+    background-color: color-mix(in srgb, var(--media-control-tint, var(--primary-text-color, #fff)) 24%, transparent);
+    background-image: radial-gradient(circle at 26% 18%, rgba(255, 255, 255, 0.16), transparent 60%);
     color: var(--media-control-ink, var(--primary-text-color, #fff));
-    border-color: color-mix(in srgb, var(--media-control-ink, var(--primary-text-color, #fff)) 18%, transparent);
-    box-shadow: inset 0 1px 0 #ffffff0f, 0 10px 24px #00000029;
+    border-color: transparent;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.10), 0 10px 24px rgba(0, 0, 0, 0.24);
     text-shadow: none;
   }
   .media-player-card :is(.media-player__control, .media-player__volume-button, .media-player__collapse) ha-icon {

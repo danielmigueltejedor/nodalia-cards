@@ -2984,11 +2984,19 @@ class NodaliaNotificationsCard extends HTMLElement {
         .notifications-stack-toggle,
         .notification-item__dismiss,
         .notification-item__action {
+          -webkit-backdrop-filter: blur(18px);
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 10%, var(--nodalia-user-card-bg, var(--nodalia-surface-soft)));
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, var(--nodalia-border, rgba(255, 255, 255, 0.12)));
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          border: 0;
           border-radius: 999px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 6px 14px rgba(0, 0, 0, 0.12);
           color: var(--nodalia-text, var(--primary-text-color));
           cursor: pointer;
           display: inline-flex;
@@ -2996,7 +3004,13 @@ class NodaliaNotificationsCard extends HTMLElement {
           justify-content: center;
           margin: 0;
           min-height: 24px;
-          padding: 0 9px;
+          padding: 0 10px;
+          transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+        }
+        .notifications-stack-toggle:hover,
+        .notification-item__dismiss:hover,
+        .notification-item__action:hover {
+          transform: translateY(-1px);
         }
         .notifications-list {
           align-content: start;
@@ -3013,7 +3027,8 @@ class NodaliaNotificationsCard extends HTMLElement {
           align-items: start;
           align-self: start;
           background:
-            radial-gradient(circle at 14% 18%, color-mix(in srgb, var(--notification-accent) 18%, transparent) 0%, transparent 56%),
+            radial-gradient(circle at 14% 20%, color-mix(in srgb, var(--notification-accent) 26%, transparent) 0%, color-mix(in srgb, var(--notification-accent) 10%, transparent) 36%, transparent 64%),
+            radial-gradient(ellipse 80% 70% at 88% 108%, color-mix(in srgb, var(--notification-accent) 10%, transparent) 0%, transparent 64%),
             var(--notification-surface-base);
           border: ${styles.card.border};
           border-radius: ${styles.item_radius};
@@ -3063,12 +3078,12 @@ class NodaliaNotificationsCard extends HTMLElement {
         }
         .notification-item__icon {
           align-items: center;
-          background: color-mix(in srgb, var(--notification-accent) 16%, transparent);
-          border: 1px solid color-mix(in srgb, var(--notification-accent) 22%, transparent);
+          background: color-mix(in srgb, var(--notification-accent) 18%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 10px 24px rgba(0, 0, 0, 0.12);
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent),
+            0 8px 18px rgba(0, 0, 0, 0.1);
           color: var(--notification-icon-color, var(--notification-accent));
           display: inline-flex;
           height: 44px;
@@ -3147,8 +3162,8 @@ class NodaliaNotificationsCard extends HTMLElement {
         }
         .notification-item__chip {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 10%, var(--nodalia-user-card-bg, var(--nodalia-surface-soft)));
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 10%, var(--nodalia-border, rgba(255, 255, 255, 0.12)));
+          background: color-mix(in srgb, var(--primary-text-color) 8%, var(--nodalia-user-card-bg, var(--nodalia-surface-soft)));
+          border: 0;
           border-radius: 999px;
           color: var(--nodalia-muted, var(--secondary-text-color));
           display: inline-flex;
@@ -3174,8 +3189,12 @@ class NodaliaNotificationsCard extends HTMLElement {
           padding-top: 1px;
         }
         .notification-item__action {
-          background: color-mix(in srgb, var(--notification-accent) 14%, transparent);
-          border-color: color-mix(in srgb, var(--notification-accent) 24%, transparent);
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.20), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, var(--notification-accent) 28%, transparent) 0%, color-mix(in srgb, var(--notification-accent) 15%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.22),
+            0 6px 14px color-mix(in srgb, var(--notification-accent) 16%, rgba(0, 0, 0, 0.12));
           color: var(--primary-text-color);
           font-size: 11px;
           font-weight: 700;

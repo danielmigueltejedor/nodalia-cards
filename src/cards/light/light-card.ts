@@ -2555,7 +2555,7 @@ class NodaliaLightCard extends HTMLElement {
     let activeValueChipMarkup = "";
     // Tint layered over the configured background: color-mix() would reject a gradient.
     const onCardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 52%, transparent 100%), ${styles.card.background}`;
-    const onCardShadow = `0 12px 28px rgba(0, 0, 0, 0.14)`;
+    const onCardShadow = `0 16px 38px color-mix(in srgb, ${accentColor} 26%, transparent), 0 6px 20px color-mix(in srgb, ${accentColor} 16%, rgba(0, 0, 0, 0.14))`;
     const resolvedBrightnessFill = styles.slider_color === DEFAULT_CONFIG.styles.slider_color
       ? `linear-gradient(90deg, color-mix(in srgb, ${accentColor} 78%, var(--ha-card-background, #1d212b)), ${accentColor})`
       : styles.slider_color;
@@ -2793,6 +2793,7 @@ class NodaliaLightCard extends HTMLElement {
                       style="--brightness:${brightnessPercent};"
                       aria-label="${escapeHtml(controlModeLabel("brightness"))}"
                     />
+                    <div class="light-card__slider-thumb" data-light-control="brightness" aria-hidden="true"></div>
                   </div>
                 </div>
               `
@@ -3077,8 +3078,8 @@ class NodaliaLightCard extends HTMLElement {
 
         .light-card::before {
           background: ${isOn
-            ? `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 22%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0))`
-            : "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent), rgba(255, 255, 255, 0))"};
+            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)"
+            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)"};
           content: "";
           inset: 0;
           pointer-events: none;
@@ -3088,8 +3089,9 @@ class NodaliaLightCard extends HTMLElement {
 
         .light-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 34%, transparent) 0%, color-mix(in srgb, ${accentColor} 15%, transparent) 36%, transparent 66%),
+            radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
+            linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, color-mix(in srgb, ${accentColor} 5%, transparent) 48%, transparent 82%);
           content: "";
           inset: 0;
           opacity: ${isOn ? "1" : "0"};
@@ -3173,7 +3175,7 @@ class NodaliaLightCard extends HTMLElement {
         .light-card__color-preset {
           align-items: center;
           appearance: none;
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
           cursor: pointer;
           display: inline-flex;
@@ -3187,6 +3189,7 @@ class NodaliaLightCard extends HTMLElement {
           background: ${isOn
             ? `color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent))`
             : "color-mix(in srgb, var(--primary-text-color) 6%, transparent)"};
+          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0, 0, 0, 0.16);
           color: ${lightIconColor};
           cursor: pointer;
@@ -3463,6 +3466,7 @@ class NodaliaLightCard extends HTMLElement {
         }
 
         .light-card__slider-wrap {
+          --light-card-slider-track-h: max(28px, ${styles.slider_height});
           --light-card-slider-input-height: max(44px, var(--light-card-slider-thumb-size));
           --light-card-slider-thumb-size: calc(${styles.slider_thumb_size} + 12px);
           align-items: center;
@@ -3483,7 +3487,7 @@ class NodaliaLightCard extends HTMLElement {
 
         .light-card__slider-track {
           border-radius: 999px;
-          height: max(28px, ${styles.slider_height});
+          height: var(--light-card-slider-track-h);
           left: 0;
           pointer-events: none;
           position: absolute;
@@ -3493,80 +3497,62 @@ class NodaliaLightCard extends HTMLElement {
         }
 
         .light-card__slider-thumb {
-          display: none;
+          background: linear-gradient(180deg, #ffffff 0%, #f3f5f8 100%);
+          border: 0;
+          border-radius: 999px;
+          box-shadow:
+            0 2px 8px rgba(0, 0, 0, 0.28),
+            0 0 0 1px rgba(0, 0, 0, 0.08);
+          display: block;
+          height: calc(var(--light-card-slider-track-h) - 6px);
           pointer-events: none;
           position: absolute;
           top: 50%;
           transform: translate(-50%, -50%) scale(1);
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1);
+          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), box-shadow 180ms ease;
+          width: calc(var(--light-card-slider-track-h) - 6px);
           z-index: 2;
+        }
+
+        .light-card__slider-thumb[data-light-control="brightness"] {
+          left: calc(
+            (var(--light-card-slider-track-h) / 2) +
+            ((100% - var(--light-card-slider-track-h)) * (var(--brightness, ${brightnessPercent}) / 100))
+          );
+        }
+
+        .light-card__slider-shell.is-dragging .light-card__slider-thumb,
+        .light-card__slider-shell:hover .light-card__slider-thumb {
+          box-shadow:
+            0 4px 12px rgba(0, 0, 0, 0.34),
+            0 0 0 2px rgba(255, 255, 255, 0.22);
+          transform: translate(-50%, -50%) scale(1.08);
         }
 
         .light-card__slider-thumb[data-light-control="temperature"],
         .light-card__slider-thumb[data-light-control="color"] {
-          background:
-            linear-gradient(
-              180deg,
-              rgba(255, 255, 255, 0.84) 0%,
-              rgba(255, 255, 255, 0.62) 100%
-            );
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent);
-          border-radius: 999px;
           box-shadow:
-            0 10px 24px rgba(0, 0, 0, 0.2),
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 24%, transparent);
-          display: block;
-          height: calc(${styles.slider_height} + 10px);
-          -webkit-backdrop-filter: blur(12px);
-          backdrop-filter: blur(12px);
-          width: calc(${styles.slider_thumb_size} - 4px);
-        }
-
-        .light-card__slider-shell.is-dragging .light-card__slider-thumb[data-light-control="temperature"],
-        .light-card__slider-shell.is-dragging .light-card__slider-thumb[data-light-control="color"] {
-          transform: translate(-50%, -50%) scale(1.08);
+            0 3px 10px rgba(0, 0, 0, 0.34),
+            0 0 0 2px rgba(0, 0, 0, 0.16);
         }
 
         .light-card__slider-thumb[data-light-control="temperature"] {
-          left: clamp(
-            calc((${styles.slider_thumb_size} - 4px) / 2),
-            calc(var(--temperature-progress, ${clamp(temperatureProgress, 0, 100)}) * 1%),
-            calc(100% - ((${styles.slider_thumb_size} - 4px) / 2))
+          left: calc(
+            (var(--light-card-slider-track-h) / 2) +
+            ((100% - var(--light-card-slider-track-h)) * (var(--temperature-progress, ${clamp(temperatureProgress, 0, 100)}) / 100))
           );
         }
 
         .light-card__slider-thumb[data-light-control="color"] {
-          left: clamp(
-            calc((${styles.slider_thumb_size} - 4px) / 2),
-            calc(var(--color-progress, ${clamp(colorProgress, 0, 100)}) * 1%),
-            calc(100% - ((${styles.slider_thumb_size} - 4px) / 2))
+          left: calc(
+            (var(--light-card-slider-track-h) / 2) +
+            ((100% - var(--light-card-slider-track-h)) * (var(--color-progress, ${clamp(colorProgress, 0, 100)}) / 100))
           );
         }
 
-        .light-card__slider-thumb[data-light-control="temperature"]::before,
-        .light-card__slider-thumb[data-light-control="color"]::before {
-          background: rgba(255, 255, 255, 0.95);
-          border-radius: 999px;
-          content: "";
-          height: calc(100% - 12px);
-          left: 50%;
-          position: absolute;
-          top: 6px;
-          transform: translateX(-50%);
-          width: 3px;
-        }
-
-        .light-card__slider-thumb[data-light-control="temperature"]::after,
-        .light-card__slider-thumb[data-light-control="color"]::after {
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
-          border-radius: inherit;
-          content: "";
-          inset: 0;
-          position: absolute;
-        }
-
         .light-card__slider-track[data-light-control="brightness"] {
-          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 9%, transparent);
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
           overflow: hidden;
         }
 
@@ -3574,10 +3560,12 @@ class NodaliaLightCard extends HTMLElement {
           background: ${resolvedBrightnessFill};
           border-radius: inherit;
           content: "";
-          inset: 0;
+          inset: 0 auto 0 0;
           position: absolute;
-          transform: scaleX(calc(var(--brightness, ${brightnessPercent}) / 100));
-          transform-origin: left center;
+          width: calc(
+            var(--light-card-slider-track-h) +
+            ((100% - var(--light-card-slider-track-h)) * (var(--brightness, ${brightnessPercent}) / 100))
+          );
         }
 
         .light-card__slider-shell--brightness-fill .light-card__slider-track[data-light-control="brightness"]::before {
@@ -3619,11 +3607,19 @@ class NodaliaLightCard extends HTMLElement {
         }
 
         .light-card__mode-button {
+          -webkit-backdrop-filter: blur(18px);
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border: 0;
           border-radius: 999px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 8px 18px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
@@ -3635,8 +3631,12 @@ class NodaliaLightCard extends HTMLElement {
           position: relative;
           transform: scale(1);
           transform-origin: center;
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1);
+          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), background 160ms ease, box-shadow 160ms ease;
           width: ${styles.control.size};
+        }
+
+        .light-card__mode-button:hover:not(:disabled) {
+          transform: translateY(-1px);
         }
 
         .light-card__mode-button ha-icon {
@@ -3753,19 +3753,41 @@ class NodaliaLightCard extends HTMLElement {
 
         .light-card__brightness-preset,
         .light-card__temperature-preset {
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          -webkit-backdrop-filter: blur(18px);
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border: 0;
+          border-radius: 999px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 6px 16px rgba(0, 0, 0, 0.13);
           color: var(--primary-text-color);
           font: inherit;
           font-size: 12px;
           font-weight: 700;
           height: 34px;
-          min-width: 46px;
-          padding: 0 12px;
+          min-width: 48px;
+          padding: 0 13px;
+          transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+        }
+
+        .light-card__brightness-preset:hover,
+        .light-card__temperature-preset:hover {
+          transform: translateY(-1px);
         }
 
         .light-card__brightness-preset.is-active,
         .light-card__temperature-preset.is-active {
-          background: ${styles.control.accent_background};
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            0 8px 20px color-mix(in srgb, ${accentColor} 20%, rgba(0, 0, 0, 0.14));
           color: ${styles.control.accent_color};
         }
 
@@ -3837,16 +3859,19 @@ class NodaliaLightCard extends HTMLElement {
 
         @keyframes light-card-brightness-fill {
           0% {
-            transform: scaleX(0.01);
+            width: var(--light-card-slider-track-h);
           }
           100% {
-            transform: scaleX(calc(var(--brightness-target, var(--brightness, ${brightnessPercent})) / 100));
+            width: calc(
+              var(--light-card-slider-track-h) +
+              ((100% - var(--light-card-slider-track-h)) * (var(--brightness-target, var(--brightness, ${brightnessPercent})) / 100))
+            );
           }
         }
 
         @keyframes light-card-brightness-empty {
           100% {
-            transform: scaleX(0.01);
+            width: var(--light-card-slider-track-h);
           }
         }
 

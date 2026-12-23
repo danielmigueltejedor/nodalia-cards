@@ -147,3 +147,168 @@ test("3.1.0 room summary organizes quick controls with climate stepper and live 
   await expect(card.locator('[data-room-action="quick:covers_close"] .room-hub__context-badge')).toHaveText("60%");
   expect(await page.evaluate(() => window.bundleErrors)).toEqual([]);
 });
+
+test("3.1.0 device sliders render visible circular tactile thumbs across light, fan, humidifier, cover, and compact climate", async ({ page }) => {
+  await page.goto("/tests/fixtures/browser.html");
+  await page.waitForFunction(() =>
+    customElements.get("nodalia-light-card")
+    && customElements.get("nodalia-fan-card")
+    && customElements.get("nodalia-humidifier-card")
+    && customElements.get("nodalia-cover-card")
+    && customElements.get("nodalia-climate-card"),
+  );
+
+  await page.evaluate(() => {
+    const fixture = document.querySelector("#fixture");
+    fixture.style.width = "380px";
+    const hass = window.makeHass({
+      "light.living": { state: "on", attributes: { friendly_name: "Salon", brightness: 180, supported_color_modes: ["brightness"] } },
+      "fan.bedroom": { state: "on", attributes: { friendly_name: "Ventilador", percentage: 60, supported_features: 1 } },
+      "humidifier.bedroom": { state: "on", attributes: { friendly_name: "Humidificador", humidity: 50, min_humidity: 30, max_humidity: 80 } },
+      "cover.living": { state: "open", attributes: { friendly_name: "Persiana", current_position: 65, supported_features: 15 } },
+      "climate.living": { state: "heat", attributes: { friendly_name: "Termostato", temperature: 21.5, current_temperature: 20.5, min_temp: 16, max_temp: 28, hvac_modes: ["off", "heat", "cool"], supported_features: 1 } },
+    });
+    const specs = [
+      ["nodalia-light-card", { entity: "light.living", animations: { enabled: false } }, ".light-card__slider-thumb[data-light-control='brightness']"],
+      ["nodalia-fan-card", { entity: "fan.bedroom", animations: { enabled: false } }, ".fan-card__slider-thumb"],
+      ["nodalia-humidifier-card", { entity: "humidifier.bedroom", animations: { enabled: false } }, ".humidifier-card__slider-thumb"],
+      ["nodalia-cover-card", { entity: "cover.living", animations: { enabled: false } }, ".fan-card__slider-thumb"],
+      ["nodalia-climate-card", { entity: "climate.living", layout: "compact", animations: { enabled: false } }, ".climate-card__compact-slider-thumb"],
+    ];
+    for (const [tag, cfg, selector] of specs) {
+      const card = document.createElement(tag);
+      card.dataset.thumbSelector = selector;
+      card.setConfig(cfg);
+      card.hass = hass;
+      fixture.append(card);
+    }
+  });
+
+  const metrics = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("#fixture > *")).map((card) => {
+      const thumb = card.shadowRoot?.querySelector(card.dataset.thumbSelector);
+      const rect = thumb?.getBoundingClientRect();
+      const style = thumb ? getComputedStyle(thumb) : null;
+      return {
+        tag: card.tagName.toLowerCase(),
+        display: style?.display,
+        width: rect?.width ?? 0,
+        height: rect?.height ?? 0,
+        radius: style?.borderRadius,
+      };
+    }),
+  );
+
+  for (const item of metrics) {
+    expect(item.display, item.tag).toBe("block");
+    expect(item.width, item.tag).toBeGreaterThanOrEqual(18);
+    expect(Math.abs(item.width - item.height), item.tag).toBeLessThanOrEqual(0.5);
+    expect(item.radius, item.tag).toBe("999px");
+  }
+  expect(await page.evaluate(() => window.bundleErrors)).toEqual([]);
+});
+
+test("3.1.0 climate dial mode buttons stay inside the inner dial circle without touching the arc", async ({ page }) => {
+  await page.goto("/tests/fixtures/browser.html");
+  await page.waitForFunction(() => customElements.get("nodalia-climate-card"));
+
+  await page.evaluate(() => {
+    const fixture = document.querySelector("#fixture");
+    fixture.style.width = "380px";
+    const card = document.createElement("nodalia-climate-card");
+    card.setConfig({
+      entity: "climate.living",
+      animations: { enabled: false },
+    });
+    card.hass = window.makeHass({
+      "climate.living": {
+        state: "heat",
+        attributes: {
+          friendly_name: "Termostato",
+          hvac_modes: ["off", "heat", "cool", "auto"],
+          hvac_action: "heating",
+          temperature: 21.5,
+          current_temperature: 20.5,
+          min_temp: 16,
+          max_temp: 28,
+          supported_features: 1,
+        },
+      },
+    });
+    fixture.append(card);
+  });
+
+  const geometry = await page.locator("nodalia-climate-card").evaluate((host) => {
+    const root = host.shadowRoot;
+    const dial = root.querySelector(".climate-card__dial");
+    const dialRect = dial.getBoundingClientRect();
+    const cx = dialRect.left + (dialRect.width / 2);
+    const cy = dialRect.top + (dialRect.height / 2);
+    const innerRadius = dialRect.width * (101 / 280);
+    const buttons = Array.from(root.querySelectorAll(".climate-card__dial-controls .climate-card__mode-button"));
+    const maxButtonCornerDist = Math.max(
+      ...buttons.map((btn) => {
+        const r = btn.getBoundingClientRect();
+        const bx = r.left + (r.width / 2);
+        const by = r.top + (r.height / 2);
+        return Math.hypot(bx - cx, by - cy) + (r.width / 2);
+      }),
+    );
+    const headerChips = Array.from(root.querySelectorAll(".climate-card__chip")).map(el => el.textContent?.trim());
+    return {
+      buttonCount: buttons.length,
+      innerRadius,
+      maxButtonCornerDist,
+      headerChips,
+    };
+  });
+
+  expect(geometry.buttonCount).toBeGreaterThanOrEqual(3);
+  expect(geometry.maxButtonCornerDist).toBeLessThan(geometry.innerRadius - 2);
+  expect(geometry.headerChips.some(chip => chip?.includes("20.5") || chip?.includes("20,5"))).toBe(false);
+  expect(await page.evaluate(() => window.bundleErrors)).toEqual([]);
+});
+
+test("3.1.0 graph card uses non-scaling crisp stroke and renders live endpoint indicator", async ({ page }) => {
+  await page.goto("/tests/fixtures/browser.html");
+  await page.waitForFunction(() => customElements.get("nodalia-graph-card"));
+
+  await page.evaluate(() => {
+    const fixture = document.querySelector("#fixture");
+    fixture.style.width = "380px";
+    const now = Date.now();
+    const samples = Array.from({ length: 12 }, (_, idx) => ({
+      entity_id: "sensor.temp",
+      s: String((20 + Math.sin(idx * 0.6) * 1.4).toFixed(2)),
+      state: String((20 + Math.sin(idx * 0.6) * 1.4).toFixed(2)),
+      lu: Math.floor((now - ((11 - idx) * 3600000)) / 1000),
+      last_changed: new Date(now - ((11 - idx) * 3600000)).toISOString(),
+    }));
+    const hass = window.makeHass({
+      "sensor.temp": { state: "21.4", attributes: { friendly_name: "Temperatura", unit_of_measurement: "°C" } },
+    });
+    hass.callApi = async () => [samples];
+    hass.callWS = async (msg) => {
+      if (msg?.type === "history/history_during_period") return { "sensor.temp": samples };
+      return {};
+    };
+    const card = document.createElement("nodalia-graph-card");
+    card.setConfig({ entity: "sensor.temp", animations: { enabled: false } });
+    card.hass = hass;
+    fixture.append(card);
+  });
+
+  await expect(page.locator("nodalia-graph-card").locator(".graph-card__chart-series-line")).toBeVisible();
+  const graphProps = await page.locator("nodalia-graph-card").evaluate((host) => {
+    const line = host.shadowRoot.querySelector(".graph-card__chart-series-line");
+    const liveDot = host.shadowRoot.querySelector(".graph-card__live-dot");
+    return {
+      vectorEffect: getComputedStyle(line).vectorEffect,
+      hasLiveDot: Boolean(liveDot && liveDot.getBoundingClientRect().width >= 6),
+    };
+  });
+
+  expect(graphProps.vectorEffect).toBe("non-scaling-stroke");
+  expect(graphProps.hasLiveDot).toBe(true);
+  expect(await page.evaluate(() => window.bundleErrors)).toEqual([]);
+});

@@ -4492,6 +4492,8 @@ class NodaliaMediaPlayer extends HTMLElement {
         }
 
         .media-browser-backdrop {
+          -webkit-backdrop-filter: blur(18px) saturate(1.12);
+          backdrop-filter: blur(18px) saturate(1.12);
           background: ${browserStyles.backdrop};
           inset: 0;
           position: fixed;
@@ -4507,16 +4509,16 @@ class NodaliaMediaPlayer extends HTMLElement {
           background-color: var(--ha-card-background, var(--card-background-color, #fff));
           border: ${browserStyles.border};
           border-radius: ${browserStyles.border_radius};
-          box-shadow: ${playerStyles.box_shadow}, ${browserStyles.box_shadow};
+          box-shadow: 0 30px 76px rgba(0, 0, 0, 0.4), inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent);
           display: flex;
           flex-direction: column;
-          gap: 14px;
+          gap: 16px;
           inset: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)) 12px max(16px, calc(env(safe-area-inset-bottom, 0px) + 12px)) 12px;
           isolation: isolate;
           margin: 0 auto;
           max-width: 560px;
           overflow: hidden;
-          padding: 14px;
+          padding: 20px;
           position: fixed;
           z-index: ${Number(config.layout.z_index) + 11};
         }

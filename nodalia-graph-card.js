@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.1";
+  var CARD_VERSION = "3.1.0-alpha.2";
 
   // src/cards/graph/graph-constants.ts
   var CARD_TAG = "nodalia-graph-card";
@@ -202,44 +202,6 @@
     if (typeof value === "number" && Number.isFinite(value)) return value > 1e12 ? value : value * 1e3;
     const parsed = Date.parse(String(value ?? ""));
     return Number.isFinite(parsed) ? parsed : null;
-  }
-  function validPoints(value) {
-    if (!Array.isArray(value)) return [];
-    const points = Array.from(value);
-    return points.every((point) => isObject2(point) && typeof point.x === "number" && Number.isFinite(point.x) && typeof point.y === "number" && Number.isFinite(point.y)) ? points : [];
-  }
-  function buildSmoothPath(value) {
-    const points = validPoints(value);
-    const first = points[0];
-    if (!first) return "";
-    if (points.length === 1) {
-      return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
-    }
-    let path = `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
-    for (let index = 0; index < points.length - 1; index += 1) {
-      const p0 = points[index - 1] || points[index];
-      const p1 = points[index];
-      const p2 = points[index + 1];
-      const p3 = points[index + 2] || p2;
-      if (!p0 || !p1 || !p2 || !p3) return "";
-      const cp1x = p1.x + (p2.x - p0.x) / 6;
-      const cp1y = p1.y + (p2.y - p0.y) / 6;
-      const cp2x = p2.x - (p3.x - p1.x) / 6;
-      const cp2y = p2.y - (p3.y - p1.y) / 6;
-      path += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
-    }
-    return path;
-  }
-  function buildAreaPath(value, bottomY) {
-    const points = validPoints(value);
-    if (!Array.isArray(points) || points.length === 0) {
-      return "";
-    }
-    const linePath = buildSmoothPath(points);
-    const first = points[0];
-    const last = points[points.length - 1];
-    if (!first || !last || !Number.isFinite(bottomY)) return "";
-    return `${linePath} L ${last.x.toFixed(2)} ${bottomY.toFixed(2)} L ${first.x.toFixed(2)} ${bottomY.toFixed(2)} Z`;
   }
   function buildInterpolatedSamples(value, startMs, endMs, pointsCount, fallbackValue = null) {
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs || !Number.isFinite(pointsCount) || pointsCount < 1) return [];
@@ -614,6 +576,113 @@
   var graphSeriesElement = (node) => node instanceof HTMLElement && Boolean(node.dataset.graphSeries);
   var graphSurfaceElement = (node) => node instanceof HTMLElement && node.dataset.graphSurface === "chart";
   var graphPrimaryElement = (node) => node instanceof HTMLElement && node.dataset.graphAction === "primary";
+  function buildSmoothGraphSamples(events, startMs, endMs, pointsCount, fallbackValue = null) {
+    if (!events.length || pointsCount < 2 || endMs <= startMs) {
+      return buildInterpolatedSamples(events, startMs, endMs, pointsCount, fallbackValue);
+    }
+    const spanMs = Math.max(endMs - startMs, 1);
+    const stepMs = spanMs / Math.max(pointsCount - 1, 1);
+    const buckets = Array.from({ length: pointsCount }, () => []);
+    events.forEach((event) => {
+      const clampedTs = clamp(event.ts, startMs, endMs);
+      const idx = clamp(Math.round((clampedTs - startMs) / stepMs), 0, pointsCount - 1);
+      buckets[idx]?.push(event.value);
+    });
+    const means = buckets.map(
+      (bucket) => bucket.length ? bucket.reduce((sum, v) => sum + v, 0) / bucket.length : null
+    );
+    const populatedIndices = [];
+    means.forEach((v, i) => {
+      if (v !== null && Number.isFinite(v)) populatedIndices.push(i);
+    });
+    if (!populatedIndices.length) {
+      return buildInterpolatedSamples(events, startMs, endMs, pointsCount, fallbackValue);
+    }
+    const firstIdx = populatedIndices[0] ?? 0;
+    const lastIdx = populatedIndices[populatedIndices.length - 1] ?? pointsCount - 1;
+    const firstVal = means[firstIdx] ?? (fallbackValue ?? 0);
+    const lastVal = means[lastIdx] ?? firstVal;
+    let cursor = 0;
+    return means.map((val, index) => {
+      const ts = startMs + stepMs * index;
+      if (val !== null && Number.isFinite(val)) {
+        return { ts, value: val };
+      }
+      if (index <= firstIdx) {
+        return { ts, value: firstVal };
+      }
+      if (index >= lastIdx) {
+        return { ts, value: lastVal };
+      }
+      while (cursor + 1 < populatedIndices.length && (populatedIndices[cursor + 1] ?? 0) < index) {
+        cursor += 1;
+      }
+      const leftIdx = populatedIndices[cursor] ?? firstIdx;
+      const rightIdx = populatedIndices[cursor + 1] ?? lastIdx;
+      const leftVal = means[leftIdx] ?? firstVal;
+      const rightVal = means[rightIdx] ?? lastVal;
+      const t = rightIdx > leftIdx ? (index - leftIdx) / (rightIdx - leftIdx) : 0;
+      return { ts, value: leftVal + (rightVal - leftVal) * t };
+    });
+  }
+  function buildMonotoneCubicPath(points) {
+    const n = points.length;
+    const first = points[0];
+    if (!first) return "";
+    if (n === 1) return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
+    const second = points[1];
+    if (n === 2 && second) {
+      return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)} L ${second.x.toFixed(2)} ${second.y.toFixed(2)}`;
+    }
+    const dx = [];
+    const dy = [];
+    const slopes = [];
+    for (let i = 0; i < n - 1; i += 1) {
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const segDx = Math.max(p2.x - p1.x, 1e-4);
+      const segDy = p2.y - p1.y;
+      dx.push(segDx);
+      dy.push(segDy);
+      slopes.push(segDy / segDx);
+    }
+    const tangents = new Array(n).fill(0);
+    tangents[0] = slopes[0] ?? 0;
+    tangents[n - 1] = slopes[n - 2] ?? 0;
+    for (let i = 1; i < n - 1; i += 1) {
+      const mPrev = slopes[i - 1] ?? 0;
+      const mNext = slopes[i] ?? 0;
+      if (mPrev * mNext <= 0) {
+        tangents[i] = 0;
+      } else {
+        const w1 = 2 * (dx[i] ?? 1) + (dx[i - 1] ?? 1);
+        const w2 = (dx[i] ?? 1) + 2 * (dx[i - 1] ?? 1);
+        tangents[i] = (w1 + w2) / (w1 / mPrev + w2 / mNext);
+      }
+    }
+    let path = `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
+    for (let i = 0; i < n - 1; i += 1) {
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const stepX = (dx[i] ?? 1) / 3;
+      const cp1x = p1.x + stepX;
+      const cp1y = p1.y + (tangents[i] ?? 0) * stepX;
+      const cp2x = p2.x - stepX;
+      const cp2y = p2.y - (tangents[i + 1] ?? 0) * stepX;
+      path += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    }
+    return path;
+  }
+  function buildMonotoneAreaPath(points, bottomY, rightEdgeX) {
+    if (!points.length || !Number.isFinite(bottomY)) return "";
+    const first = points[0];
+    const last = points[points.length - 1];
+    if (!first || !last) return "";
+    const linePath = buildMonotoneCubicPath(points);
+    const edgeX = typeof rightEdgeX === "number" && Number.isFinite(rightEdgeX) && rightEdgeX > last.x ? rightEdgeX : last.x;
+    const tail = edgeX > last.x ? ` L ${edgeX.toFixed(2)} ${last.y.toFixed(2)}` : "";
+    return `${linePath}${tail} L ${edgeX.toFixed(2)} ${bottomY.toFixed(2)} L ${first.x.toFixed(2)} ${bottomY.toFixed(2)} Z`;
+  }
   var _lazyNodaliaGraphCard;
   function loadNodaliaGraphCard() {
     if (_lazyNodaliaGraphCard) {
@@ -1706,7 +1775,7 @@
               events.push({ ts: nowTs, value: currentValue });
             }
           }
-          const samples = buildInterpolatedSamples(events, startMs, endMs, pointsCount, currentValue);
+          const samples = buildSmoothGraphSamples(events, startMs, endMs, pointsCount, currentValue);
           return {
             ...entry,
             unit: String(
@@ -1893,8 +1962,8 @@
         const width = 100;
         const height = 56;
         const paddingX = -5.5;
-        const paddingTop = 4;
-        const paddingBottom = 14;
+        const paddingTop = 5;
+        const paddingBottom = 13;
         const spanX = width - paddingX * 2;
         const xMin = paddingX;
         const xMax = paddingX + spanX;
@@ -1918,7 +1987,7 @@
               };
             }
             const points = entry.samples.map((sample, index) => {
-              const x = paddingX + spanX * index / Math.max(entry.samples.length - 1, 1);
+              const x = xMin + spanX * index / Math.max(entry.samples.length - 1, 1);
               const normalized = clamp((sample.value - bounds.min) / range, 0, 1);
               const y = paddingTop + (height - paddingTop - paddingBottom) * (1 - normalized);
               return { x, y };
@@ -1926,8 +1995,8 @@
             return {
               ...entry,
               points,
-              linePath: buildSmoothPath(points),
-              fillPath: buildAreaPath(points, height - paddingBottom)
+              linePath: buildMonotoneCubicPath(points),
+              fillPath: buildMonotoneAreaPath(points, height - paddingBottom)
             };
           })
         };
@@ -2182,7 +2251,7 @@
         }
 
         .graph-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, ${accentColor} 10%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)), rgba(255, 255, 255, 0));
+          background: linear-gradient(180deg, color-mix(in srgb, ${accentColor} 10%, color-mix(in srgb, #ffffff 8%, transparent)) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2192,8 +2261,9 @@
 
         .graph-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 34%, transparent 64%),
+            radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
+            linear-gradient(145deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 64%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2283,11 +2353,14 @@
           -webkit-backdrop-filter: blur(14px);
           align-items: center;
           backdrop-filter: blur(14px);
-          background: color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.22), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
+            inset 0 1px 0 rgba(255, 255, 255, 0.24),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 20%, rgba(0, 0, 0, 0.12)),
             0 10px 24px rgba(0, 0, 0, 0.16);
           color: ${iconGlyphColor};
           display: inline-flex;
@@ -2358,17 +2431,19 @@
 
         .graph-card__value-number {
           font-size: ${valueSize};
-          font-weight: 520;
+          font-variant-numeric: tabular-nums;
+          font-weight: 540;
           letter-spacing: -0.042em;
           line-height: 0.86;
           min-width: 0;
         }
 
         .graph-card__value-unit {
+          color: var(--secondary-text-color);
           font-size: ${unitSize};
-          font-weight: 560;
+          font-weight: 600;
           line-height: 0.92;
-          opacity: 0.9;
+          opacity: 0.88;
           padding-top: 1px;
         }
 
@@ -2394,12 +2469,14 @@
           align-items: center;
           backdrop-filter: blur(12px);
           background:
-            linear-gradient(135deg, color-mix(in srgb, var(--legend-color) 10%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), color-mix(in srgb, var(--primary-text-color) 4%, transparent));
-          border: 1px solid color-mix(in srgb, var(--legend-color) 20%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+            radial-gradient(circle at 24% 18%, rgba(255, 255, 255, 0.14), transparent 58%),
+            color-mix(in srgb, var(--legend-color) 14%, color-mix(in srgb, var(--primary-text-color) 5%, transparent));
+          border: 0;
           border-radius: ${chipBorderRadius};
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 8px 18px rgba(0, 0, 0, 0.1);
+            inset 0 1px 0 rgba(255, 255, 255, 0.18),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 6px 14px rgba(0, 0, 0, 0.12);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
@@ -2407,8 +2484,8 @@
           gap: 6px;
           max-width: min(100%, 184px);
           min-width: 0;
-          opacity: 0.9;
-          padding: 4px 8px;
+          opacity: 0.94;
+          padding: 5px 10px;
           transform: translateZ(0);
           transform-origin: center;
           transition: opacity 160ms ease, transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
@@ -2494,32 +2571,56 @@
           display: block;
           fill: none;
           filter: url(#graph-glow);
-          opacity: 0.12;
+          opacity: 0.34;
           stroke-linecap: round;
           stroke-linejoin: round;
-          stroke-width: calc(${lineWidth} * 1.8);
+          stroke-width: calc(${lineWidth}px * 3.4);
+          vector-effect: non-scaling-stroke;
         }
 
         .graph-card__chart-series-line {
           fill: none;
           stroke-linecap: round;
           stroke-linejoin: round;
-          stroke-opacity: 0.96;
-          stroke-width: ${lineWidth};
+          stroke-opacity: 1;
+          stroke-width: calc(${lineWidth}px * 1.15);
+          vector-effect: non-scaling-stroke;
+        }
+
+        .graph-card__live-points-layer {
+          inset: 0;
+          pointer-events: none;
+          position: absolute;
+          z-index: 2;
+        }
+
+        .graph-card__live-point {
+          height: 9px;
+          pointer-events: none;
+          position: absolute;
+          transform: translate(-50%, -50%);
+          width: 9px;
+        }
+
+        .graph-card__live-dot {
+          background: color-mix(in srgb, var(--dot-color) 72%, #ffffff);
+          border-radius: 999px;
+          box-shadow:
+            0 0 0 3.5px color-mix(in srgb, var(--dot-color) 28%, transparent),
+            0 0 14px color-mix(in srgb, var(--dot-color) 62%, transparent);
+          display: block;
+          height: 100%;
+          width: 100%;
         }
 
         .graph-card__chart-series-glow--entering {
           animation: graph-card-glow-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
           animation-delay: calc(70ms + var(--series-delay, 0ms));
-          stroke-dasharray: 1;
-          stroke-dashoffset: 1;
         }
 
         .graph-card__chart-series-line--entering {
           animation: graph-card-line-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
           animation-delay: calc(70ms + var(--series-delay, 0ms));
-          stroke-dasharray: 1;
-          stroke-dashoffset: 1;
         }
 
         .graph-card__hover-points-layer--entering .graph-card__hover-point {
@@ -2604,29 +2705,29 @@
 
         @keyframes graph-card-line-draw {
           0% {
+            clip-path: inset(0 100% 0 0);
             opacity: 0;
-            stroke-dashoffset: 1;
           }
-          36% {
+          28% {
             opacity: 1;
           }
           100% {
+            clip-path: inset(0 0 0 0);
             opacity: 1;
-            stroke-dashoffset: 0;
           }
         }
 
         @keyframes graph-card-glow-draw {
           0% {
+            clip-path: inset(0 100% 0 0);
             opacity: 0;
-            stroke-dashoffset: 1;
           }
-          36% {
-            opacity: 0.14;
+          28% {
+            opacity: 0.34;
           }
           100% {
-            opacity: 0.14;
-            stroke-dashoffset: 0;
+            clip-path: inset(0 0 0 0);
+            opacity: 0.34;
           }
         }
 
@@ -2792,8 +2893,8 @@
               ${hover ? `<line class="graph-card__hover-line ${this._hoverEntering && animations.enabled ? "graph-card__hover-line--entering" : ""}" x1="${hoverLineX.toFixed(2)}" y1="0" x2="${hoverLineX.toFixed(2)}" y2="${chart.height}"></line>` : ""}
               ${chart.entries.map((entry, index) => `
                 ${config.show_fill !== false ? `<path class="graph-card__chart-series-fill ${shouldAnimateChart ? "graph-card__chart-series-fill--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" d="${entry.fillPath}" fill="url(#graph-fill-${index})"></path>` : ""}
-                <path class="graph-card__chart-series-glow ${shouldAnimateChart ? "graph-card__chart-series-glow--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" pathLength="1" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
-                <path class="graph-card__chart-series-line ${shouldAnimateChart ? "graph-card__chart-series-line--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" pathLength="1" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
+                <path class="graph-card__chart-series-glow ${shouldAnimateChart ? "graph-card__chart-series-glow--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
+                <path class="graph-card__chart-series-line ${shouldAnimateChart ? "graph-card__chart-series-line--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
               `).join("")}
             </svg>
             ${hover ? `
@@ -2812,7 +2913,32 @@
                       `;
         }).join("")}
                   </div>
-                ` : ""}
+                ` : hasGraphData ? `
+                    <div class="graph-card__live-points-layer" aria-hidden="true">
+                      ${chart.entries.map((entry) => {
+          if (!entry.points.length) return "";
+          const targetX = chart.width * 0.962;
+          let anchor = entry.points[entry.points.length - 1];
+          for (let i = 0; i < entry.points.length - 1; i += 1) {
+            const p1 = entry.points[i];
+            const p2 = entry.points[i + 1];
+            if (p1.x <= targetX && p2.x >= targetX) {
+              const span = Math.max(p2.x - p1.x, 1e-4);
+              const t = clamp((targetX - p1.x) / span, 0, 1);
+              anchor = { x: targetX, y: p1.y + (p2.y - p1.y) * t };
+              break;
+            }
+          }
+          const left = clamp(graphChartXToPercent(anchor.x, chart), 1.5, 97.5);
+          const top = clamp(anchor.y / chart.height * 100, 3, 97);
+          return `
+                          <span class="graph-card__live-point" style="left:${left}%; top:${top}%; --dot-color:${escapeHtml(entry.color)};">
+                            <span class="graph-card__live-dot"></span>
+                          </span>
+                        `;
+        }).join("")}
+                    </div>
+                  ` : ""}
             ${hasGraphData ? "" : `<div class="graph-card__chart-empty">${escapeHtml(window.NodaliaI18n?.translateGraphEmptyHistory?.(this._hass, this._config?.language ?? "auto") || "No history available")}</div>`}
           </div>
         </div>

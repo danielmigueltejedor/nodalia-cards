@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.1";
+  var CARD_VERSION = "3.1.0-alpha.2";
 
   // src/cards/room-summary/room-summary-constants.ts
   var CARD_TAG = "nodalia-room-summary-card";
@@ -1962,9 +1962,12 @@
         const cardBackground = styles.card.background;
         const cardBorder = styles.card.border;
         const cardShadow = styles.card.box_shadow;
+        const climateStateKey = config.climate ? normalizeTextKey(getState(this._hass, config.climate)?.state) : "";
+        const isRoomActive = summary.lights_on === true || Boolean(climateStateKey && !["off", "unavailable", "unknown"].includes(climateStateKey)) || summary.occupied === true;
         const embedOffTint = escapeHtml(styles.embed_off_tint || DEFAULT_CONFIG.styles.embed_off_tint);
         const existingShell = this.shadowRoot.querySelector("ha-card.room-summary-card--hub");
         if (existingShell && this._hubShellConfigSignature === this._configSignature) {
+          existingShell.classList.toggle("room-summary-card--active", isRoomActive);
           this._parkHubEmbeddedCards();
           const body = this.shadowRoot.querySelector(".room-hub__body");
           if (body) {
@@ -2000,14 +2003,17 @@
           transition:background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
         }
         ha-card::before {
-          background:linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent), rgba(255, 255, 255, 0));
+          background:linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
           border-radius:inherit; content:""; inset:0; pointer-events:none; position:absolute; z-index:0;
         }
         ha-card::after {
-          background:radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
-          border-radius:inherit; content:""; inset:0; opacity:0; pointer-events:none; position:absolute; z-index:0;
+          background:
+            radial-gradient(circle at 12% 14%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 34%, transparent 64%),
+            radial-gradient(ellipse 80% 65% at 88% 106%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 64%),
+            linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 66%);
+          border-radius:inherit; content:""; inset:0; opacity:0; pointer-events:none; position:absolute; transition:opacity 220ms ease; z-index:0;
         }
+        ha-card.room-summary-card--active::after { opacity:1; }
         .room-hub { align-items:start; display:grid; gap:14px; grid-template-columns:minmax(0,1fr) auto; min-height:${collapsed ? "0" : "210px"}; overflow:visible; padding:${styles.card.padding}; position:relative; z-index:1; }
         .room-hub__stage { align-content:start; display:grid; gap:14px; grid-template-rows:auto auto; min-width:0; overflow:visible; }
         .room-hub__body { align-self:start; min-width:0; overflow:visible; }
@@ -2024,15 +2030,29 @@
         .room-hub--camera-expanded .room-hub__rail,
         .room-hub--camera-expanded .room-hub__context-actions { visibility: hidden; pointer-events: none; }
         .room-hub__bubble {
-          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 6.5%, transparent);
+          -webkit-backdrop-filter:blur(18px);
+          align-items:center; appearance:none; backdrop-filter:blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border:0; border-radius:999px;
-          box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent), 0 4px 12px rgba(0,0,0,0.10);
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 8px 18px rgba(0, 0, 0, 0.14);
           color:var(--primary-text-color); cursor:pointer; display:inline-flex; height:40px; justify-content:center; padding:0; width:40px;
           transition:transform 150ms ease, background 180ms ease, box-shadow 180ms ease;
         }
+        .room-hub__bubble:hover { transform:translateY(-1px); }
         .room-hub__bubble--large { height:72px; width:72px; }
         .room-hub__bubble--active, .room-hub__device-row.is-on .room-hub__device-icon {
-          background:color-mix(in srgb, ${accentColor} 22%, transparent);
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color:${accentColor};
         }
         .room-hub__bubble ha-icon, .room-hub__device-icon ha-icon { --mdc-icon-size:20px; }
@@ -2052,14 +2072,27 @@
         .room-hub__header--with-toggle { grid-template-columns:auto minmax(0,1fr) auto; }
         .room-hub__header--collapsed { grid-template-columns:auto minmax(0,1fr) auto; }
         .room-hub__room-icon {
-          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          -webkit-backdrop-filter:blur(18px);
+          align-items:center; appearance:none; backdrop-filter:blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           border:0; border-radius:999px; color:var(--primary-text-color);
           cursor:pointer; display:inline-flex; height:50px; justify-content:center; width:50px;
-          box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent), 0 6px 16px rgba(0,0,0,0.10);
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 8px 18px rgba(0, 0, 0, 0.14);
           transition:background 180ms ease, color 180ms ease, transform 150ms ease;
         }
         .room-hub__header--active .room-hub__room-icon {
-          background:color-mix(in srgb, ${accentColor} 20%, transparent);
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color:${accentColor};
         }
         .room-hub__room-icon ha-icon { --mdc-icon-size:26px; }
@@ -2086,25 +2119,49 @@
         .room-hub__metric-bubble--icon-only { justify-content:center; min-width:${hubMetricHeight}; padding:0; width:${hubMetricHeight}; }
         ${room_summary_metrics_default}
         .room-hub__context-action {
-          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 6.5%, transparent);
+          -webkit-backdrop-filter:blur(18px);
+          align-items:center; appearance:none; backdrop-filter:blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border:0; border-radius:999px; color:var(--primary-text-color);
-          box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent), 0 10px 24px rgba(0,0,0,0.09);
+          box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 10px 24px rgba(0, 0, 0, 0.14);
           cursor:pointer; display:inline-flex; font:inherit; gap:6px; height:${hubActionSize}; justify-content:center; padding:0; width:${hubActionSize};
           transition:transform 150ms ease, background 180ms ease, box-shadow 180ms ease;
         }
+        .room-hub__context-action:hover { transform:translateY(-1px); }
         .room-hub__context-action--pill { min-width:${hubActionSize}; padding:0 13px; width:auto; }
         .room-hub__context-badge { font-size:12px; font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:-0.01em; line-height:1; white-space:nowrap; }
         .room-hub__climate-stepper {
-          align-items:center; background:color-mix(in srgb, var(--primary-text-color) 6.5%, transparent);
-          border-radius:999px; box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent), 0 8px 18px rgba(0,0,0,0.08);
+          -webkit-backdrop-filter:blur(18px);
+          align-items:center; backdrop-filter:blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border-radius:999px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 8px 18px rgba(0, 0, 0, 0.14);
           display:inline-flex; gap:2px; height:${hubActionSize}; padding:3px;
         }
         .room-hub__climate-stepper--active {
-          background:color-mix(in srgb, ${accentColor} 18%, transparent);
+          background:
+            radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.22), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 28%, transparent) 0%, color-mix(in srgb, ${accentColor} 15%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.24),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 20%, rgba(0, 0, 0, 0.10)),
+            0 8px 18px color-mix(in srgb, ${accentColor} 18%, rgba(0, 0, 0, 0.14));
         }
         .room-hub__climate-step-btn {
-          background:color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          box-shadow:none; height:calc(${hubActionSize} - 6px); width:calc(${hubActionSize} - 6px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 9%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            0 4px 10px rgba(0, 0, 0, 0.10);
+          height:calc(${hubActionSize} - 6px); width:calc(${hubActionSize} - 6px);
         }
         .room-hub__climate-step-btn ha-icon { --mdc-icon-size:18px; }
         .room-hub__climate-readout {
@@ -2118,7 +2175,13 @@
         .room-hub__context-action ha-icon { --mdc-icon-size:${hubActionIcon}; }
         .room-hub__context-action:active { transform:scale(0.96); }
         .room-hub__context-action--active {
-          background:color-mix(in srgb, ${accentColor} 22%, transparent);
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.12)),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color:${accentColor};
         }
         .room-hub__context-action--warn { background:color-mix(in srgb, var(--warning-color,#f59e0b) 18%, transparent); color:var(--warning-color,#f59e0b); }
@@ -2141,8 +2204,8 @@
         .room-hub__panel { align-content:start; display:grid; }
         .room-hub__panel--embed { overflow:visible; }
         .room-hub__embed-host { display:block; min-width:0; overflow:visible; width:100%; }
-        .room-hub__embed-host--media { margin-top:8px; }
-        .room-hub__embed-host--camera { margin-top:8px; }
+        .room-hub__embed-host--media { margin-top:2px; }
+        .room-hub__embed-host--camera { margin-top:4px; }
         .room-hub__embed-host > nodalia-light-card,
         .room-hub__embed-host > nodalia-vacuum-card,
         .room-hub__embed-host > nodalia-fan-card,
@@ -2165,17 +2228,34 @@
         .room-hub__device-state { color:var(--secondary-text-color); font-size:${hubDeviceState}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .room-hub__device-controls { align-items:center; display:flex; flex-wrap:wrap; gap:6px; }
         .room-hub__mini-control {
-          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-          border:0; border-radius:999px; color:var(--primary-text-color);
+          -webkit-backdrop-filter:blur(18px);
+          align-items:center; appearance:none; backdrop-filter:blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border:0; border-radius:999px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 6px 14px rgba(0, 0, 0, 0.12);
+          color:var(--primary-text-color);
           cursor:pointer; display:inline-flex; height:34px; justify-content:center; width:34px;
         }
-        .room-hub__mini-control--primary { background:color-mix(in srgb, ${accentColor} 22%, transparent); color:${accentColor}; height:40px; width:40px; }
+        .room-hub__mini-control--primary {
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            0 8px 18px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
+          color:${accentColor}; height:40px; width:40px;
+        }
         @keyframes room-hub-slide { from { opacity:0.94; transform:translateX(-4px); } to { opacity:1; transform:none; } }
         @media (max-width:420px) { .room-hub { grid-template-columns:minmax(0,1fr) auto; } .room-hub__bubble { height:38px; width:38px; } }
         @media (prefers-reduced-motion:reduce) { .room-hub__body--enter { animation:none; } }
       ${card_focus_default}
       </style>
-      <ha-card class="room-summary-card room-summary-card--hub">
+      <ha-card class="room-summary-card room-summary-card--hub${isRoomActive ? " room-summary-card--active" : ""}">
         <div class="room-hub">
           <div class="room-hub__stage">
             ${this._renderHubHeader(config, summary, styles, collapsed)}

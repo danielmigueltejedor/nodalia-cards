@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.1";
+  var CARD_VERSION = "3.1.0-alpha.2";
 
   // src/cards/power-flow/power-flow-constants.ts
   var CARD_TAG = "nodalia-power-flow-card";
@@ -2371,6 +2371,9 @@
           </span>
         `;
         const secondaryMarkup = node.secondary ? `<span class="power-flow-card__node-secondary">${escapeHtml(node.secondary)}</span>` : "";
+        const sharePercent = typeof options.sharePercent === "number" && Number.isFinite(options.sharePercent) ? clamp(Math.round(options.sharePercent), 0, 100) : null;
+        const shareBarMarkup = sharePercent !== null && !node.unavailable ? `<div class="power-flow-card__home-popup-bar" aria-hidden="true"><span class="power-flow-card__home-popup-bar-fill" style="width:${Math.max(sharePercent, sharePercent > 0 ? 4 : 0)}%; background:${escapeHtml(node.color)};"></span></div>` : "";
+        const shareLabelMarkup = sharePercent !== null && !node.unavailable ? `<span class="power-flow-card__home-popup-share">${sharePercent}%</span>` : "";
         return `
       <div
         class="power-flow-card__home-popup-node power-flow-card__home-popup-node--entering"
@@ -2389,8 +2392,14 @@
           <ha-icon icon="${escapeHtml(node.icon)}"></ha-icon>
         </button>
         <div class="power-flow-card__node-info power-flow-card__node-info--popup">
-          ${labelMarkup}
-          ${valueMarkup}
+          <div class="power-flow-card__home-popup-device-head">
+            ${labelMarkup}
+            <div class="power-flow-card__home-popup-metrics">
+              ${valueMarkup}
+              ${shareLabelMarkup}
+            </div>
+          </div>
+          ${shareBarMarkup}
           ${secondaryMarkup}
         </div>
       </div>
@@ -2420,8 +2429,17 @@
         const consumptionChips = this._renderConsumptionChips();
         const homeSummaryValue = this._config?.show_values === false ? "" : `${home.valueText}${home.unitText ? ` ${home.unitText}` : ""}`.trim();
         const animations = this._getAnimationSettings();
-        const homeSummarySize = Math.round(Math.max(92, parseSizeToPixels(styles.icon?.home_size, 96)));
-        const homeSummaryLabel = this._config?.show_labels === false ? "" : `<span class="power-flow-card__chip power-flow-card__chip--label">${escapeHtml(home.label)}</span>`;
+        const toWatts = (n) => {
+          if (n.unavailable || !isFiniteValue(n.value)) return null;
+          const u = String(n.unit || n.unitText || "").trim().toLowerCase();
+          const mag = Math.abs(n.value);
+          return u === "kw" ? mag * 1e3 : mag;
+        };
+        const homeWatts = toWatts(home);
+        const devicesTotalWatts = popupIndividuals.reduce((sum, item) => sum + (toWatts(item) ?? 0), 0);
+        const shareDenominator = homeWatts && homeWatts > 0 ? Math.max(homeWatts, devicesTotalWatts) : devicesTotalWatts;
+        const homeSummarySize = Math.round(Math.max(54, parseSizeToPixels(styles.icon?.home_size, 58) * 0.62));
+        const homeSummaryLabel = this._config?.show_labels === false ? "" : `<span class="power-flow-card__home-popup-summary-label">${escapeHtml(home.label)}</span>`;
         return `
       <div
         class="power-flow-card__home-popup is-open"
@@ -2437,9 +2455,14 @@
           aria-label="${escapeHtml(home.label)}"
         >
           <div class="power-flow-card__home-popup-header">
-            <div class="power-flow-card__home-popup-heading">
-              <div class="power-flow-card__home-popup-title">${escapeHtml(home.label)}</div>
-              <div class="power-flow-card__home-popup-subtitle">${escapeHtml(deviceCountLabel)}</div>
+            <div class="power-flow-card__home-popup-lead">
+              <span class="power-flow-card__home-popup-lead-icon" style="--node-tint:${escapeHtml(home.color)}; --node-icon-glyph:${escapeHtml(this._getNodeIconGlyphColor(home))};" aria-hidden="true">
+                <ha-icon icon="${escapeHtml(home.icon)}"></ha-icon>
+              </span>
+              <div class="power-flow-card__home-popup-heading">
+                <div class="power-flow-card__home-popup-title">${escapeHtml(home.label)}</div>
+                <div class="power-flow-card__home-popup-subtitle">${escapeHtml(deviceCountLabel)}</div>
+              </div>
             </div>
             <div class="power-flow-card__home-popup-actions">
               ${homeClickable ? `
@@ -2459,33 +2482,35 @@
             </div>
           </div>
           <div class="power-flow-card__home-popup-body">
-            ${consumptionChips ? `<div class="power-flow-card__home-popup-chips">${consumptionChips}</div>` : ""}
             <div class="power-flow-card__home-popup-summary">
               <button
                 type="button"
-                class="power-flow-card__bubble power-flow-card__bubble--home ${homeClickable ? "is-clickable" : ""}"
+                class="power-flow-card__home-popup-hero ${homeClickable ? "is-clickable" : ""}"
                 data-node-entity="${escapeHtml(home.entityId)}"
                 data-node-action="${homeClickable ? "more-info" : ""}"
                 style="--node-size:${homeSummarySize}px; --node-tint:${escapeHtml(home.color)}; --node-icon-glyph:${escapeHtml(this._getNodeIconGlyphColor(home))};"
                 title="${escapeHtml(home.label)}"
               >
                 ${homeUnavailableBadge}
-                <span class="power-flow-card__home-icon-wrap">
-                  <ha-icon icon="${escapeHtml(home.icon)}"></ha-icon>
-                </span>
                 ${homeSummaryValue ? `
-                      <span class="power-flow-card__home-value">
-                        <span class="power-flow-card__home-value-number">${escapeHtml(home.valueText)}</span>
-                        ${home.unitText ? `<span class="power-flow-card__home-value-unit">${escapeHtml(home.unitText)}</span>` : ""}
+                      <span class="power-flow-card__home-popup-hero-value">
+                        <span class="power-flow-card__home-popup-hero-number">${escapeHtml(home.valueText)}</span>
+                        ${home.unitText ? `<span class="power-flow-card__home-popup-hero-unit">${escapeHtml(home.unitText)}</span>` : ""}
                       </span>
                     ` : ""}
+                ${homeSummaryLabel}
               </button>
-              ${homeSummaryLabel}
+              ${consumptionChips ? `<div class="power-flow-card__home-popup-chips">${consumptionChips}</div>` : ""}
             </div>
             <div class="power-flow-card__home-popup-list" role="list">
-              ${popupIndividuals.map((node, index) => this._renderHomePopupDeviceRow(node, {
-          enterDelay: 40 + index * 36
-        })).join("")}
+              ${popupIndividuals.map((node, index) => {
+          const nodeWatts = toWatts(node);
+          const sharePercent = shareDenominator > 0 && nodeWatts !== null ? nodeWatts / shareDenominator * 100 : null;
+          return this._renderHomePopupDeviceRow(node, {
+            enterDelay: 40 + index * 36,
+            sharePercent
+          });
+        }).join("")}
             </div>
           </div>
         </div>
@@ -2779,11 +2804,12 @@
 
         .power-flow-card {
           background:
-            radial-gradient(circle at 14% 12%, color-mix(in srgb, ${dominantColor} 14%, transparent) 0%, transparent 48%),
+            radial-gradient(circle at 14% 10%, color-mix(in srgb, ${dominantColor} 26%, transparent) 0%, color-mix(in srgb, ${dominantColor} 10%, transparent) 34%, transparent 62%),
+            radial-gradient(ellipse 80% 65% at 88% 106%, color-mix(in srgb, ${dominantColor} 12%, transparent) 0%, transparent 64%),
             ${styles.card.background};
           border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};
-          box-shadow: ${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14);
+          box-shadow: ${styles.card.box_shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 28px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           display: flex;
           flex-direction: column;
@@ -2881,25 +2907,25 @@
 
         .power-flow-card__home-popup-panel {
           background:
-            radial-gradient(circle at 14% 10%, color-mix(in srgb, var(--home-popup-accent) 16%, transparent) 0%, transparent 48%),
+            radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--home-popup-accent) 16%, transparent) 0%, transparent 46%),
             var(--ha-card-background, var(--card-background-color, #1d212b));
           border: 0;
-          border-radius: 26px;
-          box-shadow: 0 24px 56px rgba(0, 0, 0, 0.36), inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border-radius: 30px;
+          box-shadow: 0 32px 80px rgba(0, 0, 0, 0.42), inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent);
           color: var(--primary-text-color);
           display: grid;
-          gap: 14px;
+          gap: 16px;
           grid-template-rows: auto minmax(0, 1fr);
           isolation: isolate;
           left: 50%;
           max-height: min(88vh, 780px);
-          max-width: min(calc(100vw - 24px), 620px);
+          max-width: min(calc(100vw - 24px), 580px);
           overflow: hidden;
-          padding: 20px;
+          padding: 22px;
           position: absolute;
           top: 50%;
           transform: translate(-50%, -50%);
-          width: min(calc(100vw - 24px), 620px);
+          width: min(calc(100vw - 24px), 580px);
           z-index: 1;
         }
 
@@ -2919,32 +2945,55 @@
         }
 
         .power-flow-card__home-popup-header {
-          align-items: flex-start;
+          align-items: center;
           display: flex;
           flex: 0 0 auto;
-          gap: 10px;
+          gap: 12px;
           justify-content: space-between;
-          padding-bottom: 4px;
+        }
+
+        .power-flow-card__home-popup-lead {
+          align-items: center;
+          display: flex;
+          gap: 12px;
+          min-width: 0;
+        }
+
+        .power-flow-card__home-popup-lead-icon {
+          align-items: center;
+          background: color-mix(in srgb, var(--node-tint, var(--home-popup-accent)) 20%, color-mix(in srgb, var(--primary-text-color) 6%, transparent));
+          border-radius: 999px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+          color: var(--node-icon-glyph, var(--primary-text-color));
+          display: inline-flex;
+          flex: 0 0 auto;
+          height: 42px;
+          justify-content: center;
+          width: 42px;
+        }
+
+        .power-flow-card__home-popup-lead-icon ha-icon {
+          --mdc-icon-size: 21px;
         }
 
         .power-flow-card__home-popup-title {
-          font-size: calc(${Math.max(14, parseSizeToPixels(styles.title_size, 16))}px + 1px);
+          font-size: calc(${Math.max(15, parseSizeToPixels(styles.title_size, 16))}px + 2px);
           font-weight: 800;
-          letter-spacing: -0.02em;
+          letter-spacing: -0.025em;
           line-height: 1.15;
         }
 
         .power-flow-card__home-popup-subtitle {
           color: var(--secondary-text-color);
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 600;
-          margin-top: 4px;
+          margin-top: 2px;
         }
 
         .power-flow-card__home-popup-actions {
           display: inline-flex;
           flex: 0 0 auto;
-          gap: 6px;
+          gap: 8px;
         }
 
         .power-flow-card__home-popup-icon-button {
@@ -2958,7 +3007,12 @@
           display: inline-flex;
           height: 36px;
           justify-content: center;
+          transition: background 150ms ease;
           width: 36px;
+        }
+
+        .power-flow-card__home-popup-icon-button:hover {
+          background: color-mix(in srgb, var(--primary-text-color) 14%, transparent);
         }
 
         .power-flow-card__home-popup-icon-button ha-icon {
@@ -2971,7 +3025,7 @@
 
         .power-flow-card__home-popup-body {
           display: grid;
-          gap: 12px;
+          gap: 14px;
           max-height: min(76vh, 680px);
           min-height: 0;
           overflow: auto;
@@ -2983,46 +3037,95 @@
 
         .power-flow-card__home-popup-summary {
           align-items: center;
+          background:
+            radial-gradient(circle at 12% 20%, color-mix(in srgb, var(--home-popup-accent) 16%, transparent) 0%, transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+          border-radius: 22px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent);
           display: flex;
-          flex-direction: column;
-          gap: 6px;
-          justify-content: center;
-          padding: 2px 0 6px;
+          flex-wrap: wrap;
+          gap: 12px 16px;
+          justify-content: space-between;
+          padding: 16px 18px;
           width: 100%;
         }
 
-        .power-flow-card__home-popup-summary .power-flow-card__bubble--home {
-          aspect-ratio: 1 / 1;
-          height: auto;
-          min-height: var(--node-size);
-          min-width: var(--node-size);
-          width: var(--node-size);
+        .power-flow-card__home-popup-hero {
+          align-items: flex-start;
+          appearance: none;
+          background: transparent;
+          border: 0;
+          color: var(--primary-text-color);
+          cursor: default;
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          padding: 0;
+          position: relative;
+          text-align: left;
+        }
+
+        .power-flow-card__home-popup-hero.is-clickable {
+          cursor: pointer;
+        }
+
+        .power-flow-card__home-popup-hero-value {
+          align-items: baseline;
+          display: inline-flex;
+          gap: 5px;
+          line-height: 1;
+        }
+
+        .power-flow-card__home-popup-hero-number {
+          font-size: 32px;
+          font-variant-numeric: tabular-nums;
+          font-weight: 800;
+          letter-spacing: -0.04em;
+        }
+
+        .power-flow-card__home-popup-hero-unit {
+          color: var(--secondary-text-color);
+          font-size: 14px;
+          font-weight: 700;
+        }
+
+        .power-flow-card__home-popup-summary-label {
+          color: var(--secondary-text-color);
+          font-size: 11.5px;
+          font-weight: 700;
+          letter-spacing: 0.02em;
         }
 
         .power-flow-card__home-popup-list {
-          border-top: 1px solid color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+          border-top: 0;
           display: flex;
           flex-direction: column;
-          gap: 8px;
-          margin-top: 2px;
+          gap: 10px;
+          margin-top: 0;
           min-width: 0;
           padding-bottom: 4px;
-          padding-top: 12px;
+          padding-top: 0;
           width: 100%;
         }
 
         .power-flow-card__home-popup-node {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
           border: 0;
-          border-radius: 18px;
+          border-radius: 20px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           display: grid;
           gap: 12px;
           grid-template-columns: auto minmax(0, 1fr);
           max-width: 100%;
           min-width: 0;
-          padding: 12px 14px;
+          padding: 13px 15px;
+          transition: background 150ms ease;
           width: 100%;
+        }
+
+        .power-flow-card__home-popup-node:hover {
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
         }
 
         .power-flow-card__home-popup-node--entering {
@@ -3035,9 +3138,12 @@
         }
 
         .power-flow-card__home-popup-node .power-flow-card__node-info--popup {
-          align-items: flex-start;
-          gap: 5px;
-          justify-content: center;
+          align-content: center;
+          align-items: stretch;
+          display: grid;
+          gap: 7px;
+          grid-template-columns: minmax(0, 1fr);
+          justify-content: stretch;
           left: auto;
           max-width: none;
           min-width: 0;
@@ -3046,21 +3152,60 @@
           width: 100%;
         }
 
+        .power-flow-card__home-popup-device-head {
+          align-items: center;
+          display: flex;
+          gap: 10px;
+          justify-content: space-between;
+          min-width: 0;
+        }
+
+        .power-flow-card__home-popup-metrics {
+          align-items: center;
+          display: inline-flex;
+          flex: 0 0 auto;
+          gap: 8px;
+        }
+
+        .power-flow-card__home-popup-share {
+          color: var(--secondary-text-color);
+          font-size: 11.5px;
+          font-variant-numeric: tabular-nums;
+          font-weight: 700;
+          min-width: 30px;
+          text-align: right;
+        }
+
+        .power-flow-card__home-popup-bar {
+          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border-radius: 999px;
+          height: 5px;
+          overflow: hidden;
+          width: 100%;
+        }
+
+        .power-flow-card__home-popup-bar-fill {
+          border-radius: inherit;
+          display: block;
+          height: 100%;
+          opacity: 0.9;
+        }
+
         .power-flow-card__home-popup-device-name {
           color: var(--primary-text-color);
           display: block;
-          font-size: calc(var(--chip-font-size, 11px) + 1px);
-          font-weight: 600;
+          font-size: calc(var(--chip-font-size, 11px) + 2px);
+          font-weight: 700;
           line-height: 1.25;
           min-width: 0;
-          overflow-wrap: anywhere;
+          overflow: hidden;
           text-align: left;
-          width: 100%;
-          word-break: break-word;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         .power-flow-card__home-popup-node .power-flow-card__chip--value {
-          align-self: flex-start;
+          align-self: center;
           max-width: none;
         }
 

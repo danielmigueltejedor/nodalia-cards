@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.1";
+  var CARD_VERSION = "3.1.0-alpha.2";
 
   // src/cards/scenes/scenes-constants.ts
   var CARD_TAG = "nodalia-scenes-card";
@@ -1061,7 +1061,19 @@
         }
 
         ha-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, var(--scenes-accent) 12%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)), rgba(255, 255, 255, 0) 46%);
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
+          border-radius: inherit;
+          content: "";
+          inset: 0;
+          pointer-events: none;
+          position: absolute;
+          z-index: 0;
+        }
+
+        ha-card::after {
+          background:
+            radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--scenes-accent) 26%, transparent) 0%, color-mix(in srgb, var(--scenes-accent) 10%, transparent) 34%, transparent 62%),
+            radial-gradient(ellipse 80% 65% at 88% 106%, color-mix(in srgb, var(--scenes-accent) 14%, transparent) 0%, transparent 64%);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -1098,13 +1110,13 @@
         .scenes-card__brand-icon {
           align-items: center;
           background:
-            radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--scenes-accent) 36%, transparent), transparent 62%),
+            radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--scenes-accent) 28%, transparent), transparent 62%),
             color-mix(in srgb, var(--scenes-accent) 14%, ${styles.icon.background});
-          border: 1px solid color-mix(in srgb, var(--scenes-accent) 28%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 10%, transparent),
-            0 10px 22px color-mix(in srgb, var(--scenes-accent) 16%, rgba(0, 0, 0, 0.14));
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent),
+            0 8px 18px rgba(0, 0, 0, 0.12);
           color: ${styles.icon.on_color};
           display: inline-flex;
           flex: 0 0 auto;
@@ -1147,17 +1159,17 @@
 
         .scenes-card__count-chip {
           align-items: center;
-          background: color-mix(in srgb, var(--scenes-accent) 10%, color-mix(in srgb, var(--primary-text-color) 4%, transparent));
-          border: 1px solid color-mix(in srgb, var(--scenes-accent) 22%, transparent);
+          background: color-mix(in srgb, var(--scenes-accent) 14%, color-mix(in srgb, var(--primary-text-color) 5%, transparent));
+          border: 0;
           border-radius: ${chipBorderRadius};
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          color: color-mix(in srgb, var(--scenes-accent) 72%, var(--primary-text-color));
+          color: color-mix(in srgb, var(--scenes-accent) 78%, var(--primary-text-color));
           display: inline-flex;
           flex: 0 0 auto;
           font-size: 10px;
-          font-weight: 800;
+          font-weight: 700;
           height: 24px;
-          letter-spacing: 0.05em;
+          letter-spacing: 0.04em;
           padding: 0 10px;
           text-transform: uppercase;
         }
@@ -1174,13 +1186,16 @@
         }
 
         .scenes-card__tile {
+          -webkit-backdrop-filter: blur(18px);
           -webkit-tap-highlight-color: transparent;
           appearance: none;
-          border: 1px solid color-mix(in srgb, var(--scene-accent) 26%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+          backdrop-filter: blur(18px);
+          border: 0;
           border-radius: ${tileBorderRadius};
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent),
-            0 14px 30px color-mix(in srgb, var(--scene-accent) 14%, rgba(0, 0, 0, 0.16));
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 12%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 10px 22px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
           display: block;
@@ -1200,9 +1215,10 @@
 
         .scenes-card__tile::after {
           background:
+            radial-gradient(circle at 26% 18%, rgba(255, 255, 255, 0.14), transparent 56%),
             linear-gradient(145deg,
-              color-mix(in srgb, var(--scene-accent) 28%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%,
-              color-mix(in srgb, var(--scene-accent) 10%, transparent) 46%,
+              color-mix(in srgb, var(--scene-accent) 34%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%,
+              color-mix(in srgb, var(--scene-accent) 14%, transparent) 48%,
               color-mix(in srgb, var(--primary-text-color) 3%, transparent) 100%);
           border-radius: inherit;
           content: "";
@@ -1214,7 +1230,7 @@
 
         .scenes-card__tile-ambient {
           background:
-            radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--scene-accent) 24%, transparent), transparent 72%);
+            radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--scene-accent) 30%, transparent), transparent 72%);
           inset: 0;
           pointer-events: none;
           position: absolute;

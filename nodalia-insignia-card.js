@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.1";
+  var CARD_VERSION = "3.1.0-alpha.2";
 
   // src/cards/insignia/insignia-constants.ts
   var CARD_TAG = "nodalia-insignia-card";
@@ -1071,9 +1071,9 @@
       `;
           return;
         }
-        const iconSizePx = Math.max(28, Math.min(parseSizeToPixels(styles.icon.size, 34), 40));
-        const titleSize = `${Math.max(12, Math.min(parseSizeToPixels(styles.title_size, 13), 14))}px`;
-        const valueSize = `${Math.max(12, Math.min(parseSizeToPixels(styles.value_size, 13), 14))}px`;
+        const iconSizePx = Math.max(24, Math.min(parseSizeToPixels(styles.icon.size, 26), 40));
+        const titleSize = `${Math.max(12, Math.min(parseSizeToPixels(styles.title_size, 12.5), 14))}px`;
+        const valueSize = `${Math.max(12, Math.min(parseSizeToPixels(styles.value_size, 12.5), 14))}px`;
         const title = this._getResolvedName(state);
         const value = this._getResolvedValue(state);
         const icon = this._getResolvedIcon(state);
@@ -1081,9 +1081,11 @@
         const dimIcon = this._shouldDimIcon(state);
         const tint = sanitizeCssValue(this._getTintColor(state), DEFAULT_CONFIG.styles.tint.color);
         const strongTint = this._shouldApplyStrongCardTint(state);
-        const cardBackground = strongTint ? `linear-gradient(135deg, color-mix(in srgb, ${tint} 18%, transparent) 0%, color-mix(in srgb, ${tint} 10%, transparent) 52%, transparent 100%), ${styles.card.background}` : styles.card.background;
+        const usesDefaultIconBackground = styles.icon.background === DEFAULT_CONFIG.styles.icon.background;
+        const usesDefaultIconOnColor = styles.icon.on_color === DEFAULT_CONFIG.styles.icon.on_color;
+        const cardBackground = strongTint ? `linear-gradient(135deg, color-mix(in srgb, ${tint} 18%, transparent) 0%, color-mix(in srgb, ${tint} 7%, transparent) 54%, transparent 100%), ${styles.card.background}` : styles.card.background;
         const cardBorder = styles.card.border;
-        const cardShadow = strongTint ? `${styles.card.box_shadow}, inset 0 1px 0 color-mix(in srgb, ${tint} 28%, rgba(255, 255, 255, 0.35))` : styles.card.box_shadow;
+        const cardShadow = strongTint ? `${styles.card.box_shadow}, inset 0 1px 0 color-mix(in srgb, ${tint} 22%, rgba(255, 255, 255, 0.22))` : `${styles.card.box_shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.10)`;
         const unavailable = config.entity && isUnavailableState(state);
         const showName = config.show_name !== false;
         const showValue = config.show_value !== false && Boolean(value);
@@ -1157,7 +1159,7 @@
         }
 
         .insignia-card::before {
-          background: ${strongTint ? `linear-gradient(180deg, color-mix(in srgb, ${tint} 22%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0))` : "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent), rgba(255, 255, 255, 0))"};
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, transparent 52%);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -1168,8 +1170,7 @@
 
         .insignia-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${tint} 26%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${tint} 16%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 14% 50%, color-mix(in srgb, ${tint} 22%, transparent) 0%, transparent 54%);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -1195,21 +1196,25 @@
         /* Solo icono: misma fila / padding / gap que la píldora con texto; sin segunda columna (no forzar cuadrado). */
         .insignia-card--icon-only .insignia-card__content {
           grid-template-columns: min(${iconSizePx}px, 100%);
+          padding: 5px;
           width: fit-content;
           max-width: 100%;
         }
 
         .insignia-card__icon {
+          -webkit-backdrop-filter: blur(16px);
           align-items: center;
-          background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
-            ${styles.icon.background};
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          backdrop-filter: blur(16px);
+          background: ${strongTint && usesDefaultIconBackground ? `radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+              linear-gradient(180deg, color-mix(in srgb, ${tint} 34%, transparent) 0%, color-mix(in srgb, ${tint} 20%, transparent) 100%)` : `radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.16), transparent 58%),
+              ${styles.icon.background}`};
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent),
-            0 8px 20px rgba(0, 0, 0, 0.14);
-          color: ${active ? styles.icon.on_color : dimIcon ? styles.icon.off_color : "var(--primary-text-color)"};
+            inset 0 1px 0 rgba(255, 255, 255, 0.24),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+            0 6px 14px rgba(0, 0, 0, 0.16);
+          color: ${strongTint && usesDefaultIconOnColor ? `color-mix(in srgb, ${tint} 36%, var(--primary-text-color))` : active ? styles.icon.on_color : dimIcon ? styles.icon.off_color : "var(--primary-text-color)"};
           display: inline-flex;
           height: ${iconSizePx}px;
           justify-content: center;
@@ -1225,9 +1230,9 @@
         }
 
         .insignia-card__icon > ha-icon {
-          --mdc-icon-size: ${Math.round(iconSizePx * 0.5)}px;
-          height: ${Math.round(iconSizePx * 0.5)}px;
-          width: ${Math.round(iconSizePx * 0.5)}px;
+          --mdc-icon-size: ${Math.round(iconSizePx * 0.56)}px;
+          height: ${Math.round(iconSizePx * 0.56)}px;
+          width: ${Math.round(iconSizePx * 0.56)}px;
         }
 
         .insignia-card--icon-only .insignia-card__icon > ha-icon {
@@ -1238,11 +1243,22 @@
         }
 
         .insignia-card__copy {
-          align-items: center;
+          align-items: baseline;
           display: flex;
           flex-wrap: wrap;
-          gap: 4px 8px;
+          gap: 3px 7px;
           min-width: 0;
+          padding-right: 4px;
+        }
+
+        .insignia-card__dot {
+          background: color-mix(in srgb, ${tint} 82%, white 18%);
+          height: 0;
+          opacity: 0;
+          overflow: hidden;
+          pointer-events: none;
+          position: absolute;
+          width: 0;
         }
 
         .insignia-card__title,
@@ -1258,21 +1274,15 @@
           color: var(--primary-text-color);
           font-size: ${titleSize};
           font-weight: 700;
+          letter-spacing: -0.01em;
         }
 
         .insignia-card__value {
-          color: var(--primary-text-color);
+          color: ${strongTint ? `color-mix(in srgb, ${tint} 74%, var(--primary-text-color))` : "var(--primary-text-color)"};
           font-size: ${valueSize};
-          font-weight: 600;
-        }
-
-        .insignia-card__dot {
-          background: color-mix(in srgb, ${tint} 82%, white 18%);
-          border-radius: 999px;
-          box-shadow: 0 0 0 4px color-mix(in srgb, ${tint} 16%, transparent);
-          flex: 0 0 auto;
-          height: 7px;
-          width: 7px;
+          font-variant-numeric: tabular-nums;
+          font-weight: 800;
+          letter-spacing: -0.01em;
         }
 
         .insignia-card__unavailable-badge {
@@ -1309,7 +1319,7 @@
           ${iconOnly ? "" : `
           <div class="insignia-card__copy">
             ${showName ? `<div class="insignia-card__title">${escapeHtml(title)}</div>` : ""}
-            ${showName && showValue ? '<span class="insignia-card__dot"></span>' : ""}
+            ${showName && showValue ? '<span class="insignia-card__dot" aria-hidden="true"></span>' : ""}
             ${showValue ? `<div class="insignia-card__value">${escapeHtml(value)}</div>` : ""}
           </div>
           `}

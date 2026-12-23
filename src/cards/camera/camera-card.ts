@@ -893,6 +893,16 @@ class NodaliaCameraCard extends HTMLElement {
       this._performCameraTapAction(button.dataset.cameraEntity || this._config?.entity, button);
       return;
     }
+    if (action === "switch-expanded") {
+      event.preventDefault();
+      event.stopPropagation();
+      const nextEntity = String(button.dataset.cameraEntity || "").trim();
+      if (nextEntity && nextEntity !== this._expandedEntityId) {
+        this._triggerHaptic("selection");
+        this._openExpanded(nextEntity);
+      }
+      return;
+    }
     if (action === "close-expanded") {
       event.preventDefault();
       event.stopPropagation();
@@ -971,6 +981,8 @@ class NodaliaCameraCard extends HTMLElement {
     const cells = cameraIds.map((entityId, index) => {
       const state = this._getState(entityId);
       const imageUrl = this._getCameraImageUrl(state, entityId);
+      const cellTitle = this._getTitle(state, entityId);
+      const cellStateLabel = index === 0 && this._config?.show_state !== false ? this._translateState(state) : "";
       const area = count === 3
         ? (index === 0 ? "main" : index === 1 ? "top" : "bottom")
         : count === 4
@@ -979,6 +991,8 @@ class NodaliaCameraCard extends HTMLElement {
       return `
         <div class="camera-card__mosaic-cell ${area ? `camera-card__mosaic-cell--${area}` : ""}" data-camera-entity="${escapeHtml(entityId)}">
           ${this._renderPreviewMarkup(state, imageUrl, layout, entityId)}
+          ${count > 1 && cellStateLabel ? `<span class="camera-card__mosaic-live"><span class="camera-card__mosaic-live-dot" aria-hidden="true"></span>${escapeHtml(cellStateLabel)}</span>` : ""}
+          ${count > 1 && this._config?.show_name !== false ? `<span class="camera-card__mosaic-label">${escapeHtml(cellTitle)}</span>` : ""}
         </div>
       `;
     }).join("");
@@ -1427,6 +1441,19 @@ class NodaliaCameraCard extends HTMLElement {
     const imageFailed = imageUrl && this._failedImageUrls.has(imageUrl);
     const showImage = Boolean(imageUrl) && !unavailable && !imageFailed;
     const title = this._getTitle(state, entityId);
+    const stateLabel = this._translateState(state);
+    const isLiveState = normalizeTextKey(state?.state) === "streaming" || normalizeTextKey(state?.state) === "recording";
+    const cameraIds = this._getCameraIds();
+    const switcherMarkup = cameraIds.length > 1
+      ? `<div class="camera-card__expanded-switcher" role="tablist" aria-label="${escapeHtml(title)}">
+          ${cameraIds.map(camId => {
+            const camState = this._getState(camId);
+            const camName = this._getTitle(camState, camId);
+            const isActive = camId === entityId;
+            return `<button type="button" role="tab" aria-selected="${isActive ? "true" : "false"}" class="camera-card__expanded-switch${isActive ? " is-active" : ""}" data-camera-action="switch-expanded" data-camera-entity="${escapeHtml(camId)}">${escapeHtml(camName)}</button>`;
+          }).join("")}
+        </div>`
+      : "";
     const streamConfig = this._getCameraStreamConfig(entityId);
     const nativeGo2rtc = streamConfig.provider === "frigate_go2rtc" || streamConfig.provider === "go2rtc";
     const iframeUrl = streamConfig.provider === "iframe" ? sanitizeIframeUrl(streamConfig.url) : "";
@@ -1437,10 +1464,19 @@ class NodaliaCameraCard extends HTMLElement {
         <button type="button" class="camera-card__expanded-backdrop" data-camera-action="close-expanded" aria-label="${escapeHtml(this._cameraUi("close", "Close"))}"></button>
         <div class="camera-card__expanded-panel">
           <div class="camera-card__expanded-toolbar">
-            <div class="camera-card__expanded-title">${escapeHtml(title)}</div>
-            <button type="button" class="camera-card__expanded-close" data-camera-action="close-expanded" aria-label="${escapeHtml(this._cameraUi("close", "Close"))}">
-              <ha-icon icon="mdi:close"></ha-icon>
-            </button>
+            <div class="camera-card__expanded-lead">
+              <span class="camera-card__expanded-icon" aria-hidden="true"><ha-icon icon="mdi:cctv"></ha-icon></span>
+              <div class="camera-card__expanded-copy">
+                <div class="camera-card__expanded-title">${escapeHtml(title)}</div>
+                ${stateLabel ? `<span class="camera-card__expanded-badge${isLiveState ? " is-live" : ""}">${isLiveState ? `<span class="camera-card__expanded-live-dot" aria-hidden="true"></span>` : ""}${escapeHtml(stateLabel)}</span>` : ""}
+              </div>
+            </div>
+            <div class="camera-card__expanded-toolbar-right">
+              ${switcherMarkup}
+              <button type="button" class="camera-card__expanded-close" data-camera-action="close-expanded" aria-label="${escapeHtml(this._cameraUi("close", "Close"))}">
+                <ha-icon icon="mdi:close"></ha-icon>
+              </button>
+            </div>
           </div>
           <div class="camera-card__expanded-stage">
             ${showImage
@@ -1546,7 +1582,7 @@ class NodaliaCameraCard extends HTMLElement {
         ? `linear-gradient(180deg, color-mix(in srgb, #ff4d6d 10%, transparent) 0%, transparent 100%), ${styles.card.background}`
         : styles.card.background;
     const cardBorder = styles.card.border;
-    const showHeader = config.show_name !== false || stateLabel;
+    const showHeader = !(mosaicLayout && cameraIds.length > 1) && (config.show_name !== false || Boolean(stateLabel));
     const expandedEntity = this._expandedEntityId || primaryEntity;
     const expandedState = this._getState(expandedEntity);
     const expandedImageUrl = this._getCameraImageUrl(expandedState, expandedEntity);
@@ -1655,7 +1691,71 @@ class NodaliaCameraCard extends HTMLElement {
 
         .camera-card__mosaic-cell {
           min-height: 0;
+          overflow: hidden;
           position: relative;
+        }
+
+        .camera-card__mosaic-cell .camera-card__preview-age {
+          bottom: auto;
+          left: auto;
+          right: 10px;
+          top: 10px;
+        }
+
+        .camera-card__mosaic-live {
+          align-items: center;
+          backdrop-filter: blur(12px) saturate(1.1);
+          -webkit-backdrop-filter: blur(12px) saturate(1.1);
+          background: rgba(12, 16, 24, 0.56);
+          border: 0;
+          border-radius: 999px;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 16px rgba(0, 0, 0, 0.24);
+          color: #fff;
+          display: inline-flex;
+          font-size: 11px;
+          font-weight: 650;
+          gap: 6px;
+          left: 10px;
+          line-height: 1;
+          padding: 5px 10px;
+          pointer-events: none;
+          position: absolute;
+          top: 10px;
+          white-space: nowrap;
+          z-index: 2;
+        }
+
+        .camera-card__mosaic-live-dot {
+          background: #ff4d6d;
+          border-radius: 999px;
+          box-shadow: 0 0 8px rgba(255, 77, 109, 0.72);
+          display: inline-block;
+          flex: 0 0 auto;
+          height: 6px;
+          width: 6px;
+        }
+
+        .camera-card__mosaic-label {
+          backdrop-filter: blur(12px) saturate(1.1);
+          -webkit-backdrop-filter: blur(12px) saturate(1.1);
+          background: rgba(12, 16, 24, 0.56);
+          border: 0;
+          border-radius: 999px;
+          bottom: 10px;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 16px rgba(0, 0, 0, 0.24);
+          color: #fff;
+          font-size: 11px;
+          font-weight: 650;
+          left: 10px;
+          line-height: 1;
+          max-width: calc(100% - 20px);
+          overflow: hidden;
+          padding: 5px 10px;
+          pointer-events: none;
+          position: absolute;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          z-index: 2;
         }
 
         .camera-card__mosaic-cell .camera-card__preview {
@@ -1678,6 +1778,7 @@ class NodaliaCameraCard extends HTMLElement {
 
         .camera-card__image,
         .camera-card__placeholder,
+        .camera-card__expanded-placeholder,
         .camera-card__overlay,
         .camera-card__preview-open {
           inset: 0;
@@ -1713,21 +1814,21 @@ class NodaliaCameraCard extends HTMLElement {
         }
 
         .camera-card__preview-age {
-          backdrop-filter: blur(10px) saturate(1.08);
-          -webkit-backdrop-filter: blur(10px) saturate(1.08);
+          backdrop-filter: blur(12px) saturate(1.08);
+          -webkit-backdrop-filter: blur(12px) saturate(1.08);
           background: rgba(0, 0, 0, 0.34);
-          border: 1px solid rgba(255, 255, 255, 0.14);
+          border: 0;
           border-radius: 999px;
           bottom: 12px;
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 20px rgba(0, 0, 0, 0.2);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 20px rgba(0, 0, 0, 0.24);
           color: #fff;
-          font-size: 12px;
-          font-weight: 600;
+          font-size: 11.5px;
+          font-weight: 650;
           left: 12px;
           line-height: 1;
           max-width: calc(100% - 24px);
           overflow: hidden;
-          padding: 5px 9px;
+          padding: 6px 10px;
           pointer-events: none;
           position: absolute;
           text-overflow: ellipsis;
@@ -1748,28 +1849,31 @@ class NodaliaCameraCard extends HTMLElement {
         }
 
         .camera-card__header {
+          align-items: center;
           cursor: pointer;
-          display: grid;
-          gap: 4px;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px 10px;
+          justify-content: space-between;
           min-width: 0;
-          padding: ${feedLayout ? "12px 14px 0" : "0"};
+          padding: ${feedLayout ? "12px 16px" : "0"};
         }
 
         .camera-card__chips {
           display: flex;
           flex-wrap: wrap;
           gap: 6px;
-          padding: ${feedLayout ? "0 14px 12px" : "0"};
+          padding: ${feedLayout ? "0 16px 12px" : "0"};
         }
 
         .camera-card__chip {
           align-items: center;
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent);
           display: inline-flex;
           font-size: ${chipFontSize};
-          font-weight: 600;
+          font-weight: 650;
           line-height: 1;
           min-height: ${chipHeight};
           padding: ${chipPadding};

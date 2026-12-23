@@ -3034,9 +3034,11 @@ class NodaliaEntityCard extends HTMLElement {
     const cardBackground = onCardBackground;
     const cardBorder = styles.card.border;
     const cardShadow = `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
-    const surfaceGlaze = `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 10%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)), rgba(255, 255, 255, 0))`;
+    const surfaceGlaze = "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)";
     const surfaceAmbient = `
-            radial-gradient(circle at 14% 16%, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 56%)`;
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 38%, transparent 72%),
+            radial-gradient(ellipse 80% 70% at 88% 108%, color-mix(in srgb, ${accentColor} 12%, transparent) 0%, transparent 66%),
+            linear-gradient(130deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 80%)`;
 
     const comfortMetrics = metrics.filter(metric => AIR_QUALITY_COMFORT_KEYS.has(metric.kind));
     const pollutionMetrics = metrics.filter(metric => !AIR_QUALITY_COMFORT_KEYS.has(metric.kind));
@@ -3697,10 +3699,12 @@ class NodaliaEntityCard extends HTMLElement {
     const cardBorder = styles.card.border;
     const cardShadow = isActive ? `${styles.card.box_shadow}, ${onCardShadow}` : styles.card.box_shadow;
     const surfaceGlaze = isActive
-      ? `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 10%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)), rgba(255, 255, 255, 0))`
-      : "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4%, transparent), rgba(255, 255, 255, 0))";
+      ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)"
+      : "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)";
     const surfaceAmbient = `
-            radial-gradient(circle at 14% 16%, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 56%)`;
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 38%, transparent 72%),
+            radial-gradient(ellipse 80% 70% at 88% 108%, color-mix(in srgb, ${accentColor} 12%, transparent) 0%, transparent 66%),
+            linear-gradient(130deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 80%)`;
     const animations = this._getAnimationSettings();
     const shouldAnimateEntrance = animations.enabled && this._animateContentOnNextRender;
 
@@ -3965,8 +3969,8 @@ class NodaliaEntityCard extends HTMLElement {
 
         .entity-card__chip {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
           color: var(--secondary-text-color);
           display: inline-flex;
@@ -4167,15 +4171,20 @@ class NodaliaEntityCard extends HTMLElement {
         }
 
         .entity-card__control {
+          -webkit-backdrop-filter: blur(18px);
           -webkit-tap-highlight-color: transparent;
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 10px 24px rgba(0, 0, 0, 0.16);
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 8px 18px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
@@ -4191,6 +4200,10 @@ class NodaliaEntityCard extends HTMLElement {
           transform-origin: center;
           transition: transform 160ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease, color 180ms ease;
           width: ${effectiveControlSize};
+        }
+
+        .entity-card__control:hover {
+          transform: translateY(-1px);
         }
 
         @keyframes entity-card-content-bounce {

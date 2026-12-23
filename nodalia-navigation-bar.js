@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.1";
+  var CARD_VERSION = "3.1.0-alpha.2";
 
   // src/cards/navigation/navigation-constants.ts
   var CARD_TAG = "nodalia-navigation-bar";
@@ -260,13 +260,13 @@
         border_radius: "999px",
         background: "color-mix(in srgb, var(--primary-text-color) 6%, transparent)",
         color: "var(--primary-text-color)",
-        active_color: "var(--primary-text-color)",
-        active_background: "color-mix(in srgb, var(--primary-text-color) 8%, transparent)",
+        active_color: "var(--primary-color)",
+        active_background: "color-mix(in srgb, var(--primary-color) 18%, transparent)",
         icon_size: "28px",
         icon_offset_x: "0px",
         icon_offset_y: "-1px",
         label_color: "var(--secondary-text-color)",
-        active_label_color: "var(--primary-text-color)",
+        active_label_color: "var(--primary-color)",
         label_size: "12px",
         label_gap: "6px"
       },
@@ -873,10 +873,11 @@
     outline-offset: 3px;
   }
   .media-player-card :is(.media-player__control, .media-player__volume-button, .media-player__chip, .media-player__collapse, .media-player__transport, .media-player__dots) {
-    background: color-mix(in srgb, var(--media-control-tint, var(--primary-text-color, #fff)) 24%, transparent);
+    background-color: color-mix(in srgb, var(--media-control-tint, var(--primary-text-color, #fff)) 24%, transparent);
+    background-image: radial-gradient(circle at 26% 18%, rgba(255, 255, 255, 0.16), transparent 60%);
     color: var(--media-control-ink, var(--primary-text-color, #fff));
-    border-color: color-mix(in srgb, var(--media-control-ink, var(--primary-text-color, #fff)) 18%, transparent);
-    box-shadow: inset 0 1px 0 #ffffff0f, 0 10px 24px #00000029;
+    border-color: transparent;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.10), 0 10px 24px rgba(0, 0, 0, 0.24);
     text-shadow: none;
   }
   .media-player-card :is(.media-player__control, .media-player__volume-button, .media-player__collapse) ha-icon {
@@ -3213,18 +3214,29 @@
         }
 
         .nav-item.active .nav-icon-wrap {
-          background: var(--route-active-background);
+          background:
+            radial-gradient(circle at 26% 20%, rgba(255, 255, 255, 0.24), transparent 58%),
+            var(--route-active-background);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.10),
+            0 8px 20px color-mix(in srgb, var(--primary-color) 20%, rgba(0, 0, 0, 0.16));
         }
 
         .nav-icon-wrap {
-          background: var(--route-background);
+          -webkit-backdrop-filter: blur(18px);
+          backdrop-filter: blur(18px);
+          background:
+            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 7%, transparent), transparent 60%),
+            var(--route-background);
           border: 0;
           width: ${config.styles.button.size};
           height: ${config.styles.button.size};
           border-radius: ${config.styles.button.border_radius};
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 10px 24px rgba(0, 0, 0, 0.16);
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 8px 18px rgba(0, 0, 0, 0.15);
           display: flex;
           align-items: center;
           justify-content: center;

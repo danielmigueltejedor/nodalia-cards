@@ -1014,8 +1014,8 @@ class NodaliaPersonCard extends HTMLElement {
 
         ha-card::before {
           background: ${isUnavailable
-            ? "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4%, transparent), rgba(255, 255, 255, 0))"
-            : `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 14%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)), rgba(255, 255, 255, 0))`};
+            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 6%, transparent) 0%, transparent 48%)"
+            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, transparent) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%)"};
           content: "";
           inset: 0;
           pointer-events: none;
@@ -1025,8 +1025,9 @@ class NodaliaPersonCard extends HTMLElement {
 
         ha-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 38%, transparent 72%),
+            radial-gradient(ellipse 80% 70% at 88% 108%, color-mix(in srgb, ${accentColor} 12%, transparent) 0%, transparent 66%),
+            linear-gradient(130deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 80%);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -1205,11 +1206,9 @@ class NodaliaPersonCard extends HTMLElement {
         .person-card__state-chip {
           align-items: center;
           background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 1px 1px rgba(0, 0, 0, 0.06);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent);
           color: var(--primary-text-color);
           display: inline-flex;
           font-size: ${effectiveSubtitleSize};
