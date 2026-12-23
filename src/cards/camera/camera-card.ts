@@ -935,6 +935,13 @@ class NodaliaCameraCard extends HTMLElement {
       document.body.appendChild(host);
       this._expandedPortal = host;
     }
+    const cardFontVar = this.style.getPropertyValue("--nodalia-font-family")
+      || (typeof getComputedStyle === "function" ? getComputedStyle(this).getPropertyValue("--nodalia-font-family").trim() : "");
+    if (cardFontVar) {
+      this._expandedPortal.style.setProperty("--nodalia-font-family", cardFontVar);
+    } else {
+      this._expandedPortal.style.removeProperty("--nodalia-font-family");
+    }
     const root = this._expandedPortal.shadowRoot;
     if (!root) {
       return;

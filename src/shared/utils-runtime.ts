@@ -2263,16 +2263,17 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
   }
 
   const NODALIA_FONT_PRESETS: Record<string, string> = {
-    rounded: "",
-    system: 'var(--primary-font-family, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif)',
-    geometric: '"Avenir Next", "Plus Jakarta Sans", "Inter", system-ui, sans-serif',
-    serif: 'ui-serif, "New York", Georgia, serif',
-    mono: 'ui-monospace, "SF Mono", "JetBrains Mono", monospace',
+    rounded: 'ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Quicksand", "Varela Round", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    system: 'var(--primary-font-family, var(--paper-font-body1_-_font-family, -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", sans-serif))',
+    geometric: '"Avenir Next", "Futura", "Century Gothic", "Trebuchet MS", "Plus Jakarta Sans", "Inter", sans-serif',
+    humanist: '"Optima", "Gill Sans", "Candara", "Segoe UI", sans-serif',
+    serif: 'ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif',
+    mono: 'ui-monospace, "SF Mono", "Menlo", "Consolas", "Roboto Mono", monospace',
   };
 
   function resolveNodaliaFontFamily(raw: unknown): string {
     const text = String(raw ?? "").trim();
-    if (!text || text === "rounded") return "";
+    if (!text) return "";
     if (Object.prototype.hasOwnProperty.call(NODALIA_FONT_PRESETS, text)) {
       return NODALIA_FONT_PRESETS[text] || "";
     }
@@ -2298,7 +2299,8 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     const stylesSection = sections.find(sec => Boolean(sec.querySelector('[data-editor-toggle="styles"], [data-field^="styles."]')))
       || sections[0];
     if (!stylesSection) return;
-    const grid = stylesSection.querySelector<HTMLElement>(":scope > .editor-grid");
+    const grid = stylesSection.querySelector<HTMLElement>(":scope > .editor-grid")
+      || stylesSection.querySelector<HTMLElement>(".editor-grid");
     if (!grid) return;
 
     const hostRecord = editorHost as unknown as Record<string, unknown>;
@@ -2313,7 +2315,7 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     const isEs = lang === "es";
     const currentRaw = typeof rawConfig.font_family === "string" ? rawConfig.font_family.trim() : "";
     const isPreset = currentRaw === "" || Object.prototype.hasOwnProperty.call(NODALIA_FONT_PRESETS, currentRaw);
-    const selectVal = isPreset ? currentRaw : "__custom__";
+    const selectVal = currentRaw === "rounded" ? "" : isPreset ? currentRaw : "__custom__";
 
     let wrap = grid.querySelector<HTMLElement>("[data-nodalia-font-control]");
     if (!wrap) {
@@ -2325,12 +2327,13 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
         <select data-nodalia-font-select>
           <option value="">${isEs ? "Redondeada elegante (Nodalia 3.1)" : "Rounded cozy (Nodalia 3.1)"}</option>
           <option value="system">${isEs ? "Sistema / Home Assistant" : "System / Home Assistant"}</option>
-          <option value="geometric">${isEs ? "Geométrica (Avenir / Jakarta)" : "Geometric (Avenir / Jakarta)"}</option>
+          <option value="geometric">${isEs ? "Geométrica (Avenir / Futura)" : "Geometric (Avenir / Futura)"}</option>
+          <option value="humanist">${isEs ? "Humanista (Optima / Gill Sans)" : "Humanist (Optima / Gill Sans)"}</option>
           <option value="serif">${isEs ? "Editorial (Serif)" : "Editorial (Serif)"}</option>
           <option value="mono">${isEs ? "Monospace (Técnica)" : "Monospace"}</option>
           <option value="__custom__">${isEs ? "Personalizada…" : "Custom…"}</option>
         </select>
-        <input type="text" data-nodalia-font-input placeholder="${isEs ? "Ej: Montserrat, Poppins, Inter" : "e.g. Montserrat, Poppins, Inter"}" hidden />
+        <input type="text" data-nodalia-font-input placeholder="${isEs ? "Ej: Avenir Next, Georgia, Futura" : "e.g. Avenir Next, Georgia, Futura"}" hidden />
       `;
       const emitFont = (nextVal: string) => {
         const latest = isObject(hostRecord._config)
@@ -2350,6 +2353,7 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
           detail: { config: next },
         }));
       };
+      let customInputTimer: ReturnType<typeof setTimeout> | null = null;
       const sel = wrap.querySelector<HTMLSelectElement>("[data-nodalia-font-select]");
       const inp = wrap.querySelector<HTMLInputElement>("[data-nodalia-font-input]");
       sel?.addEventListener("change", event => {
@@ -2362,15 +2366,22 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
           }
           return;
         }
+        if (customInputTimer) { clearTimeout(customInputTimer); customInputTimer = null; }
         if (inp) inp.hidden = true;
         emitFont(v);
       });
       inp?.addEventListener("change", event => {
         event.stopPropagation();
+        if (customInputTimer) { clearTimeout(customInputTimer); customInputTimer = null; }
         emitFont(inp.value);
       });
       inp?.addEventListener("input", event => {
         event.stopPropagation();
+        if (customInputTimer) clearTimeout(customInputTimer);
+        customInputTimer = setTimeout(() => {
+          customInputTimer = null;
+          emitFont(inp.value);
+        }, 280);
       });
       grid.append(wrap);
     }

@@ -58,7 +58,7 @@
   var utils_empty_state_default = ":host{display:block}*{box-sizing:border-box}[class$=--empty]{display:grid;gap:8px}[class$=__empty-title]{color:var(--primary-text-color);font-size:15px;font-weight:700}[class$=__empty-text]{color:var(--secondary-text-color);font-size:13px;line-height:1.5}";
 
   // src/shared/card-focus.css
-  var card_focus_default = ':host{--nodalia-font-family: ui-rounded, "SF Pro Rounded", "Avenir Next", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;--nodalia-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);--nodalia-ease-settle: cubic-bezier(0.16, 1, 0.3, 1);--nodalia-ease-bounce: cubic-bezier(0.32, 1.38, 0.56, 1);--nodalia-ease-press: cubic-bezier(0.2, 0.85, 0.3, 1);font-family:var(--nodalia-font-family);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}ha-card{--ha-card-border-width: 0px;--ha-card-border-color: transparent;transition:background 320ms var(--nodalia-ease-spring),box-shadow 320ms var(--nodalia-ease-spring),transform 260ms var(--nodalia-ease-spring),scale 240ms var(--nodalia-ease-spring)}:is(button,[role=button],a[href]){touch-action:manipulation}:is(button,[role=button]):not(:disabled){transition-timing-function:var(--nodalia-ease-spring)}:is(button,[role=button]):not(:disabled):not(ha-card){transition-property:transform,scale,background,background-color,box-shadow,color,opacity;transition-duration:240ms}:is(button,[role=button]):not(:disabled):not(ha-card):active{scale:0.94;transition-duration:75ms;transition-timing-function:var(--nodalia-ease-press)}ha-card[role=button]:not([aria-disabled=true]):active{scale:0.985;transition-duration:85ms;transition-timing-function:var(--nodalia-ease-press)}@media(prefers-reduced-motion:reduce){ha-card,:is(button,[role=button]):not(:disabled):active{scale:none!important;transform:none!important;transition:none!important}}[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}';
+  var card_focus_default = ':host{--nodalia-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);--nodalia-ease-settle: cubic-bezier(0.16, 1, 0.3, 1);--nodalia-ease-bounce: cubic-bezier(0.32, 1.38, 0.56, 1);--nodalia-ease-press: cubic-bezier(0.2, 0.85, 0.3, 1);font-family:var(--nodalia-font-family, ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Quicksand", "Varela Round", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}button,input,select,textarea{font-family:inherit}ha-card{--ha-card-border-width: 0px;--ha-card-border-color: transparent;transition:background 320ms var(--nodalia-ease-spring),box-shadow 320ms var(--nodalia-ease-spring),transform 260ms var(--nodalia-ease-spring),scale 240ms var(--nodalia-ease-spring)}:is(button,[role=button],a[href]){touch-action:manipulation}:is(button,[role=button]):not(:disabled){transition-timing-function:var(--nodalia-ease-spring)}:is(button,[role=button]):not(:disabled):not(ha-card){transition-property:transform,scale,background,background-color,box-shadow,color,opacity;transition-duration:240ms}:is(button,[role=button]):not(:disabled):not(ha-card):active{scale:0.94;transition-duration:75ms;transition-timing-function:var(--nodalia-ease-press)}ha-card[role=button]:not([aria-disabled=true]):active{scale:0.985;transition-duration:85ms;transition-timing-function:var(--nodalia-ease-press)}@media(prefers-reduced-motion:reduce){ha-card,:is(button,[role=button]):not(:disabled):active{scale:none!important;transform:none!important;transition:none!important}}[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}';
 
   // src/shared/config-values.ts
   var isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -1914,15 +1914,16 @@
       return nodes;
     }
     const NODALIA_FONT_PRESETS = {
-      rounded: "",
-      system: 'var(--primary-font-family, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif)',
-      geometric: '"Avenir Next", "Plus Jakarta Sans", "Inter", system-ui, sans-serif',
-      serif: 'ui-serif, "New York", Georgia, serif',
-      mono: 'ui-monospace, "SF Mono", "JetBrains Mono", monospace'
+      rounded: 'ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Quicksand", "Varela Round", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      system: 'var(--primary-font-family, var(--paper-font-body1_-_font-family, -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", sans-serif))',
+      geometric: '"Avenir Next", "Futura", "Century Gothic", "Trebuchet MS", "Plus Jakarta Sans", "Inter", sans-serif',
+      humanist: '"Optima", "Gill Sans", "Candara", "Segoe UI", sans-serif',
+      serif: 'ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif',
+      mono: 'ui-monospace, "SF Mono", "Menlo", "Consolas", "Roboto Mono", monospace'
     };
     function resolveNodaliaFontFamily(raw) {
       const text = String(raw ?? "").trim();
-      if (!text || text === "rounded") return "";
+      if (!text) return "";
       if (Object.prototype.hasOwnProperty.call(NODALIA_FONT_PRESETS, text)) {
         return NODALIA_FONT_PRESETS[text] || "";
       }
@@ -1945,7 +1946,7 @@
     function syncEditorFontFamilyControl(editorHost, sections) {
       const stylesSection = sections.find((sec) => Boolean(sec.querySelector('[data-editor-toggle="styles"], [data-field^="styles."]'))) || sections[0];
       if (!stylesSection) return;
-      const grid = stylesSection.querySelector(":scope > .editor-grid");
+      const grid = stylesSection.querySelector(":scope > .editor-grid") || stylesSection.querySelector(".editor-grid");
       if (!grid) return;
       const hostRecord = editorHost;
       const rawConfig = isObject(hostRecord._config) ? hostRecord._config : isObject(hostRecord.config) ? hostRecord.config : null;
@@ -1954,7 +1955,7 @@
       const isEs = lang === "es";
       const currentRaw = typeof rawConfig.font_family === "string" ? rawConfig.font_family.trim() : "";
       const isPreset = currentRaw === "" || Object.prototype.hasOwnProperty.call(NODALIA_FONT_PRESETS, currentRaw);
-      const selectVal = isPreset ? currentRaw : "__custom__";
+      const selectVal = currentRaw === "rounded" ? "" : isPreset ? currentRaw : "__custom__";
       let wrap = grid.querySelector("[data-nodalia-font-control]");
       if (!wrap) {
         wrap = document.createElement("div");
@@ -1965,12 +1966,13 @@
         <select data-nodalia-font-select>
           <option value="">${isEs ? "Redondeada elegante (Nodalia 3.1)" : "Rounded cozy (Nodalia 3.1)"}</option>
           <option value="system">${isEs ? "Sistema / Home Assistant" : "System / Home Assistant"}</option>
-          <option value="geometric">${isEs ? "Geométrica (Avenir / Jakarta)" : "Geometric (Avenir / Jakarta)"}</option>
+          <option value="geometric">${isEs ? "Geométrica (Avenir / Futura)" : "Geometric (Avenir / Futura)"}</option>
+          <option value="humanist">${isEs ? "Humanista (Optima / Gill Sans)" : "Humanist (Optima / Gill Sans)"}</option>
           <option value="serif">${isEs ? "Editorial (Serif)" : "Editorial (Serif)"}</option>
           <option value="mono">${isEs ? "Monospace (Técnica)" : "Monospace"}</option>
           <option value="__custom__">${isEs ? "Personalizada…" : "Custom…"}</option>
         </select>
-        <input type="text" data-nodalia-font-input placeholder="${isEs ? "Ej: Montserrat, Poppins, Inter" : "e.g. Montserrat, Poppins, Inter"}" hidden />
+        <input type="text" data-nodalia-font-input placeholder="${isEs ? "Ej: Avenir Next, Georgia, Futura" : "e.g. Avenir Next, Georgia, Futura"}" hidden />
       `;
         const emitFont = (nextVal) => {
           const latest = isObject(hostRecord._config) ? hostRecord._config : isObject(hostRecord.config) ? hostRecord.config : rawConfig;
@@ -1986,6 +1988,7 @@
             detail: { config: next }
           }));
         };
+        let customInputTimer = null;
         const sel2 = wrap.querySelector("[data-nodalia-font-select]");
         const inp2 = wrap.querySelector("[data-nodalia-font-input]");
         sel2?.addEventListener("change", (event) => {
@@ -1998,15 +2001,28 @@
             }
             return;
           }
+          if (customInputTimer) {
+            clearTimeout(customInputTimer);
+            customInputTimer = null;
+          }
           if (inp2) inp2.hidden = true;
           emitFont(v);
         });
         inp2?.addEventListener("change", (event) => {
           event.stopPropagation();
+          if (customInputTimer) {
+            clearTimeout(customInputTimer);
+            customInputTimer = null;
+          }
           emitFont(inp2.value);
         });
         inp2?.addEventListener("input", (event) => {
           event.stopPropagation();
+          if (customInputTimer) clearTimeout(customInputTimer);
+          customInputTimer = setTimeout(() => {
+            customInputTimer = null;
+            emitFont(inp2.value);
+          }, 280);
         });
         grid.append(wrap);
       }

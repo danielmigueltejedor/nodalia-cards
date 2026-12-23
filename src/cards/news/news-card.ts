@@ -1028,8 +1028,8 @@ class NodaliaNewsCard extends HTMLElement {
       <style>
         :host {
           display: block;
-          --nodalia-news-headline-font: var(--primary-font-family, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
-          --nodalia-news-body-font: var(--primary-font-family, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+          --nodalia-news-headline-font: var(--nodalia-font-family, var(--primary-font-family, ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif));
+          --nodalia-news-body-font: var(--nodalia-font-family, var(--primary-font-family, ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif));
         }
 
         * {

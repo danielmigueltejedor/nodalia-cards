@@ -17,10 +17,6 @@
   animation: camera-expanded-panel-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.camera-card__expanded-stage {
-  animation: camera-card-fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .camera-card__expanded-backdrop {
   -webkit-backdrop-filter: blur(22px) saturate(1.15);
   backdrop-filter: blur(22px) saturate(1.15);
