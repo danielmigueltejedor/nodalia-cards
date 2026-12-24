@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0";
 
   // src/cards/graph/graph-constants.ts
   var CARD_TAG = "nodalia-graph-card";
@@ -202,44 +202,6 @@
     if (typeof value === "number" && Number.isFinite(value)) return value > 1e12 ? value : value * 1e3;
     const parsed = Date.parse(String(value ?? ""));
     return Number.isFinite(parsed) ? parsed : null;
-  }
-  function validPoints(value) {
-    if (!Array.isArray(value)) return [];
-    const points = Array.from(value);
-    return points.every((point) => isObject2(point) && typeof point.x === "number" && Number.isFinite(point.x) && typeof point.y === "number" && Number.isFinite(point.y)) ? points : [];
-  }
-  function buildSmoothPath(value) {
-    const points = validPoints(value);
-    const first = points[0];
-    if (!first) return "";
-    if (points.length === 1) {
-      return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
-    }
-    let path = `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
-    for (let index = 0; index < points.length - 1; index += 1) {
-      const p0 = points[index - 1] || points[index];
-      const p1 = points[index];
-      const p2 = points[index + 1];
-      const p3 = points[index + 2] || p2;
-      if (!p0 || !p1 || !p2 || !p3) return "";
-      const cp1x = p1.x + (p2.x - p0.x) / 6;
-      const cp1y = p1.y + (p2.y - p0.y) / 6;
-      const cp2x = p2.x - (p3.x - p1.x) / 6;
-      const cp2y = p2.y - (p3.y - p1.y) / 6;
-      path += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
-    }
-    return path;
-  }
-  function buildAreaPath(value, bottomY) {
-    const points = validPoints(value);
-    if (!Array.isArray(points) || points.length === 0) {
-      return "";
-    }
-    const linePath = buildSmoothPath(points);
-    const first = points[0];
-    const last = points[points.length - 1];
-    if (!first || !last || !Number.isFinite(bottomY)) return "";
-    return `${linePath} L ${last.x.toFixed(2)} ${bottomY.toFixed(2)} L ${first.x.toFixed(2)} ${bottomY.toFixed(2)} Z`;
   }
   function buildInterpolatedSamples(value, startMs, endMs, pointsCount, fallbackValue = null) {
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs || !Number.isFinite(pointsCount) || pointsCount < 1) return [];
@@ -525,7 +487,7 @@
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "var(--nodalia-card-border-radius, 28px)",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "14px",
@@ -580,10 +542,10 @@
   }
 
   // src/shared/card-focus.css
-  var card_focus_default = "[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}";
+  var card_focus_default = ':host{--nodalia-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);--nodalia-ease-settle: cubic-bezier(0.16, 1, 0.3, 1);--nodalia-ease-bounce: cubic-bezier(0.32, 1.38, 0.56, 1);--nodalia-ease-press: cubic-bezier(0.2, 0.85, 0.3, 1);font-family:var(--nodalia-font-family, ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Quicksand", "Varela Round", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}button,input,select,textarea{font-family:inherit}ha-card{--ha-card-border-width: 0px;--ha-card-border-color: transparent;transition:background 320ms var(--nodalia-ease-spring),box-shadow 320ms var(--nodalia-ease-spring),transform 260ms var(--nodalia-ease-spring),scale 240ms var(--nodalia-ease-spring)}:is(button,[role=button],a[href]){touch-action:manipulation}:is(button,[role=button]):not(:disabled){transition-timing-function:var(--nodalia-ease-spring)}:is(button,[role=button]):not(:disabled):not(ha-card){transition-property:transform,scale,background,background-color,box-shadow,color,opacity;transition-duration:240ms}:is(button,[role=button]):not(:disabled):not(ha-card):active{scale:0.94;transition-duration:75ms;transition-timing-function:var(--nodalia-ease-press)}ha-card[role=button]:not([aria-disabled=true]):active{scale:0.985;transition-duration:85ms;transition-timing-function:var(--nodalia-ease-press)}@media(prefers-reduced-motion:reduce){ha-card,:is(button,[role=button]):not(:disabled):active{scale:none!important;transform:none!important;transition:none!important}}[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}';
 
   // src/cards/graph/graph-hover.css
-  var graph_hover_default = '.graph-card__hover-points-layer{bottom:0;left:0;overflow:hidden;pointer-events:none;position:absolute;right:0;top:0;z-index:2}.graph-card__chart{display:block;height:100%;inset:0;position:absolute;width:100%;z-index:1}.graph-card__hover-line{stroke:color-mix(in srgb,var(--primary-text-color) 16%,transparent);stroke-dasharray:2 4;stroke-width:0.7}.graph-card__hover-point{align-items:center;display:inline-flex;height:14px;justify-content:center;left:0;pointer-events:none;position:absolute;top:0;transform:translate(-50%,-50%);width:14px;z-index:3}.graph-card__hover-dot{background:radial-gradient(circle at 35% 35%,rgba(255,255,255,0.98) 0 35%,color-mix(in srgb,var(--dot-color) 44%,rgba(255,255,255,0.92)) 36% 100%);border-radius:999px;box-shadow:0 0 0 3px color-mix(in srgb,var(--dot-color) 14%,transparent),0 0 10px color-mix(in srgb,var(--dot-color) 20%,transparent);display:block;flex-shrink:0;height:8px;width:8px;animation:graph-card-hover-dot-pulse calc(var(--graph-card-hover-duration, 180ms) * 2.35) ease-in-out infinite alternate;transform-origin:center;will-change:transform}.graph-card__tooltip{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:linear-gradient(180deg,color-mix(in srgb,var(--tooltip-tint) 20%,rgba(255,255,255,0.1)),rgba(255,255,255,0.02)),color-mix(in srgb,var(--ha-card-background, var(--card-background-color, #fff)) 94%,rgba(255,255,255,0.02));border:1px solid color-mix(in srgb,var(--tooltip-tint) 22%,color-mix(in srgb,var(--primary-text-color) 10%,transparent));border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,0.24),0 2px 6px color-mix(in srgb,var(--tooltip-tint) 14%,transparent);color:var(--primary-text-color);display:grid;gap:8px;max-width:min(260px,calc(100% - 20px));min-width:186px;padding:10px 12px 11px;pointer-events:none;position:fixed;transform:var(--graph-tooltip-transform, translate(-50%, -100%));will-change:left,top,transform;z-index:2147483001}.graph-card__tooltip::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--tooltip-tint) 18%,rgba(255,255,255,0.09)),rgba(255,255,255,0.025)),color-mix(in srgb,var(--ha-card-background, var(--card-background-color, #fff)) 90%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 16%,transparent),inset 0 -1px 0 rgba(0,0,0,0.06);z-index:-1}.graph-card__tooltip--entering{animation:graph-card-tooltip-in var(--graph-card-hover-duration) cubic-bezier(0.22,0.84,0.26,1) both}.graph-card__tooltip-time{color:var(--secondary-text-color);font-size:10px;font-weight:800;text-transform:uppercase}.graph-card__tooltip-values{display:grid;gap:5px}.graph-card__tooltip-row{align-items:center;display:grid;gap:7px;grid-template-columns:auto minmax(0,1fr) auto;min-width:0}.graph-card__tooltip-dot{border-radius:999px;display:inline-flex;height:8px;width:8px}.graph-card__tooltip-name{color:var(--secondary-text-color);font-size:10px;font-weight:750;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.graph-card__tooltip-value{font-size:12px;font-weight:850;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.graph-card__chart-empty{align-items:center;color:var(--secondary-text-color);display:flex;font-size:13px;inset:0;justify-content:center;opacity:0.8;position:absolute}';
+  var graph_hover_default = '.graph-card__hover-points-layer{bottom:0;left:0;overflow:hidden;pointer-events:none;position:absolute;right:0;top:0;z-index:2}.graph-card__chart{display:block;height:100%;inset:0;position:absolute;width:100%;z-index:1}.graph-card__hover-line{stroke:color-mix(in srgb,var(--primary-text-color) 16%,transparent);stroke-dasharray:2 4;stroke-width:0.7}.graph-card__hover-point{align-items:center;display:inline-flex;height:14px;justify-content:center;left:0;pointer-events:none;position:absolute;top:0;transform:translate(-50%,-50%);width:14px;z-index:3}.graph-card__hover-dot{background:radial-gradient(circle at 35% 35%,rgba(255,255,255,0.98) 0 35%,color-mix(in srgb,var(--dot-color) 44%,rgba(255,255,255,0.92)) 36% 100%);border-radius:999px;box-shadow:0 0 0 3px color-mix(in srgb,var(--dot-color) 14%,transparent),0 0 10px color-mix(in srgb,var(--dot-color) 20%,transparent);display:block;flex-shrink:0;height:8px;width:8px;animation:graph-card-hover-dot-pulse calc(var(--graph-card-hover-duration, 180ms) * 2.35) ease-in-out infinite alternate;transform-origin:center}.graph-card__tooltip{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:linear-gradient(180deg,color-mix(in srgb,var(--tooltip-tint) 20%,rgba(255,255,255,0.1)),rgba(255,255,255,0.02)),color-mix(in srgb,var(--ha-card-background, var(--card-background-color, #fff)) 94%,rgba(255,255,255,0.02));border:1px solid color-mix(in srgb,var(--tooltip-tint) 22%,color-mix(in srgb,var(--primary-text-color) 10%,transparent));border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,0.24),0 2px 6px color-mix(in srgb,var(--tooltip-tint) 14%,transparent);color:var(--primary-text-color);display:grid;gap:8px;max-width:min(260px,calc(100vw - 24px));min-width:186px;padding:10px 12px 11px;pointer-events:none;position:fixed;transform:var(--graph-tooltip-transform, translate(-50%, -100%));z-index:2147483001}.graph-card__tooltip::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--tooltip-tint) 18%,rgba(255,255,255,0.09)),rgba(255,255,255,0.025)),color-mix(in srgb,var(--ha-card-background, var(--card-background-color, #fff)) 90%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 16%,transparent),inset 0 -1px 0 rgba(0,0,0,0.06);z-index:-1}.graph-card__tooltip--entering{animation:graph-card-tooltip-in var(--graph-card-hover-duration) cubic-bezier(0.22,1,0.36,1) both}.graph-card__tooltip-time{color:var(--secondary-text-color);font-size:10px;font-weight:800;text-transform:uppercase}.graph-card__tooltip-values{display:grid;gap:5px}.graph-card__tooltip-row{align-items:center;display:grid;gap:7px;grid-template-columns:auto minmax(0,1fr) auto;min-width:0}.graph-card__tooltip-dot{border-radius:999px;display:inline-flex;height:8px;width:8px}.graph-card__tooltip-name{color:var(--secondary-text-color);font-size:10px;font-weight:750;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.graph-card__tooltip-value{font-size:12px;font-weight:850;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.graph-card__chart-empty{align-items:center;color:var(--secondary-text-color);display:flex;font-size:13px;inset:0;justify-content:center;opacity:0.8;position:absolute}';
 
   // src/shared/view-animation-work.ts
   function createViewAnimationWork() {
@@ -614,6 +576,113 @@
   var graphSeriesElement = (node) => node instanceof HTMLElement && Boolean(node.dataset.graphSeries);
   var graphSurfaceElement = (node) => node instanceof HTMLElement && node.dataset.graphSurface === "chart";
   var graphPrimaryElement = (node) => node instanceof HTMLElement && node.dataset.graphAction === "primary";
+  function buildSmoothGraphSamples(events, startMs, endMs, pointsCount, fallbackValue = null) {
+    if (!events.length || pointsCount < 2 || endMs <= startMs) {
+      return buildInterpolatedSamples(events, startMs, endMs, pointsCount, fallbackValue);
+    }
+    const spanMs = Math.max(endMs - startMs, 1);
+    const stepMs = spanMs / Math.max(pointsCount - 1, 1);
+    const buckets = Array.from({ length: pointsCount }, () => []);
+    events.forEach((event) => {
+      const clampedTs = clamp(event.ts, startMs, endMs);
+      const idx = clamp(Math.round((clampedTs - startMs) / stepMs), 0, pointsCount - 1);
+      buckets[idx]?.push(event.value);
+    });
+    const means = buckets.map(
+      (bucket) => bucket.length ? bucket.reduce((sum, v) => sum + v, 0) / bucket.length : null
+    );
+    const populatedIndices = [];
+    means.forEach((v, i) => {
+      if (v !== null && Number.isFinite(v)) populatedIndices.push(i);
+    });
+    if (!populatedIndices.length) {
+      return buildInterpolatedSamples(events, startMs, endMs, pointsCount, fallbackValue);
+    }
+    const firstIdx = populatedIndices[0] ?? 0;
+    const lastIdx = populatedIndices[populatedIndices.length - 1] ?? pointsCount - 1;
+    const firstVal = means[firstIdx] ?? (fallbackValue ?? 0);
+    const lastVal = means[lastIdx] ?? firstVal;
+    let cursor = 0;
+    return means.map((val, index) => {
+      const ts = startMs + stepMs * index;
+      if (val !== null && Number.isFinite(val)) {
+        return { ts, value: val };
+      }
+      if (index <= firstIdx) {
+        return { ts, value: firstVal };
+      }
+      if (index >= lastIdx) {
+        return { ts, value: lastVal };
+      }
+      while (cursor + 1 < populatedIndices.length && (populatedIndices[cursor + 1] ?? 0) < index) {
+        cursor += 1;
+      }
+      const leftIdx = populatedIndices[cursor] ?? firstIdx;
+      const rightIdx = populatedIndices[cursor + 1] ?? lastIdx;
+      const leftVal = means[leftIdx] ?? firstVal;
+      const rightVal = means[rightIdx] ?? lastVal;
+      const t = rightIdx > leftIdx ? (index - leftIdx) / (rightIdx - leftIdx) : 0;
+      return { ts, value: leftVal + (rightVal - leftVal) * t };
+    });
+  }
+  function buildMonotoneCubicPath(points) {
+    const n = points.length;
+    const first = points[0];
+    if (!first) return "";
+    if (n === 1) return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
+    const second = points[1];
+    if (n === 2 && second) {
+      return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)} L ${second.x.toFixed(2)} ${second.y.toFixed(2)}`;
+    }
+    const dx = [];
+    const dy = [];
+    const slopes = [];
+    for (let i = 0; i < n - 1; i += 1) {
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const segDx = Math.max(p2.x - p1.x, 1e-4);
+      const segDy = p2.y - p1.y;
+      dx.push(segDx);
+      dy.push(segDy);
+      slopes.push(segDy / segDx);
+    }
+    const tangents = new Array(n).fill(0);
+    tangents[0] = slopes[0] ?? 0;
+    tangents[n - 1] = slopes[n - 2] ?? 0;
+    for (let i = 1; i < n - 1; i += 1) {
+      const mPrev = slopes[i - 1] ?? 0;
+      const mNext = slopes[i] ?? 0;
+      if (mPrev * mNext <= 0) {
+        tangents[i] = 0;
+      } else {
+        const w1 = 2 * (dx[i] ?? 1) + (dx[i - 1] ?? 1);
+        const w2 = (dx[i] ?? 1) + 2 * (dx[i - 1] ?? 1);
+        tangents[i] = (w1 + w2) / (w1 / mPrev + w2 / mNext);
+      }
+    }
+    let path = `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
+    for (let i = 0; i < n - 1; i += 1) {
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const stepX = (dx[i] ?? 1) / 3;
+      const cp1x = p1.x + stepX;
+      const cp1y = p1.y + (tangents[i] ?? 0) * stepX;
+      const cp2x = p2.x - stepX;
+      const cp2y = p2.y - (tangents[i + 1] ?? 0) * stepX;
+      path += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    }
+    return path;
+  }
+  function buildMonotoneAreaPath(points, bottomY, rightEdgeX) {
+    if (!points.length || !Number.isFinite(bottomY)) return "";
+    const first = points[0];
+    const last = points[points.length - 1];
+    if (!first || !last) return "";
+    const linePath = buildMonotoneCubicPath(points);
+    const edgeX = typeof rightEdgeX === "number" && Number.isFinite(rightEdgeX) && rightEdgeX > last.x ? rightEdgeX : last.x;
+    const tail = edgeX > last.x ? ` L ${edgeX.toFixed(2)} ${last.y.toFixed(2)}` : "";
+    return `${linePath}${tail} L ${edgeX.toFixed(2)} ${bottomY.toFixed(2)} L ${first.x.toFixed(2)} ${bottomY.toFixed(2)} Z`;
+  }
   var _lazyNodaliaGraphCard;
   function loadNodaliaGraphCard() {
     if (_lazyNodaliaGraphCard) {
@@ -1706,7 +1775,7 @@
               events.push({ ts: nowTs, value: currentValue });
             }
           }
-          const samples = buildInterpolatedSamples(events, startMs, endMs, pointsCount, currentValue);
+          const samples = buildSmoothGraphSamples(events, startMs, endMs, pointsCount, currentValue);
           return {
             ...entry,
             unit: String(
@@ -1893,8 +1962,8 @@
         const width = 100;
         const height = 56;
         const paddingX = -5.5;
-        const paddingTop = 4;
-        const paddingBottom = 14;
+        const paddingTop = 5;
+        const paddingBottom = 13;
         const spanX = width - paddingX * 2;
         const xMin = paddingX;
         const xMax = paddingX + spanX;
@@ -1918,7 +1987,7 @@
               };
             }
             const points = entry.samples.map((sample, index) => {
-              const x = paddingX + spanX * index / Math.max(entry.samples.length - 1, 1);
+              const x = xMin + spanX * index / Math.max(entry.samples.length - 1, 1);
               const normalized = clamp((sample.value - bounds.min) / range, 0, 1);
               const y = paddingTop + (height - paddingTop - paddingBottom) * (1 - normalized);
               return { x, y };
@@ -1926,8 +1995,8 @@
             return {
               ...entry,
               points,
-              linePath: buildSmoothPath(points),
-              fillPath: buildAreaPath(points, height - paddingBottom)
+              linePath: buildMonotoneCubicPath(points),
+              fillPath: buildMonotoneAreaPath(points, height - paddingBottom)
             };
           })
         };
@@ -2122,9 +2191,8 @@
         const chartBleedRight = Math.round(padEdges.right);
         const chartBleedBottom = Math.round(padEdges.bottom);
         const cardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 52%, transparent 100%), ${styles.card.background}`;
-        const computedCardBorder = `1px solid color-mix(in srgb, ${accentColor} 32%, var(--divider-color))`;
-        const cardBorder = String(styles.card.border || "").trim() && styles.card.border !== DEFAULT_CONFIG.styles.card.border ? styles.card.border : computedCardBorder;
-        const cardShadow = `${styles.card.box_shadow}, 0 16px 32px color-mix(in srgb, ${accentColor} 18%, rgba(0, 0, 0, 0.18))`;
+        const cardBorder = styles.card.border;
+        const cardShadow = `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
         const tooltipTint = hover?.values?.[0]?.color || accentColor;
         const animations = this._getAnimationSettings();
         const shouldAnimateEntrance = animations.enabled && this._animateContentOnNextRender;
@@ -2183,7 +2251,7 @@
         }
 
         .graph-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, ${accentColor} 22%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0));
+          background: linear-gradient(180deg, color-mix(in srgb, ${accentColor} 10%, color-mix(in srgb, #ffffff 8%, transparent)) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2193,8 +2261,9 @@
 
         .graph-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
+            radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
+            linear-gradient(145deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 64%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2215,7 +2284,7 @@
         }
 
         .graph-card__content--entering {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.25) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.25) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .graph-card__header {
@@ -2227,7 +2296,7 @@
         }
 
         .graph-card__content--entering .graph-card__header {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 35ms;
         }
 
@@ -2284,11 +2353,13 @@
           -webkit-backdrop-filter: blur(14px);
           align-items: center;
           backdrop-filter: blur(14px);
-          background: color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 10px 24px rgba(0, 0, 0, 0.16);
           color: ${iconGlyphColor};
           display: inline-flex;
@@ -2353,23 +2424,25 @@
 
         .graph-card__content--entering > .graph-card__value,
         .graph-card__content--entering .graph-card__primary-row .graph-card__value {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.2) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.2) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 75ms;
         }
 
         .graph-card__value-number {
           font-size: ${valueSize};
-          font-weight: 520;
+          font-variant-numeric: tabular-nums;
+          font-weight: 540;
           letter-spacing: -0.042em;
           line-height: 0.86;
           min-width: 0;
         }
 
         .graph-card__value-unit {
+          color: var(--secondary-text-color);
           font-size: ${unitSize};
-          font-weight: 560;
+          font-weight: 600;
           line-height: 0.92;
-          opacity: 0.9;
+          opacity: 0.88;
           padding-top: 1px;
         }
 
@@ -2386,7 +2459,7 @@
 
         .graph-card__content--entering > .graph-card__legend,
         .graph-card__content--entering .graph-card__primary-row .graph-card__legend {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 105ms;
         }
 
@@ -2395,12 +2468,14 @@
           align-items: center;
           backdrop-filter: blur(12px);
           background:
-            linear-gradient(135deg, color-mix(in srgb, var(--legend-color) 10%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), color-mix(in srgb, var(--primary-text-color) 4%, transparent));
-          border: 1px solid color-mix(in srgb, var(--legend-color) 20%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+            radial-gradient(circle at 24% 18%, rgba(255, 255, 255, 0.14), transparent 58%),
+            color-mix(in srgb, var(--legend-color) 14%, color-mix(in srgb, var(--primary-text-color) 5%, transparent));
+          border: 0;
           border-radius: ${chipBorderRadius};
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 8px 18px rgba(0, 0, 0, 0.1);
+            inset 0 1px 0 rgba(255, 255, 255, 0.18),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 6px 14px rgba(0, 0, 0, 0.12);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
@@ -2408,12 +2483,11 @@
           gap: 6px;
           max-width: min(100%, 184px);
           min-width: 0;
-          opacity: 0.9;
-          padding: 4px 8px;
+          opacity: 0.94;
+          padding: 5px 10px;
           transform: translateZ(0);
           transform-origin: center;
           transition: opacity 160ms ease, transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
-          will-change: transform;
         }
 
         .graph-card__content--entering .graph-card__legend-item {
@@ -2487,7 +2561,7 @@
         }
 
         .graph-card__chart-series-fill--entering {
-          animation: graph-card-area-in var(--graph-card-line-draw-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-area-in var(--graph-card-line-draw-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(40ms + var(--series-delay, 0ms));
         }
 
@@ -2495,96 +2569,112 @@
           display: block;
           fill: none;
           filter: url(#graph-glow);
-          opacity: 0.12;
+          opacity: 0.34;
           stroke-linecap: round;
           stroke-linejoin: round;
-          stroke-width: calc(${lineWidth} * 1.8);
+          stroke-width: calc(${lineWidth}px * 3.4);
+          vector-effect: non-scaling-stroke;
         }
 
         .graph-card__chart-series-line {
           fill: none;
           stroke-linecap: round;
           stroke-linejoin: round;
-          stroke-opacity: 0.96;
-          stroke-width: ${lineWidth};
+          stroke-opacity: 1;
+          stroke-width: calc(${lineWidth}px * 1.15);
+          vector-effect: non-scaling-stroke;
+        }
+
+        .graph-card__live-points-layer {
+          inset: 0;
+          pointer-events: none;
+          position: absolute;
+          z-index: 2;
+        }
+
+        .graph-card__live-point {
+          height: 9px;
+          pointer-events: none;
+          position: absolute;
+          transform: translate(-50%, -50%);
+          width: 9px;
+        }
+
+        .graph-card__live-dot {
+          background: color-mix(in srgb, var(--dot-color) 72%, #ffffff);
+          border-radius: 999px;
+          box-shadow:
+            0 0 0 3.5px color-mix(in srgb, var(--dot-color) 28%, transparent),
+            0 0 14px color-mix(in srgb, var(--dot-color) 62%, transparent);
+          display: block;
+          height: 100%;
+          width: 100%;
         }
 
         .graph-card__chart-series-glow--entering {
-          animation: graph-card-glow-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-glow-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(70ms + var(--series-delay, 0ms));
-          stroke-dasharray: 1;
-          stroke-dashoffset: 1;
         }
 
         .graph-card__chart-series-line--entering {
-          animation: graph-card-line-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-line-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(70ms + var(--series-delay, 0ms));
-          stroke-dasharray: 1;
-          stroke-dashoffset: 1;
         }
 
         .graph-card__hover-points-layer--entering .graph-card__hover-point {
-          animation: graph-card-hover-point-in var(--graph-card-hover-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-hover-point-in var(--graph-card-hover-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .graph-card__hover-line--entering {
-          animation: graph-card-hover-line-in var(--graph-card-hover-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-hover-line-in var(--graph-card-hover-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .graph-card__legend-item.is-pressing,
         .graph-card__content.is-pressing {
-          animation: graph-card-button-bounce var(--graph-card-button-bounce-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-button-bounce var(--graph-card-button-bounce-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         @keyframes graph-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes graph-card-item-rise {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.94);
-          }
-          62% {
-            opacity: 1;
-            transform: translateY(0) scale(1.018);
+            transform: translate3d(0, 6px, 0) scale(0.986);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes graph-card-legend-in {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.94);
-          }
-          68% {
-            opacity: 1;
-            transform: translateY(0) scale(1.018);
+            transform: translate3d(0, 5px, 0) scale(0.985);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes graph-card-bubble-bloom {
           0% {
             opacity: 0;
-            transform: scale(0.92);
+            transform: scale(0.94);
           }
-          58% {
+          65% {
             opacity: 1;
-            transform: scale(1.04);
+            transform: scale(1.015);
           }
           100% {
             opacity: 1;
@@ -2595,7 +2685,7 @@
         @keyframes graph-card-area-in {
           0% {
             opacity: 0;
-            transform: scaleY(0.74);
+            transform: scaleY(0.88);
           }
           100% {
             opacity: 1;
@@ -2605,45 +2695,47 @@
 
         @keyframes graph-card-line-draw {
           0% {
+            clip-path: inset(0 100% 0 0);
             opacity: 0;
-            stroke-dashoffset: 1;
           }
-          36% {
+          24% {
             opacity: 1;
           }
           100% {
+            clip-path: inset(0 0 0 0);
             opacity: 1;
-            stroke-dashoffset: 0;
           }
         }
 
         @keyframes graph-card-glow-draw {
           0% {
+            clip-path: inset(0 100% 0 0);
             opacity: 0;
-            stroke-dashoffset: 1;
           }
-          36% {
-            opacity: 0.14;
+          24% {
+            opacity: 0.34;
           }
           100% {
-            opacity: 0.14;
-            stroke-dashoffset: 0;
+            clip-path: inset(0 0 0 0);
+            opacity: 0.34;
           }
         }
 
         @keyframes graph-card-tooltip-in {
           0% {
             opacity: 0;
+            scale: 0.96;
           }
           100% {
             opacity: 1;
+            scale: 1;
           }
         }
 
         @keyframes graph-card-hover-point-in {
           0% {
             opacity: 0;
-            transform: translate(-50%, -50%) scale(0.72);
+            transform: translate(-50%, -50%) scale(0.76);
           }
           100% {
             opacity: 1;
@@ -2658,7 +2750,7 @@
           }
           100% {
             opacity: 0.94;
-            transform: scale(1.14);
+            transform: scale(1.08);
           }
         }
 
@@ -2669,7 +2761,8 @@
 
         @keyframes graph-card-button-bounce {
           0% { transform: scale(1); }
-          40% { transform: scale(1.08); }
+          36% { transform: scale(0.935); }
+          72% { transform: scale(1.022); }
           100% { transform: scale(1); }
         }
 
@@ -2793,8 +2886,8 @@
               ${hover ? `<line class="graph-card__hover-line ${this._hoverEntering && animations.enabled ? "graph-card__hover-line--entering" : ""}" x1="${hoverLineX.toFixed(2)}" y1="0" x2="${hoverLineX.toFixed(2)}" y2="${chart.height}"></line>` : ""}
               ${chart.entries.map((entry, index) => `
                 ${config.show_fill !== false ? `<path class="graph-card__chart-series-fill ${shouldAnimateChart ? "graph-card__chart-series-fill--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" d="${entry.fillPath}" fill="url(#graph-fill-${index})"></path>` : ""}
-                <path class="graph-card__chart-series-glow ${shouldAnimateChart ? "graph-card__chart-series-glow--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" pathLength="1" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
-                <path class="graph-card__chart-series-line ${shouldAnimateChart ? "graph-card__chart-series-line--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" pathLength="1" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
+                <path class="graph-card__chart-series-glow ${shouldAnimateChart ? "graph-card__chart-series-glow--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
+                <path class="graph-card__chart-series-line ${shouldAnimateChart ? "graph-card__chart-series-line--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
               `).join("")}
             </svg>
             ${hover ? `
@@ -2813,7 +2906,32 @@
                       `;
         }).join("")}
                   </div>
-                ` : ""}
+                ` : hasGraphData ? `
+                    <div class="graph-card__live-points-layer" aria-hidden="true">
+                      ${chart.entries.map((entry) => {
+          if (!entry.points.length) return "";
+          const targetX = chart.width * 0.962;
+          let anchor = entry.points[entry.points.length - 1];
+          for (let i = 0; i < entry.points.length - 1; i += 1) {
+            const p1 = entry.points[i];
+            const p2 = entry.points[i + 1];
+            if (p1.x <= targetX && p2.x >= targetX) {
+              const span = Math.max(p2.x - p1.x, 1e-4);
+              const t = clamp((targetX - p1.x) / span, 0, 1);
+              anchor = { x: targetX, y: p1.y + (p2.y - p1.y) * t };
+              break;
+            }
+          }
+          const left = clamp(graphChartXToPercent(anchor.x, chart), 1.5, 97.5);
+          const top = clamp(anchor.y / chart.height * 100, 3, 97);
+          return `
+                          <span class="graph-card__live-point" style="left:${left}%; top:${top}%; --dot-color:${escapeHtml(entry.color)};">
+                            <span class="graph-card__live-dot"></span>
+                          </span>
+                        `;
+        }).join("")}
+                    </div>
+                  ` : ""}
             ${hasGraphData ? "" : `<div class="graph-card__chart-empty">${escapeHtml(window.NodaliaI18n?.translateGraphEmptyHistory?.(this._hass, this._config?.language ?? "auto") || "No history available")}</div>`}
           </div>
         </div>
@@ -2841,11 +2959,18 @@
   // src/shared/editor-toggle.css
   var editor_toggle_default = ':is(.editor-toggle,.editor-checkbox){align-items:center;column-gap:10px;cursor:pointer;grid-auto-flow:row;grid-template-columns:auto minmax(0,1fr);justify-content:stretch;min-height:40px;padding-top:0;position:relative}:is(.editor-toggle,.editor-checkbox) input{block-size:1px;inline-size:1px;margin:0;opacity:0;pointer-events:none;position:absolute}.editor-toggle__switch{background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 12%,transparent);border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 6%,transparent);display:inline-flex;font-size:0;height:22px;line-height:0;position:relative;transition:background 160ms ease,border-color 160ms ease,box-shadow 160ms ease;width:40px}.editor-toggle__switch::before{background:rgba(255,255,255,0.92);border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.24);content:"";height:18px;left:1px;position:absolute;top:1px;transition:transform 160ms ease;width:18px}.editor-toggle__label{min-width:0}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch{background:var(--primary-color);border-color:var(--primary-color)}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch::before{transform:translateX(18px)}:is(.editor-toggle,.editor-checkbox) input:focus-visible+.editor-toggle__switch{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary-text-color) 14%,transparent),inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent)}';
 
+  // src/shared/editor-surface.css
+  var editor_surface_default = ":host{display:block}*{box-sizing:border-box}.editor{color:var(--primary-text-color);display:grid;gap:14px;overflow-anchor:none;padding:2px 0 8px}.editor-list{display:grid;gap:12px}.editor-grid--stacked,.editor-field--full,.editor-field:has(>.editor-control-host[data-mounted-control]),.editor-field:has(>ha-icon-picker){grid-column:1 / -1}.editor-field ha-icon-picker,.editor-field ha-entity-picker,.editor-field ha-selector,.editor-control-host,.editor-control-host>*,.native-editor-host,.native-editor-host>*{display:block;min-width:0;width:100%}.editor-field__hint,.editor-empty,.empty-note,.editor-empty-note,.empty{color:var(--secondary-text-color);font-size:12px;font-weight:500;line-height:1.45}.editor-section{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--primary-color, #4da3ff) 7%,transparent) 0%,transparent 46%),color-mix(in srgb,var(--primary-text-color) 3.6%,var(--ha-card-background, transparent));border:0;border-radius:22px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent),0 8px 22px rgba(0,0,0,0.08);display:grid;gap:14px;padding:18px;position:relative;transition:background 180ms ease,box-shadow 180ms ease}.editor-section__header{display:grid;gap:4px}.editor-section__header:has(>button),.editor-section[data-editor-accordion]>.editor-section__header{align-items:center;display:flex;gap:12px;justify-content:space-between}.editor-section[data-editor-accordion]>.editor-section__header{cursor:pointer;user-select:none}.editor-section__heading{display:grid;flex:1 1 auto;gap:3px;min-width:0}.editor-section__header-controls{align-items:center;display:inline-flex;flex:0 0 auto;gap:8px}.editor-section[data-editor-accordion].is-collapsed{gap:0;padding:14px 18px}.editor-section[data-editor-accordion].is-collapsed:hover{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--primary-color, #4da3ff) 11%,transparent) 0%,transparent 48%),color-mix(in srgb,var(--primary-text-color) 5.2%,var(--ha-card-background, transparent))}.editor-section[data-editor-accordion].is-collapsed .editor-section__hint{-webkit-box-orient:vertical;-webkit-line-clamp:1;display:-webkit-box;overflow:hidden}.editor-section[data-editor-accordion=auto].is-collapsed>:not(.editor-section__header){display:none!important}.editor-section[data-editor-accordion=auto]:not(.is-collapsed)>:not(.editor-section__header){animation:editor-section-reveal 200ms cubic-bezier(0.22,1,0.36,1)}@keyframes editor-section-reveal{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.editor-section[data-editor-accordion=auto]:not(.is-collapsed)>:not(.editor-section__header){animation:none}}.editor-section__chevron{-webkit-backdrop-filter:blur(14px);align-items:center;appearance:none;backdrop-filter:blur(14px);background:linear-gradient(180deg,color-mix(in srgb,var(--primary-text-color) 4.5%,transparent) 0%,transparent 52%),color-mix(in srgb,var(--primary-text-color) 5.5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 11%,transparent),0 4px 10px rgba(0,0,0,0.10);color:var(--secondary-text-color);cursor:pointer;display:inline-flex;flex:0 0 auto;height:32px;justify-content:center;padding:0;transition:transform 200ms cubic-bezier(0.22,1,0.36,1),background 150ms ease,color 150ms ease;width:32px}.editor-section__chevron:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--primary-text-color) 6.5%,transparent) 0%,transparent 52%),color-mix(in srgb,var(--primary-text-color) 9%,transparent);color:var(--primary-text-color)}.editor-section__chevron svg{display:block;fill:currentColor;height:18px;transition:transform 220ms cubic-bezier(0.22,1,0.36,1);width:18px}.editor-section__chevron[aria-expanded=true]{background:linear-gradient(180deg,rgba(255,255,255,0.08) 0%,transparent 48%),color-mix(in srgb,var(--primary-color, #4da3ff) 20%,transparent);color:var(--primary-text-color)}.editor-section__chevron[aria-expanded=true] svg{transform:rotate(180deg)}.editor-section__title{color:var(--primary-text-color);font-size:14.5px;font-weight:800;letter-spacing:-0.02em;line-height:1.2}.editor-section__hint{color:var(--secondary-text-color);font-size:12px;line-height:1.45;margin-top:2px;opacity:0.9}.editor-grid{align-items:start;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.editor-grid--stacked{grid-template-columns:1fr}.editor-field{display:grid;gap:6px;min-width:0}.editor-field>span{color:var(--secondary-text-color);font-size:11.5px;font-weight:700;letter-spacing:0.01em;line-height:1.25}.editor-field input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.editor-field select,.editor-field textarea{appearance:none;-webkit-appearance:none;background:color-mix(in srgb,var(--primary-text-color) 4.5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 7.5%,transparent);border-radius:14px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.06);color:var(--primary-text-color);font:inherit;font-size:13px;line-height:1.35;min-height:40px;outline:none;padding:9px 13px;transition:border-color 150ms ease,background 150ms ease,box-shadow 150ms ease;width:100%}.editor-field select{background-image:linear-gradient(45deg,transparent 50%,var(--secondary-text-color, currentColor) 50%),linear-gradient(135deg,var(--secondary-text-color, currentColor) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-repeat:no-repeat;background-size:5px 5px,5px 5px;cursor:pointer;height:40px;padding-right:36px}.editor-field input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):hover,.editor-field select:hover,.editor-field textarea:hover{background-color:color-mix(in srgb,var(--primary-text-color) 6.5%,transparent);border-color:color-mix(in srgb,var(--primary-text-color) 13%,transparent)}.editor-field input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):focus,.editor-field select:focus,.editor-field textarea:focus{background-color:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border-color:color-mix(in srgb,var(--primary-color, #4da3ff) 65%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary-color, #4da3ff) 16%,transparent)}.editor-field textarea{min-height:78px;resize:vertical}.editor-field textarea[aria-invalid=true]{border-color:color-mix(in srgb,var(--error-color, #ef4444) 75%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--error-color, #ef4444) 16%,transparent)}.editor-field__error{color:var(--error-color, #ef4444);font-size:11.5px;font-weight:600;line-height:1.4}:is(.editor-toggle,.editor-checkbox){align-items:center;background:color-mix(in srgb,var(--primary-text-color) 3.2%,transparent);border-radius:14px;column-gap:12px;cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr);min-height:42px;padding:8px 12px;position:relative;transition:background 150ms ease}:is(.editor-toggle,.editor-checkbox):hover{background:color-mix(in srgb,var(--primary-text-color) 5.5%,transparent)}:is(.editor-toggle,.editor-checkbox)>span:not(.editor-toggle__switch){color:var(--primary-text-color);font-size:13px;font-weight:600;line-height:1.3}.editor-toggle__switch{background:color-mix(in srgb,var(--primary-text-color) 12%,transparent);border:0;box-shadow:inset 0 1px 2px rgba(0,0,0,0.16);flex:0 0 auto;height:22px;width:40px}.editor-toggle__switch::before{background:linear-gradient(180deg,#ffffff 0%,#f1f4f8 100%);box-shadow:0 2px 6px rgba(0,0,0,0.24);height:18px;left:2px;top:2px;width:18px}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch{background:var(--primary-color, #4da3ff);box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 4px 12px color-mix(in srgb,var(--primary-color, #4da3ff) 32%,transparent)}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch::before{transform:translateX(18px)}.editor-section__toggle-button,.editor-section__header button:not(.editor-section__chevron),.editor-section__actions button,.editor-actions button,.editor-card__header button,.editor-action__buttons button,:is(.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions) button,.editor-button{-webkit-backdrop-filter:blur(14px);align-items:center;appearance:none;backdrop-filter:blur(14px);background:linear-gradient(180deg,color-mix(in srgb,var(--primary-text-color) 4.5%,transparent) 0%,transparent 52%),color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 9%,transparent),0 5px 14px rgba(0,0,0,0.10);color:var(--primary-text-color);cursor:pointer;display:inline-flex;font:inherit;font-size:12px;font-weight:700;gap:6px;justify-content:center;min-height:34px;padding:0 13px;transition:transform 150ms ease,background 150ms ease,box-shadow 150ms ease,color 150ms ease}.editor-section__toggle-button ha-icon,.editor-section__actions button ha-icon,.editor-actions button ha-icon{--mdc-icon-size: 15px}.editor-section__toggle-button:hover:not(:disabled),.editor-section__header button:not(.editor-section__chevron):hover:not(:disabled),.editor-section__actions button:hover:not(:disabled),.editor-actions button:hover:not(:disabled),.editor-card__header button:hover:not(:disabled),.editor-action__buttons button:hover:not(:disabled),:is(.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions) button:hover:not(:disabled),.editor-button:hover:not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,var(--primary-text-color) 6.5%,transparent) 0%,transparent 52%),color-mix(in srgb,var(--primary-text-color) 8.5%,transparent);transform:translateY(-1px)}:is(.editor-section__actions,.editor-actions,.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions,.editor-action__buttons) button:disabled{cursor:default;opacity:0.45;transform:none}.editor-section__toggle-button[aria-expanded=true],.editor-button--primary{background:linear-gradient(180deg,rgba(255,255,255,0.08) 0%,transparent 48%),linear-gradient(180deg,color-mix(in srgb,var(--primary-color, #4da3ff) 28%,transparent) 0%,color-mix(in srgb,var(--primary-color, #4da3ff) 16%,transparent) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 6px 14px color-mix(in srgb,var(--primary-color, #4da3ff) 18%,rgba(0,0,0,0.10));color:var(--primary-text-color)}.editor-section__header button.danger,.editor-card__header button.danger,:is(.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions,.editor-action__buttons) button.danger,.editor-button--danger{background:radial-gradient(circle at 26% 20%,rgba(255,255,255,0.16),transparent 58%),color-mix(in srgb,var(--error-color, #ef4444) 15%,transparent);color:var(--error-color, #ef4444)}.editor-section__actions,.editor-actions,.editor-action__buttons{display:flex;flex-wrap:wrap;gap:8px}:is(.series-editor-list,.player-editor-list,.scene-editor-list,.power-flow-individual-list){display:grid;gap:12px}.editor-card,.editor-camera-group,.editor-subcard,.editor-action,.series-editor-card,.player-editor-card,.scene-editor-card,.power-flow-individual-card,.item-card{background:color-mix(in srgb,var(--primary-text-color) 3.8%,transparent);border:0;border-radius:18px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 6%,transparent);display:grid;gap:12px;padding:14px}.series-editor-subgroup,.player-editor-subgroup,.editor-styles-subgroup{background:color-mix(in srgb,var(--primary-text-color) 2.5%,transparent);border:0;border-radius:14px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 5%,transparent);display:grid;gap:10px;padding:12px}.series-editor-subgroup__title,.player-editor-subgroup__title,.editor-styles-subgroup__title{font-size:12px;font-weight:700}.editor-styles-subgroup__hint{color:var(--secondary-text-color);font-size:11px;line-height:1.45;margin-top:-4px}.editor-camera-group+.editor-camera-group{border-top:0;padding-top:14px}.editor-card__header,.editor-action__header,.series-editor-card__header,.player-editor-card__header,.scene-editor-card__header,.power-flow-individual-card__header,.item-card__header{align-items:center;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}.editor-card__header strong,.editor-action__title,.series-editor-card__title,.player-editor-card__title,.scene-editor-card__title,.power-flow-individual-card__title,.item-card__title{font-size:13px;font-weight:800;letter-spacing:-0.01em}.editor-action__subtitle{color:var(--secondary-text-color);font-size:11px;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.editor-entity-list{display:grid;gap:8px}.editor-entity-list__row{align-items:center;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto;min-width:0}.editor-entity-list__remove{align-items:center;appearance:none;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 9%,transparent);color:var(--secondary-text-color);cursor:pointer;display:inline-flex;height:34px;justify-content:center;min-width:34px;padding:0;width:34px}.editor-entity-list__remove ha-icon{--mdc-icon-size: 16px}.editor-entity-list__spacer{display:block;width:34px}.editor-chip-radius__options{display:flex;flex-wrap:wrap;gap:8px}.editor-chip-radius__option input[type=radio]{accent-color:var(--primary-color);margin:0;min-height:auto;padding:0;width:auto}.editor-color-field{align-items:center;display:flex;flex-wrap:wrap;gap:10px;min-height:40px}.editor-color-picker{align-items:center;background:linear-gradient(180deg,color-mix(in srgb,var(--primary-text-color) 4.5%,transparent) 0%,transparent 52%),color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 11%,transparent),0 5px 12px rgba(0,0,0,0.10);cursor:pointer;display:inline-flex;flex:0 0 auto;height:40px;justify-content:center;position:relative;width:40px}.editor-color-picker input{cursor:pointer;inset:0;opacity:0;position:absolute}.editor-color-swatch{--editor-swatch: #71c0ff;background:linear-gradient(var(--editor-swatch),var(--editor-swatch)),conic-gradient(from 90deg,color-mix(in srgb,var(--primary-text-color) 6%,transparent) 25%,rgba(0,0,0,0.12) 0 50%,color-mix(in srgb,var(--primary-text-color) 6%,transparent) 0 75%,rgba(0,0,0,0.12) 0);background-position:center;background-size:cover,10px 10px;border:1px solid color-mix(in srgb,var(--primary-text-color) 14%,transparent);border-radius:999px;display:block;height:22px;width:22px}@media(max-width:640px){.editor-grid{grid-template-columns:1fr}}.editor-chip-radius__option{background:color-mix(in srgb,var(--primary-text-color) 4.5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);font-size:12px;font-weight:700;padding:8px 13px;transition:background 150ms ease,box-shadow 150ms ease}.editor-chip-radius__option:has(input:checked){background:linear-gradient(180deg,rgba(255,255,255,0.08) 0%,transparent 48%),color-mix(in srgb,var(--primary-color, #4da3ff) 22%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 4px 12px color-mix(in srgb,var(--primary-color, #4da3ff) 18%,transparent)}.editor-badge-pill{align-items:center;background:color-mix(in srgb,var(--primary-color, #4da3ff) 16%,transparent);border-radius:999px;color:color-mix(in srgb,var(--primary-color, #4da3ff) 82%,var(--primary-text-color));display:inline-flex;font-size:11px;font-weight:800;gap:5px;line-height:1;padding:5px 10px}";
+
   // src/shared/editor-radius.css
   var editor_radius_default = ".editor-chip-radius__options{display:flex;flex-wrap:wrap;gap:8px}.editor-chip-radius__option{align-items:center;border:1px solid color-mix(in srgb,var(--primary-text-color) 12%,transparent);border-radius:12px;cursor:pointer;display:inline-flex;gap:8px;padding:8px 12px}.editor-chip-radius__option:has(input:checked){background:color-mix(in srgb,var(--primary-color) 10%,transparent);border-color:var(--primary-color)}.editor-chip-radius__option input[type=radio]{accent-color:var(--primary-color);appearance:auto;margin:0;min-height:auto;padding:0;width:auto}";
 
   // src/shared/editor-section-action.css
   var editor_section_action_default = ".editor-section__actions{align-items:center;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}.editor-section__toggle-button{align-items:center;appearance:none;background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:999px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;font:inherit;font-size:12px;font-weight:600;gap:8px;min-height:34px;padding:0 12px}.editor-section__toggle-button ha-icon{--mdc-icon-size: 16px}";
+
+  // src/shared/editor-toggle-styles.ts
+  var EDITOR_TOGGLE_STYLES = `${editor_toggle_default}
+${editor_surface_default}`;
 
   // src/shared/editor-controls.ts
   function isNativeEditorInput(node) {
@@ -3376,272 +3501,9 @@
         const entities = Array.isArray(config.entities) ? config.entities : [];
         this.shadowRoot.innerHTML = `
       <style>
-        :host {
-          display: block;
-        }
-
-        * {
-          box-sizing: border-box;
-        }
-
-        .editor {
-          color: var(--primary-text-color);
-          display: grid;
-          gap: 16px;
-        }
-
-        .editor-section {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 18px;
-          display: grid;
-          gap: 14px;
-          padding: 16px;
-        }
-
-        .editor-section__header {
-          display: grid;
-          gap: 4px;
-        }
-
-        .editor-section__title {
-          font-size: 15px;
-          font-weight: 700;
-        }
-
-        .editor-section__hint {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.45;
-        }
-
         ${editor_section_action_default}
-
-        .editor-grid {
-          display: grid;
-          gap: 12px;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .editor-grid--stacked {
-          grid-template-columns: 1fr;
-        }
-
-        .editor-field,
-        .editor-toggle {
-          display: grid;
-          gap: 6px;
-          min-width: 0;
-        }
-
-        .editor-field--full {
-          grid-column: 1 / -1;
-        }
-
         ${editor_radius_default}
-
-
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity-picker"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="vacuum-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="select-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="sensor-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="light-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="fan-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="humidifier-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="icon-picker"]),
-        .editor-field:has(> ha-icon-picker) {
-          grid-column: 1 / -1;
-        }
-
-        .editor-field > span,
-        .editor-toggle > span {
-          font-size: 12px;
-          font-weight: 600;
-        }
-
-        .editor-field input,
-        .editor-field select,
-        .editor-field textarea,
-        .editor-control-host input,
-        .editor-control-host select,
-        .editor-control-host textarea {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-height: 40px;
-          padding: 10px 12px;
-          width: 100%;
-        }
-
-        .editor-field textarea {
-          min-height: 72px;
-          resize: vertical;
-        }
-
-        .editor-field ha-icon-picker,
-        .editor-field ha-entity-picker,
-        .editor-field ha-selector,
-        .editor-control-host,
-        .editor-control-host > * {
-          display: block;
-          width: 100%;
-        }
-
-        .editor-color-field {
-          align-items: center;
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
-          min-height: 40px;
-        }
-
-        .editor-color-picker {
-          align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          cursor: pointer;
-          display: inline-flex;
-          flex: 0 0 auto;
-          height: 40px;
-          justify-content: center;
-          position: relative;
-          width: 40px;
-        }
-
-        .editor-color-picker input {
-          cursor: pointer;
-          inset: 0;
-          opacity: 0;
-          position: absolute;
-        }
-
-        .editor-color-picker:hover,
-        .editor-color-picker:focus-within {
-          border-color: color-mix(in srgb, var(--primary-text-color) 22%, transparent);
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-        }
-
-        .editor-color-swatch {
-          --editor-swatch: #71c0ff;
-          background:
-            linear-gradient(var(--editor-swatch), var(--editor-swatch)),
-            conic-gradient(from 90deg, color-mix(in srgb, var(--primary-text-color) 6%, transparent) 25%, rgba(0, 0, 0, 0.12) 0 50%, color-mix(in srgb, var(--primary-text-color) 6%, transparent) 0 75%, rgba(0, 0, 0, 0.12) 0);
-          background-position: center;
-          background-size: cover, 10px 10px;
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 14%, transparent);
-          border-radius: 999px;
-          display: block;
-          height: 18px;
-          width: 18px;
-        }
-
-        .editor-color-picker .editor-color-swatch {
-          height: 22px;
-          width: 22px;
-        }
-
-        .editor-actions {
-          display: flex;
-          justify-content: flex-start;
-        }
-
-        button {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          color: var(--primary-text-color);
-          cursor: pointer;
-          font: inherit;
-          font-size: 12px;
-          font-weight: 700;
-          min-height: 34px;
-          padding: 0 12px;
-        }
-
-        button.danger {
-          color: var(--error-color);
-        }
-
-        button:disabled {
-          cursor: default;
-          opacity: 0.45;
-        }
-
-        .series-editor-list {
-          display: grid;
-          gap: 12px;
-        }
-
-        .series-editor-card {
-          background: rgba(255, 255, 255, 0.025);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 16px;
-          display: grid;
-          gap: 12px;
-          padding: 14px;
-        }
-
-        .series-editor-subgroup {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border-radius: 14px;
-          display: grid;
-          gap: 12px;
-          padding: 12px;
-        }
-
-        .series-editor-subgroup__title {
-          font-size: 12px;
-          font-weight: 700;
-        }
-
-        .series-editor-card__header {
-          align-items: center;
-          display: flex;
-          gap: 10px;
-          justify-content: space-between;
-        }
-
-        .series-editor-card__title {
-          font-size: 13px;
-          font-weight: 700;
-        }
-
-        .series-editor-card__actions {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          justify-content: flex-end;
-        }
-
-        .empty-note {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.5;
-        }
-
-        @media (max-width: 640px) {
-          .editor-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .series-editor-card__header {
-            align-items: start;
-            flex-direction: column;
-          }
-
-          .series-editor-card__actions {
-            justify-content: flex-start;
-          }
-        }
-
-        ${editor_toggle_default}
+        ${EDITOR_TOGGLE_STYLES}
       </style>
       <div class="editor">
         <section class="editor-section">

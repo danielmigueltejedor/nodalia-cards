@@ -36,7 +36,7 @@ export const DEFAULT_CONFIG = {
     state_tints: { ...ALARM_STATE_TINT_FALLBACKS },
     card: {
       background: "var(--ha-card-background)",
-      border: "1px solid var(--divider-color)",
+      border: "none",
       border_radius: "var(--nodalia-card-border-radius, 28px)",
       box_shadow: "var(--ha-card-box-shadow)",
       padding: "14px",

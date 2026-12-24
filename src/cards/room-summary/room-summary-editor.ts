@@ -1,4 +1,5 @@
 import type { HomeAssistant } from "../../core/types/home-assistant";
+import { EDITOR_TOGGLE_STYLES } from "../../shared/editor-toggle-styles";
 import type { EditorFocusState } from "../../core/types/nodalia-utils";
 import { isLovelaceEditorElement } from "../../shared/card-elements";
 import { CUSTOMIZABLE_EMBED_LISTS } from "./room-summary-constants";
@@ -483,156 +484,11 @@ class NodaliaRoomSummaryCardEditor extends HTMLElement {
     if (!this.shadowRoot) return;
     const c = this._config;
     this.shadowRoot.innerHTML = `<style>
-      :host { display: block; overflow-anchor: none; }
-      * { box-sizing: border-box; }
-      .editor { color: var(--primary-text-color); display: grid; gap: 16px; }
-      .editor-section {
-        background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-        border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-        border-radius: 18px;
-        display: grid;
-        gap: 14px;
-        padding: 16px;
-      }
-      .editor-section:last-child { margin-bottom: 0; }
-      .editor-section--nested {
-        background: color-mix(in srgb, var(--primary-text-color) 1.5%, transparent);
-        border-radius: 14px;
-        padding: 12px;
-      }
-      .editor-section__header { align-items: start; display: flex; gap: 10px; justify-content: space-between; }
-      .editor-section__title { font-size: 15px; font-weight: 700; }
-      .editor-section__hint { color: var(--secondary-text-color); font-size: 12px; line-height: 1.45; }
-      .editor-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .editor-field, .editor-toggle { display: grid; gap: 6px; min-width: 0; }
-      .editor-field--full { grid-column: 1 / -1; }
-      .editor-field > span, .editor-toggle > span:not(.editor-toggle__switch) {
-        color: var(--secondary-text-color);
-        font-size: 12px;
-        font-weight: 600;
-      }
-      .editor-field input, .editor-field select {
-        appearance: none;
-        background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-        border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-        border-radius: 12px;
-        color: var(--primary-text-color);
-        font: inherit;
-        min-height: 40px;
-        padding: 10px 12px;
-        width: 100%;
-      }
-      .editor-control-host, .editor-control-host > * { display: block; width: 100%; }
-      .native-editor-host, .native-editor-host > * { display: block; min-width: 0; width: 100%; }
-      .editor-toggle {
-        align-items: center;
-        column-gap: 10px;
-        cursor: pointer;
-        grid-template-columns: auto minmax(0, 1fr);
-        min-height: 40px;
-        position: relative;
-      }
-      .editor-toggle input {
-        block-size: 1px;
-        inline-size: 1px;
-        margin: 0;
-        opacity: 0;
-        pointer-events: none;
-        position: absolute;
-      }
-      .editor-toggle__switch {
-        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-        border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
-        border-radius: 999px;
-        display: inline-flex;
-        height: 22px;
-        position: relative;
-        transition: background 160ms ease, border-color 160ms ease;
-        width: 40px;
-      }
-      .editor-toggle__switch::before {
-        background: rgba(255, 255, 255, 0.92);
-        border-radius: 999px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
-        content: "";
-        height: 18px;
-        left: 1px;
-        position: absolute;
-        top: 1px;
-        transition: transform 160ms ease;
-        width: 18px;
-      }
-      .editor-toggle input:checked + .editor-toggle__switch {
-        background: var(--primary-color);
-        border-color: var(--primary-color);
-      }
-      .editor-toggle input:checked + .editor-toggle__switch::before {
-        transform: translateX(18px);
-      }
-      button {
-        appearance: none;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-        border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-        border-radius: 999px;
-        color: var(--primary-text-color);
-        cursor: pointer;
-        font: inherit;
-        font-size: 12px;
-        font-weight: 700;
-        min-height: 34px;
-        padding: 0 12px;
-      }
-      button.danger { color: var(--error-color); }
-      button:disabled { cursor: default; opacity: 0.45; }
-      .item-card__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-      .item-card {
-        background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-        border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-        border-radius: 14px;
-        display: grid;
-        gap: 10px;
-        padding: 12px;
-      }
-      .item-card__header { align-items: center; display: flex; gap: 10px; justify-content: space-between; }
-      .item-card__title { font-size: 13px; font-weight: 700; }
-      .empty { color: var(--secondary-text-color); font-size: 12px; line-height: 1.45; }
-      .editor-color-field {
-        align-items: center;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        min-height: 40px;
-      }
-      .editor-color-picker {
-        align-items: center;
-        background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-        border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-        border-radius: 999px;
-        cursor: pointer;
-        display: inline-flex;
-        flex: 0 0 auto;
-        height: 40px;
-        justify-content: center;
-        position: relative;
-        width: 40px;
-      }
-      .editor-color-picker input {
-        cursor: pointer;
-        inset: 0;
-        opacity: 0;
-        position: absolute;
-        width: 100%;
-      }
-      .editor-color-swatch {
-        background: var(--editor-swatch, var(--primary-color));
-        border: 1px solid color-mix(in srgb, var(--primary-text-color) 10%, transparent);
-        border-radius: 999px;
-        display: block;
-        height: 28px;
-        width: 28px;
-      }
-      @media (max-width: 640px) { .editor-grid { grid-template-columns: 1fr; } }
-    </style><div class="editor">
+        ${EDITOR_TOGGLE_STYLES}
+        .editor-section:last-child {
+          margin-bottom: 0;
+        }
+      </style><div class="editor">
       <section class="editor-section">
         <div class="editor-section__header">
           <div class="editor-section__title">${escapeHtml(this._editorLabel("ed.room_summary.general_section_title"))}</div>

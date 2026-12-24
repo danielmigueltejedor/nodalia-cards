@@ -99,7 +99,11 @@ export const MEDIA_CONTROL_STYLES = `
     backdrop-filter: blur(22px) saturate(1.35);
     box-sizing: border-box;
     touch-action: manipulation;
-    transition: transform 160ms ease;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), scale 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .media-player__control:hover, .media-player__volume-button:hover, .media-player__collapse:hover {
+    background-color: color-mix(in srgb, var(--media-control-tint, var(--primary-text-color, #fff)) 11%, transparent);
+    transform: translateY(-1px);
   }
   .media-player__control:focus-visible, .media-player__volume-button:focus-visible,
   .media-player__collapse:focus-visible {
@@ -107,11 +111,17 @@ export const MEDIA_CONTROL_STYLES = `
     outline-offset: 3px;
   }
   .media-player-card :is(.media-player__control, .media-player__volume-button, .media-player__chip, .media-player__collapse, .media-player__transport, .media-player__dots) {
-    background: color-mix(in srgb, var(--media-control-tint, var(--primary-text-color, #fff)) 24%, transparent);
+    background-color: color-mix(in srgb, var(--media-control-tint, var(--primary-text-color, #fff)) 4.5%, transparent);
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color, #fff) 4.5%, transparent) 0%, transparent 52%);
     color: var(--media-control-ink, var(--primary-text-color, #fff));
-    border-color: color-mix(in srgb, var(--media-control-ink, var(--primary-text-color, #fff)) 18%, transparent);
-    box-shadow: inset 0 1px 0 #ffffff0f, 0 10px 24px #00000029;
+    border: 0 solid transparent;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color, #fff) 9%, transparent), 0 8px 24px rgba(0, 0, 0, 0.14);
     text-shadow: none;
+  }
+  .media-player-card[data-artwork-controls] :is(.media-player__control, .media-player__volume-button, .media-player__chip, .media-player__collapse, .media-player__transport, .media-player__dots) {
+    background-color: color-mix(in srgb, var(--media-control-tint, var(--primary-text-color, #fff)) 24%, transparent);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.22);
   }
   .media-player-card :is(.media-player__control, .media-player__volume-button, .media-player__collapse) ha-icon {
     color: inherit;

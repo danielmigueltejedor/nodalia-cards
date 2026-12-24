@@ -77,6 +77,7 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     "bindEditorDialogLayoutFix",
     "releaseEditorDialogLayoutFix",
     "clampEditorDialogScroll",
+    "enhanceEditorSections",
     "renderReducedMotionStyles",
     "captureEditorFocusState",
     "restoreEditorFocusState",
@@ -823,6 +824,17 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     const getReal = () => {
       if (!realClass) {
         realClass = loadClass();
+        if (options.editorTag && realClass.prototype) {
+          const proto = realClass.prototype as Record<string, unknown>;
+          if (!proto.__nodaliaFontHooked && typeof proto.setConfig === "function") {
+            const origSetConfig = proto.setConfig as (this: HTMLElement, config: unknown) => unknown;
+            proto.__nodaliaFontHooked = true;
+            proto.setConfig = function nodaliaSetConfigWithFont(this: HTMLElement, config: unknown) {
+              applyCardFontFamily(this, config);
+              return origSetConfig.call(this, config);
+            };
+          }
+        }
       }
       return realClass;
     };
@@ -2250,10 +2262,288 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     return nodes;
   }
 
+  const NODALIA_FONT_PRESETS: Record<string, string> = {
+    rounded: 'ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Quicksand", "Varela Round", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    system: 'var(--primary-font-family, var(--paper-font-body1_-_font-family, -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", sans-serif))',
+    geometric: '"Avenir Next", "Futura", "Century Gothic", "Trebuchet MS", "Plus Jakarta Sans", "Inter", sans-serif',
+    humanist: '"Optima", "Gill Sans", "Candara", "Segoe UI", sans-serif',
+    serif: 'ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif',
+    mono: 'ui-monospace, "SF Mono", "Menlo", "Consolas", "Roboto Mono", monospace',
+  };
+
+  function resolveNodaliaFontFamily(raw: unknown): string {
+    const text = String(raw ?? "").trim();
+    if (!text) return "";
+    if (Object.prototype.hasOwnProperty.call(NODALIA_FONT_PRESETS, text)) {
+      return NODALIA_FONT_PRESETS[text] || "";
+    }
+    if (text.length > 120 || /[{};<>()\\@\r\n\0]/.test(text)) {
+      return "";
+    }
+    return text;
+  }
+
+  function applyCardFontFamily(host: HTMLElement, config: unknown) {
+    if (!host || !host.style || typeof host.style.setProperty !== "function") return;
+    const raw = isObject(config) ? config.font_family : "";
+    const resolved = resolveNodaliaFontFamily(raw);
+    const current = host.style.getPropertyValue("--nodalia-font-family");
+    if (resolved) {
+      if (current !== resolved) host.style.setProperty("--nodalia-font-family", resolved);
+    } else if (current) {
+      host.style.removeProperty("--nodalia-font-family");
+    }
+  }
+
+  function syncEditorFontFamilyControl(editorHost: UtilsHost, sections: HTMLElement[]) {
+    const stylesSection = sections.find(sec => Boolean(sec.querySelector('[data-editor-toggle="styles"], [data-field^="styles."]')))
+      || sections[0];
+    if (!stylesSection) return;
+    const grid = stylesSection.querySelector<HTMLElement>(":scope > .editor-grid")
+      || stylesSection.querySelector<HTMLElement>(".editor-grid");
+    if (!grid) return;
+
+    const hostRecord = editorHost as unknown as Record<string, unknown>;
+    const rawConfig = isObject(hostRecord._config)
+      ? hostRecord._config
+      : isObject(hostRecord.config)
+        ? hostRecord.config
+        : null;
+    if (!rawConfig) return;
+
+    const lang = window.NodaliaI18n?.resolveLanguage?.(hostRecord._hass ?? hostRecord.hass, "") || "en";
+    const isEs = lang === "es";
+    const currentRaw = typeof rawConfig.font_family === "string" ? rawConfig.font_family.trim() : "";
+    const isPreset = currentRaw === "" || Object.prototype.hasOwnProperty.call(NODALIA_FONT_PRESETS, currentRaw);
+    const selectVal = currentRaw === "rounded" ? "" : isPreset ? currentRaw : "__custom__";
+
+    let wrap = grid.querySelector<HTMLElement>("[data-nodalia-font-control]");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.className = "editor-field editor-field--full";
+      wrap.setAttribute("data-nodalia-font-control", "1");
+      wrap.innerHTML = `
+        <span>${isEs ? "Tipografía de la tarjeta" : "Card font family"}</span>
+        <select data-nodalia-font-select>
+          <option value="">${isEs ? "Redondeada elegante (Nodalia 3.1)" : "Rounded cozy (Nodalia 3.1)"}</option>
+          <option value="system">${isEs ? "Sistema / Home Assistant" : "System / Home Assistant"}</option>
+          <option value="geometric">${isEs ? "Geométrica (Avenir / Futura)" : "Geometric (Avenir / Futura)"}</option>
+          <option value="humanist">${isEs ? "Humanista (Optima / Gill Sans)" : "Humanist (Optima / Gill Sans)"}</option>
+          <option value="serif">${isEs ? "Editorial (Serif)" : "Editorial (Serif)"}</option>
+          <option value="mono">${isEs ? "Monospace (Técnica)" : "Monospace"}</option>
+          <option value="__custom__">${isEs ? "Personalizada…" : "Custom…"}</option>
+        </select>
+        <input type="text" data-nodalia-font-input placeholder="${isEs ? "Ej: Avenir Next, Georgia, Futura" : "e.g. Avenir Next, Georgia, Futura"}" hidden />
+      `;
+      const emitFont = (nextVal: string) => {
+        const latest = isObject(hostRecord._config)
+          ? hostRecord._config
+          : isObject(hostRecord.config)
+            ? hostRecord.config
+            : rawConfig;
+        const next = { ...latest } as Record<string, unknown>;
+        const cleaned = nextVal.trim();
+        if (cleaned) next.font_family = cleaned;
+        else delete next.font_family;
+        if (isObject(hostRecord._config)) hostRecord._config = next;
+        if (isObject(hostRecord.config)) hostRecord.config = next;
+        editorHost.dispatchEvent(new CustomEvent("config-changed", {
+          bubbles: true,
+          composed: true,
+          detail: { config: next },
+        }));
+      };
+      let customInputTimer: ReturnType<typeof setTimeout> | null = null;
+      const sel = wrap.querySelector<HTMLSelectElement>("[data-nodalia-font-select]");
+      const inp = wrap.querySelector<HTMLInputElement>("[data-nodalia-font-input]");
+      sel?.addEventListener("change", event => {
+        event.stopPropagation();
+        const v = sel.value;
+        if (v === "__custom__") {
+          if (inp) {
+            inp.hidden = false;
+            inp.focus();
+          }
+          return;
+        }
+        if (customInputTimer) { clearTimeout(customInputTimer); customInputTimer = null; }
+        if (inp) inp.hidden = true;
+        emitFont(v);
+      });
+      inp?.addEventListener("change", event => {
+        event.stopPropagation();
+        if (customInputTimer) { clearTimeout(customInputTimer); customInputTimer = null; }
+        emitFont(inp.value);
+      });
+      inp?.addEventListener("input", event => {
+        event.stopPropagation();
+        if (customInputTimer) clearTimeout(customInputTimer);
+        customInputTimer = setTimeout(() => {
+          customInputTimer = null;
+          emitFont(inp.value);
+        }, 280);
+      });
+      grid.append(wrap);
+    }
+    const sel = wrap.querySelector<HTMLSelectElement>("[data-nodalia-font-select]");
+    const inp = wrap.querySelector<HTMLInputElement>("[data-nodalia-font-input]");
+    if (sel && sel !== editorHost.shadowRoot?.activeElement) {
+      sel.value = selectVal;
+    }
+    if (inp) {
+      const showCustom = selectVal === "__custom__" || (sel?.value === "__custom__");
+      inp.hidden = !showCustom;
+      if (!isPreset && inp !== editorHost.shadowRoot?.activeElement) {
+        inp.value = currentRaw;
+      }
+    }
+  }
+
+  const editorSectionStates = new WeakMap<HTMLElement, Map<string, boolean>>();
+
+  function normalizeEditorSectionHeaderLayout(header: HTMLElement, extraControl?: HTMLElement) {
+    let heading = header.querySelector<HTMLElement>(":scope > .editor-section__heading");
+    if (!heading) {
+      const existingWrap = [...header.children].find(
+        child => child instanceof HTMLElement
+          && child.tagName === "DIV"
+          && !child.classList.contains("editor-section__actions")
+          && !child.classList.contains("editor-section__header-controls")
+          && Boolean(child.querySelector(".editor-section__title"))
+      );
+      if (existingWrap instanceof HTMLElement) {
+        existingWrap.classList.add("editor-section__heading");
+        heading = existingWrap;
+      } else {
+        const titleEl = header.querySelector<HTMLElement>(":scope > .editor-section__title");
+        const hintEl = header.querySelector<HTMLElement>(":scope > .editor-section__hint");
+        if (titleEl || hintEl) {
+          heading = document.createElement("div");
+          heading.className = "editor-section__heading";
+          header.insertBefore(heading, header.firstChild);
+          if (titleEl) heading.append(titleEl);
+          if (hintEl) heading.append(hintEl);
+        }
+      }
+    }
+    let controls = header.querySelector<HTMLElement>(":scope > .editor-section__header-controls");
+    const movableControls = [...header.children].filter(
+      child => child instanceof HTMLElement
+        && child !== heading
+        && child !== controls
+        && (child.tagName === "BUTTON" || child.classList.contains("editor-section__actions"))
+    );
+    if ((movableControls.length > 0 || extraControl) && !controls) {
+      controls = document.createElement("div");
+      controls.className = "editor-section__header-controls";
+      header.append(controls);
+    }
+    if (controls) {
+      movableControls.forEach(node => controls?.append(node));
+      if (extraControl && extraControl.parentElement !== controls) {
+        controls.append(extraControl);
+      }
+    }
+  }
+
+  function enhanceEditorSections(editorHost:UtilsHost) {
+    if (!(editorHost instanceof HTMLElement) || !editorHost.shadowRoot) {
+      return;
+    }
+    const editorRoot = editorHost.shadowRoot.querySelector<HTMLElement>(".editor");
+    if (!editorRoot) {
+      return;
+    }
+    const sections = [...editorRoot.querySelectorAll<HTMLElement>(":scope > .editor-section")];
+    if (sections.length <= 1) {
+      return;
+    }
+    let stateMap = editorSectionStates.get(editorHost);
+    if (!stateMap) {
+      stateMap = new Map<string, boolean>();
+      editorSectionStates.set(editorHost, stateMap);
+    }
+    const activeEl = editorHost.shadowRoot.activeElement;
+    sections.forEach((section, index) => {
+      const header = section.querySelector<HTMLElement>(":scope > .editor-section__header");
+      if (!header) {
+        return;
+      }
+      const nativeToggle = section.querySelector<HTMLButtonElement>("[data-editor-toggle]");
+      if (nativeToggle) {
+        section.dataset.editorAccordion = "native";
+        const isExpanded = nativeToggle.getAttribute("aria-expanded") === "true";
+        section.classList.toggle("is-collapsed", !isExpanded);
+        normalizeEditorSectionHeaderLayout(header);
+        if (header.dataset.nodaliaAccordionBound !== "1") {
+          header.dataset.nodaliaAccordionBound = "1";
+          header.addEventListener("click", event => {
+            const target = event.target instanceof Element ? event.target : null;
+            if (target?.closest("button, input, select, textarea, a, label")) {
+              return;
+            }
+            nativeToggle.click();
+          });
+        }
+        return;
+      }
+
+      const titleText = header.querySelector(".editor-section__title")?.textContent?.trim() || "";
+      const key = section.dataset.editorSectionKey
+        || (index === 0 ? "__first__" : `sec-${index}-${titleText.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 36)}`);
+      let isOpen = stateMap.has(key) ? stateMap.get(key) === true : index === 0;
+      if (!isOpen && activeEl instanceof Node && section.contains(activeEl) && !header.contains(activeEl)) {
+        isOpen = true;
+        stateMap.set(key, true);
+      }
+
+      section.dataset.editorAccordion = "auto";
+      section.dataset.editorSectionKey = key;
+
+      let chevron = header.querySelector<HTMLButtonElement>("[data-editor-section-toggle]");
+      if (!chevron) {
+        chevron = document.createElement("button");
+        chevron.type = "button";
+        chevron.className = "editor-section__chevron";
+        chevron.setAttribute("data-editor-section-toggle", key);
+        chevron.setAttribute("aria-label", titleText || "Toggle section");
+        chevron.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
+      }
+      normalizeEditorSectionHeaderLayout(header, chevron);
+
+      const applyState = (open: boolean) => {
+        stateMap?.set(key, open);
+        section.classList.toggle("is-collapsed", !open);
+        chevron?.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+      applyState(isOpen);
+
+      if (header.dataset.nodaliaAccordionBound !== "1") {
+        header.dataset.nodaliaAccordionBound = "1";
+        header.addEventListener("click", event => {
+          const target = event.target instanceof Element ? event.target : null;
+          const clickedChevron = target?.closest("[data-editor-section-toggle]");
+          const clickedOtherButton = !clickedChevron && target?.closest("button, input, select, textarea, a, label");
+          if (clickedOtherButton) {
+            if (section.classList.contains("is-collapsed")) {
+              applyState(true);
+            }
+            return;
+          }
+          event.preventDefault();
+          applyState(section.classList.contains("is-collapsed"));
+          clampEditorDialogScroll(editorHost);
+        });
+      }
+    });
+    syncEditorFontFamilyControl(editorHost, sections);
+  }
+
   function bindEditorDialogLayoutFix(editorHost:UtilsHost) {
     if (!(editorHost instanceof HTMLElement)) {
       return;
     }
+    enhanceEditorSections(editorHost);
     if (findParentNodaliaEditorHost(editorHost)) {
       releaseEditorDialogLayoutFix(editorHost);
       return;
@@ -2427,6 +2717,7 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     if (!(editorHost instanceof HTMLElement) || typeof window === "undefined") {
       return;
     }
+    enhanceEditorSections(editorHost);
     if(editorHost._nodaliaEditorDialogLayoutFrame) return;
     const frame=window.requestAnimationFrame(() => {
       if(editorHost._nodaliaEditorDialogLayoutFrame!==frame) return;
@@ -2704,6 +2995,7 @@ import type {NodaliaUtilsApi,CssStyleDefaults,SanitizedCssStyles,EditorFocusStat
     bindEditorDialogLayoutFix,
     releaseEditorDialogLayoutFix,
     clampEditorDialogScroll,
+    enhanceEditorSections,
     renderReducedMotionStyles,
     composeCardSurfaceBackground,
     captureEditorFocusState,

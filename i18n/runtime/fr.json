@@ -341,7 +341,22 @@
     "noCameraEntity": "Aucune entité de caméra",
     "openCamera": "Caméra ouverte",
     "close": "Fermer",
-    "expand": "Développer"
+    "expand": "Développer",
+    "eventType_motion": "Mouvement",
+    "eventType_person": "Personne",
+    "eventType_vehicle": "Véhicule",
+    "eventType_animal": "Animaux",
+    "eventType_package": "Colis",
+    "eventType_doorbell": "Sonnette",
+    "eventType_custom": "Événement",
+    "clipsTimeline": "Chronologie",
+    "clipsAll": "Tous",
+    "clipsCount": "{count} extraits",
+    "clipsWaiting": "En attente d'événements",
+    "clipPrev": "Clip précédent",
+    "clipNext": "Clip suivant",
+    "clipLoading": "Chargement du clip...",
+    "clipSnapshotReady": "Capture d'événement · {time}"
   },
   "roomSummaryCard": {
     "cardDescription": "Vue d’ensemble de la pièce avec climat, présence, éclairage, volets, sécurité et actions rapides.",

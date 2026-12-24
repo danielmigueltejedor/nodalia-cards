@@ -1,5 +1,6 @@
 import { CAMERA_LAYOUT, CAMERA_PRESENTATION, HOLD_ACTIONS, TAP_ACTIONS } from "./camera-constants";
 import { isObject } from "./camera-runtime";
+import { normalizeCameraDetectors, normalizeEventRecording } from "./camera-clips";
 import {
   mergeConfig,
   normalizeCameraActions,
@@ -32,6 +33,10 @@ export function normalizeConfig(rawConfig: unknown = {}) {
   config.camera_tap_actions = camera_tap_actions;
   const camera_actions = normalizeCameraActions(config.camera_actions, cameraIds);
   config.camera_actions = camera_actions;
+  const camera_detectors = normalizeCameraDetectors(config.camera_detectors, cameraIds);
+  config.camera_detectors = camera_detectors;
+  const event_recording = normalizeEventRecording(config.event_recording);
+  config.event_recording = event_recording;
   const expanded_actions = normalizeExpandedActions(config.expanded_actions);
   config.expanded_actions = expanded_actions;
   config.language = String(config.language ?? "auto").trim() || "auto";
@@ -87,7 +92,7 @@ export function normalizeConfig(rawConfig: unknown = {}) {
   }
   const styles = window.NodaliaUtils.sanitizeStyleTree(config.styles, DEFAULT_CONFIG.styles);
   const fields = { entity: String(config.entity), language: String(config.language), layout: CAMERA_LAYOUT, presentation: CAMERA_PRESENTATION,
-    cameras: cameraIds, camera_streams, camera_tap_actions, camera_actions, expanded_actions, styles,
+    cameras: cameraIds, camera_streams, camera_tap_actions, camera_actions, camera_detectors, event_recording, expanded_actions, styles,
     security: isObject(config.security) ? config.security : { ...DEFAULT_CONFIG.security } };
   const normalized: typeof fields & Record<string, unknown> = { ...config, ...fields };
   return normalized;

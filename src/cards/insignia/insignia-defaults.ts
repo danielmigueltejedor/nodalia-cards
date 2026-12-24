@@ -32,7 +32,7 @@ export const DEFAULT_CONFIG = {
   styles: {
     card: {
       background: "var(--ha-card-background)",
-      border: "1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent)",
+      border: "none",
       border_radius: "999px",
       box_shadow: "var(--ha-card-box-shadow)",
       padding: "4px 8px",

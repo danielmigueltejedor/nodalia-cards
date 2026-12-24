@@ -569,14 +569,10 @@ class NodaliaScenesCard extends HTMLElement {
       ? this._getSceneTilePresentation(singleEntry, styles, "single")
       : null;
     const chipBorderRadius = escapeHtml(styles.chip_border_radius);
-    const configuredBorder = String(styles.card.border || "").trim();
-    const defaultBorder = String(DEFAULT_CONFIG.styles.card.border || "").trim();
     // Tint layered over the configured background: color-mix() would reject a gradient.
     const cardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, color-mix(in srgb, ${accentColor} 6%, transparent) 48%, transparent 100%), ${styles.card.background}`;
-    const cardBorder = !configuredBorder || configuredBorder === defaultBorder
-      ? `1px solid color-mix(in srgb, ${accentColor} 20%, var(--divider-color))`
-      : configuredBorder;
-    const cardShadow = `${styles.card.box_shadow}, 0 18px 36px color-mix(in srgb, ${accentColor} 10%, rgba(0, 0, 0, 0.18))`;
+    const cardBorder = styles.card.border;
+    const cardShadow = `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
     const tileBorderRadius = styles.button.border_radius;
     const tileMinHeight = styles.button.min_height;
     if (shouldAnimate) {
@@ -615,7 +611,18 @@ class NodaliaScenesCard extends HTMLElement {
         }
 
         ha-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, var(--scenes-accent) 12%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)), rgba(255, 255, 255, 0) 46%);
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px);
+          border-radius: inherit;
+          content: "";
+          inset: 0;
+          pointer-events: none;
+          position: absolute;
+          z-index: 0;
+        }
+
+        ha-card::after {
+          background:
+            radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--scenes-accent) 26%, transparent) 0%, color-mix(in srgb, var(--scenes-accent) 10%, transparent) 34%, transparent 62%);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -638,7 +645,7 @@ class NodaliaScenesCard extends HTMLElement {
         }
 
         .scenes-card__header--entering {
-          animation: scenes-card-fade-up calc(var(--scenes-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: scenes-card-fade-up calc(var(--scenes-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .scenes-card__brand {
@@ -652,13 +659,13 @@ class NodaliaScenesCard extends HTMLElement {
         .scenes-card__brand-icon {
           align-items: center;
           background:
-            radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--scenes-accent) 36%, transparent), transparent 62%),
+            linear-gradient(180deg, color-mix(in srgb, var(--scenes-accent) 16%, transparent) 0%, transparent 54%),
             color-mix(in srgb, var(--scenes-accent) 14%, ${styles.icon.background});
-          border: 1px solid color-mix(in srgb, var(--scenes-accent) 28%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 10%, transparent),
-            0 10px 22px color-mix(in srgb, var(--scenes-accent) 16%, rgba(0, 0, 0, 0.14));
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent),
+            0 8px 18px rgba(0, 0, 0, 0.12);
           color: ${styles.icon.on_color};
           display: inline-flex;
           flex: 0 0 auto;
@@ -701,17 +708,17 @@ class NodaliaScenesCard extends HTMLElement {
 
         .scenes-card__count-chip {
           align-items: center;
-          background: color-mix(in srgb, var(--scenes-accent) 10%, color-mix(in srgb, var(--primary-text-color) 4%, transparent));
-          border: 1px solid color-mix(in srgb, var(--scenes-accent) 22%, transparent);
+          background: color-mix(in srgb, var(--scenes-accent) 14%, color-mix(in srgb, var(--primary-text-color) 5%, transparent));
+          border: 0;
           border-radius: ${chipBorderRadius};
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          color: color-mix(in srgb, var(--scenes-accent) 72%, var(--primary-text-color));
+          color: color-mix(in srgb, var(--scenes-accent) 78%, var(--primary-text-color));
           display: inline-flex;
           flex: 0 0 auto;
           font-size: 10px;
-          font-weight: 800;
+          font-weight: 700;
           height: 24px;
-          letter-spacing: 0.05em;
+          letter-spacing: 0.04em;
           padding: 0 10px;
           text-transform: uppercase;
         }
@@ -723,18 +730,20 @@ class NodaliaScenesCard extends HTMLElement {
         }
 
         .scenes-card__grid--entering {
-          animation: scenes-card-fade-up calc(var(--scenes-card-content-duration) * 0.95) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: scenes-card-fade-up calc(var(--scenes-card-content-duration) * 0.95) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 40ms;
         }
 
         .scenes-card__tile {
+          -webkit-backdrop-filter: blur(18px);
           -webkit-tap-highlight-color: transparent;
           appearance: none;
-          border: 1px solid color-mix(in srgb, var(--scene-accent) 26%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+          backdrop-filter: blur(18px);
+          border: 0;
           border-radius: ${tileBorderRadius};
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent),
-            0 14px 30px color-mix(in srgb, var(--scene-accent) 14%, rgba(0, 0, 0, 0.16));
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
+            0 10px 22px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
           display: block;
@@ -754,9 +763,10 @@ class NodaliaScenesCard extends HTMLElement {
 
         .scenes-card__tile::after {
           background:
+            radial-gradient(circle at 26% 18%, rgba(255, 255, 255, 0.14), transparent 56%),
             linear-gradient(145deg,
-              color-mix(in srgb, var(--scene-accent) 28%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%,
-              color-mix(in srgb, var(--scene-accent) 10%, transparent) 46%,
+              color-mix(in srgb, var(--scene-accent) 34%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%,
+              color-mix(in srgb, var(--scene-accent) 14%, transparent) 48%,
               color-mix(in srgb, var(--primary-text-color) 3%, transparent) 100%);
           border-radius: inherit;
           content: "";
@@ -768,12 +778,20 @@ class NodaliaScenesCard extends HTMLElement {
 
         .scenes-card__tile-ambient {
           background:
-            radial-gradient(ellipse 90% 70% at 18% 8%, color-mix(in srgb, var(--scene-accent) 42%, transparent), transparent 68%),
-            radial-gradient(ellipse 70% 55% at 92% 88%, color-mix(in srgb, var(--scene-accent) 22%, transparent), transparent 72%);
+            radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--scene-accent) 30%, transparent), transparent 72%);
           inset: 0;
           pointer-events: none;
           position: absolute;
           z-index: 1;
+        }
+
+        .scenes-card__tile--grid .scenes-card__tile-hint {
+          display: none;
+        }
+
+        .scenes-card__tile--grid .scenes-card__tile-copy {
+          align-items: center;
+          text-align: center;
         }
 
         .scenes-card__tile-shimmer {
@@ -922,7 +940,7 @@ class NodaliaScenesCard extends HTMLElement {
           align-items: center;
           backdrop-filter: blur(10px);
           background:
-            radial-gradient(circle at 30% 22%, color-mix(in srgb, var(--scene-accent) 34%, transparent), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, var(--scene-accent) 16%, transparent) 0%, transparent 54%),
             color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           border: 1px solid color-mix(in srgb, var(--scene-accent) 32%, color-mix(in srgb, var(--primary-text-color) 10%, transparent));
           border-radius: 999px;
@@ -997,70 +1015,67 @@ class NodaliaScenesCard extends HTMLElement {
         }
 
         @keyframes scenes-card-fade-up {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
+          from { opacity: 0; transform: translate3d(0, 7px, 0) scale(0.988); }
+          to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
 
         @keyframes scenes-card-tile-launch {
           0% {
             box-shadow:
               inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent),
-              0 14px 30px color-mix(in srgb, var(--scene-accent) 14%, rgba(0, 0, 0, 0.16));
-            filter: brightness(1) saturate(1);
+              0 12px 26px color-mix(in srgb, var(--scene-accent) 12%, rgba(0, 0, 0, 0.14));
             transform: scale(1);
           }
-          22% {
+          24% {
             box-shadow:
-              inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 10%, transparent),
-              0 0 0 4px color-mix(in srgb, var(--scene-accent) 16%, transparent),
-              0 16px 34px color-mix(in srgb, var(--scene-accent) 20%, rgba(0, 0, 0, 0.18));
-            filter: brightness(1.045) saturate(1.04);
-            transform: scale(0.992);
+              inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+              0 0 0 3px color-mix(in srgb, var(--scene-accent) 18%, transparent),
+              0 14px 30px color-mix(in srgb, var(--scene-accent) 20%, rgba(0, 0, 0, 0.16));
+            transform: scale(0.984);
           }
-          52% {
+          58% {
             box-shadow:
               inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
-              0 0 0 10px color-mix(in srgb, var(--scene-accent) 6%, transparent),
-              0 18px 36px color-mix(in srgb, var(--scene-accent) 16%, rgba(0, 0, 0, 0.14));
-            filter: brightness(1.03) saturate(1.02);
-            transform: scale(1.004);
+              0 0 0 8px color-mix(in srgb, var(--scene-accent) 5%, transparent),
+              0 16px 32px color-mix(in srgb, var(--scene-accent) 14%, rgba(0, 0, 0, 0.14));
+            transform: scale(1.006);
           }
           100% {
             box-shadow:
               inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent),
               0 0 0 0 transparent,
-              0 14px 28px color-mix(in srgb, var(--scene-accent) 12%, rgba(0, 0, 0, 0.12));
-            filter: brightness(1) saturate(1);
+              0 12px 26px color-mix(in srgb, var(--scene-accent) 12%, rgba(0, 0, 0, 0.12));
             transform: scale(1);
           }
         }
 
         @keyframes scenes-card-tile-ambient-launch {
-          0%, 100% { filter: brightness(1); opacity: 1; }
-          34% { filter: brightness(1.1); opacity: 1; }
+          0%, 100% { opacity: 1; }
+          34% { opacity: 1; }
         }
 
         @keyframes scenes-card-tile-burst {
-          0% { opacity: 0; transform: scale(0.94); }
-          28% { opacity: 0.32; transform: scale(1); }
-          100% { opacity: 0; transform: scale(1.06); }
+          0% { opacity: 0; transform: scale(0.96); }
+          30% { opacity: 0.28; transform: scale(1); }
+          100% { opacity: 0; transform: scale(1.04); }
         }
 
         @keyframes scenes-card-tile-launch-ring {
           0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--scene-accent) 0%, transparent); opacity: 0; }
           24% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--scene-accent) 28%, transparent); opacity: 0.85; }
-          100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--scene-accent) 0%, transparent); opacity: 0; }
+          100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--scene-accent) 0%, transparent); opacity: 0; }
         }
 
         @keyframes scenes-card-tile-shimmer {
-          0% { opacity: 0; transform: translateX(-36%) skewX(-5deg); }
-          38% { opacity: 0.28; }
-          100% { opacity: 0; transform: translateX(36%) skewX(-5deg); }
+          0% { opacity: 0; transform: translate3d(-32%, 0, 0) skewX(-5deg); }
+          38% { opacity: 0.24; }
+          100% { opacity: 0; transform: translate3d(32%, 0, 0) skewX(-5deg); }
         }
 
         @keyframes scenes-card-tile-icon-launch {
           0% { transform: scale(1); }
-          30% { transform: scale(1.045); }
+          32% { transform: scale(0.93); }
+          68% { transform: scale(1.04); }
           100% { transform: scale(1); }
         }
         ${window.NodaliaUtils?.renderReducedMotionStyles?.() || ""}

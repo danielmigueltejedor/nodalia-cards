@@ -1122,11 +1122,9 @@ class NodaliaAlarmPanelCard extends HTMLElement {
     const cardBackground = isActive
       ? `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, color-mix(in srgb, ${accentColor} 7%, transparent) 56%, transparent 100%), ${styles.card.background}`
       : styles.card.background;
-    const cardBorder = isActive
-      ? `1px solid color-mix(in srgb, ${accentColor} 24%, var(--divider-color))`
-      : styles.card.border;
+    const cardBorder = styles.card.border;
     const cardShadow = isActive
-      ? `${styles.card.box_shadow}, 0 16px 32px color-mix(in srgb, ${accentColor} 10%, rgba(0, 0, 0, 0.18))`
+      ? `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`
       : styles.card.box_shadow;
     const titleSize = isCompactLayout
       ? `${Math.max(12, Math.min(parseSizeToPixels(styles.title_size, 14), 13))}px`
@@ -1158,8 +1156,8 @@ class NodaliaAlarmPanelCard extends HTMLElement {
 
         ha-card::before {
           background: ${isActive
-            ? `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 14%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)), rgba(255, 255, 255, 0))`
-            : "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4%, transparent), rgba(255, 255, 255, 0))"};
+            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px)"
+            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px)"};
           content: "";
           inset: 0;
           pointer-events: none;
@@ -1169,8 +1167,9 @@ class NodaliaAlarmPanelCard extends HTMLElement {
 
         ha-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
+            radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
+            linear-gradient(145deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 6%, transparent) 48%, transparent 82%);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -1189,12 +1188,11 @@ class NodaliaAlarmPanelCard extends HTMLElement {
           position: relative;
           transform-origin: center;
           transition: transform 160ms ease;
-          will-change: transform;
           z-index: 1;
         }
 
         .alarm-card__content--entering {
-          animation: alarm-card-fade-up calc(var(--alarm-card-content-duration) * 0.88) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: alarm-card-fade-up calc(var(--alarm-card-content-duration) * 0.88) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .alarm-card__content.is-pressing {
@@ -1210,7 +1208,7 @@ class NodaliaAlarmPanelCard extends HTMLElement {
         }
 
         .alarm-card__hero--entering {
-          animation: alarm-card-fade-up calc(var(--alarm-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: alarm-card-fade-up calc(var(--alarm-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .alarm-card__icon {
@@ -1218,7 +1216,7 @@ class NodaliaAlarmPanelCard extends HTMLElement {
           align-items: center;
           appearance: none;
           background: ${styles.icon.background};
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0 solid transparent;
           border-radius: 24px;
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent),
@@ -1234,8 +1232,7 @@ class NodaliaAlarmPanelCard extends HTMLElement {
           padding: 0;
           position: relative;
           transform-origin: center;
-          transition: transform 160ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease, color 180ms ease;
-          will-change: transform;
+          transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), scale 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
           width: ${styles.icon.size};
         }
 
@@ -1304,7 +1301,7 @@ class NodaliaAlarmPanelCard extends HTMLElement {
         }
 
         .alarm-card__copy--entering {
-          animation: alarm-card-fade-up calc(var(--alarm-card-content-duration) * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: alarm-card-fade-up calc(var(--alarm-card-content-duration) * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 70ms;
         }
 
@@ -1329,8 +1326,8 @@ class NodaliaAlarmPanelCard extends HTMLElement {
 
         .alarm-card__chip {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           color: var(--secondary-text-color);
@@ -1361,7 +1358,7 @@ class NodaliaAlarmPanelCard extends HTMLElement {
         .alarm-card__code {
           align-items: center;
           background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           display: grid;
@@ -1371,7 +1368,7 @@ class NodaliaAlarmPanelCard extends HTMLElement {
         }
 
         .alarm-card__code--entering {
-          animation: alarm-card-fade-up calc(var(--alarm-card-content-duration) * 0.94) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: alarm-card-fade-up calc(var(--alarm-card-content-duration) * 0.94) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 95ms;
         }
 
@@ -1409,20 +1406,24 @@ class NodaliaAlarmPanelCard extends HTMLElement {
         }
 
         .alarm-card__actions--entering {
-          animation: alarm-card-fade-up calc(var(--alarm-card-content-duration) * 0.96) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: alarm-card-fade-up calc(var(--alarm-card-content-duration) * 0.96) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 115ms;
         }
 
         .alarm-card__action {
+          -webkit-backdrop-filter: blur(18px);
           -webkit-tap-highlight-color: transparent;
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          backdrop-filter: blur(18px);
+          background:
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 10px 24px rgba(0, 0, 0, 0.16);
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
+            0 8px 18px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
@@ -1434,13 +1435,22 @@ class NodaliaAlarmPanelCard extends HTMLElement {
           max-width: 100%;
           min-width: max(${styles.control.size}, 40px);
           outline: none;
-          padding: 8px 14px;
+          padding: 8px 15px;
           position: relative;
+          transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), scale 220ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .alarm-card__action:hover {
+          transform: translateY(-1px);
         }
 
         .alarm-card__action--active {
-          background: ${styles.control.accent_background};
-          border-color: color-mix(in srgb, ${accentColor} 36%, color-mix(in srgb, var(--primary-text-color) 10%, transparent));
+          background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color: ${styles.control.accent_color};
         }
 
@@ -1480,7 +1490,7 @@ class NodaliaAlarmPanelCard extends HTMLElement {
         @keyframes alarm-card-fade-up {
           0% {
             opacity: 0;
-            transform: translate3d(0, 18px, 0) scale(0.985);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
@@ -1491,18 +1501,15 @@ class NodaliaAlarmPanelCard extends HTMLElement {
         @keyframes alarm-card-bubble-bloom {
           0% {
             opacity: 0;
-            transform: scale(0.78);
-            filter: blur(8px);
+            transform: scale(0.92);
           }
-          60% {
+          64% {
             opacity: 1;
-            transform: scale(1.04);
-            filter: blur(0);
+            transform: scale(1.015);
           }
           100% {
             opacity: 1;
             transform: scale(1);
-            filter: blur(0);
           }
         }
 
@@ -1510,8 +1517,11 @@ class NodaliaAlarmPanelCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          45% {
-            transform: scale(0.985);
+          38% {
+            transform: scale(0.988);
+          }
+          72% {
+            transform: scale(1.004);
           }
           100% {
             transform: scale(1);
@@ -1522,8 +1532,11 @@ class NodaliaAlarmPanelCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          50% {
-            transform: scale(0.92);
+          36% {
+            transform: scale(0.935);
+          }
+          72% {
+            transform: scale(1.022);
           }
           100% {
             transform: scale(1);

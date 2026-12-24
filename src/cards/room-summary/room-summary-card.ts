@@ -41,7 +41,7 @@ import { invokeHassService } from "../../shared/home-assistant-services";
 type RoomConfig = ReturnType<typeof normalizeConfig>;
 type RoomSummary = ReturnType<typeof buildRoomSummary>;
 type RoomStyles = RoomConfig["styles"];
-type HubAction = { id: string; icon: string; label: string; active?: boolean | null; warn?: boolean };
+type HubAction = { id: string; icon: string; label: string; badge?: string; active?: boolean | null; warn?: boolean };
 const roomActionElement = (node: EventTarget): node is HTMLElement => node instanceof HTMLElement && Boolean(node.dataset.roomAction);
 let _lazyNodaliaRoomSummaryCard: CustomElementConstructor | undefined;
 export function loadNodaliaRoomSummaryCard() {
@@ -346,50 +346,78 @@ class NodaliaRoomSummaryCard extends HTMLElement {
     return items;
   }
 
-  _getContextualActions(summary: RoomSummary, config: RoomConfig) {
+  _getContextualActions(summary: RoomSummary, config: RoomConfig, collapsed = false) {
     if (config.show_quick_actions === false) return [];
     const actions: HubAction[] = [];
     if (config.lights?.length) {
+      const lightsBadge = summary.lightsTotal > 1
+        ? `${summary.lightsOn}/${summary.lightsTotal}`
+        : summary.lights_on ? "On" : "Off";
       actions.push({
         id: summary.lights_on ? "lights_off" : "lights_on",
         icon: "mdi:lightbulb",
         label: summary.lights_on ? this._t("turnOffLights", "Turn off lights") : this._t("turnOnLights", "Turn on lights"),
+        badge: lightsBadge,
         active: summary.lights_on === true,
       });
     }
     if (config.covers?.length) {
+      const positions = config.covers
+        .map(id => finiteNumber(getState(this._hass, id)?.attributes?.current_position))
+        .filter((value): value is number => value !== null);
+      const avgPosition = positions.length
+        ? Math.round(positions.reduce((acc, value) => acc + value, 0) / positions.length)
+        : null;
+      const coversBadge = avgPosition !== null
+        ? `${avgPosition}%`
+        : config.covers.length > 1
+          ? `${summary.coversOpen}/${config.covers.length}`
+          : summary.cover_open ? "Open" : "Closed";
       actions.push({
         id: summary.cover_open ? "covers_close" : "covers_open",
         icon: "mdi:window-shutter",
         label: summary.cover_open ? this._t("closeCovers", "Close covers") : this._t("openCovers", "Open covers"),
+        badge: coversBadge,
         active: summary.cover_open === true,
       });
     }
     if (config.fans?.length) {
-      const anyFanOn = config.fans.some(id => {
+      const fansOn = config.fans.filter(id => {
         const state = getState(this._hass, id);
         return state && stateIsOn(state);
-      });
+      }).length;
+      const anyFanOn = fansOn > 0;
       actions.push({
         id: anyFanOn ? "fans_off" : "fans_on",
         icon: "mdi:fan",
         label: anyFanOn ? this._t("turnOffFans", "Turn off fans") : this._t("turnOnFans", "Turn on fans"),
+        badge: config.fans.length > 1 ? `${fansOn}/${config.fans.length}` : anyFanOn ? "On" : "Off",
         active: anyFanOn,
       });
     }
     if (config.climate) {
-      actions.push({
-        id: "climate_up",
-        icon: "mdi:chevron-up",
-        label: this._t("raiseTemperature", "Raise temperature"),
-      });
+      const climateState = getState(this._hass, config.climate);
+      const targetTemp = finiteNumber(climateState?.attributes?.temperature);
+      const unit = String(climateState?.attributes?.unit_of_measurement || "°").trim();
+      const targetBadge = targetTemp !== null ? `${targetTemp}${unit.startsWith("°") ? "°" : unit}` : "";
+      const climateKey = normalizeTextKey(climateState?.state);
+      const climateActive = Boolean(climateKey && !["off", "unavailable", "unknown"].includes(climateKey));
       actions.push({
         id: "climate_down",
-        icon: "mdi:chevron-down",
+        icon: "mdi:minus",
         label: this._t("lowerTemperature", "Lower temperature"),
+        badge: targetBadge,
+        active: climateActive,
+      });
+      actions.push({
+        id: "climate_up",
+        icon: "mdi:plus",
+        label: this._t("raiseTemperature", "Raise temperature"),
+        active: climateActive,
       });
     }
-    if (config.media_player) {
+    const showEmbeddedMedia = !collapsed && config.show_media !== false && hubMediaPlayerIds(config).length > 0;
+    if (config.media_player && !showEmbeddedMedia) {
       const mediaState = getState(this._hass, config.media_player);
       const mediaKey = normalizeTextKey(mediaState?.state);
       if (mediaKey === "playing") {
@@ -473,7 +501,7 @@ class NodaliaRoomSummaryCard extends HTMLElement {
     header.outerHTML = this._renderHubHeader(config, summary, styles, collapsed);
     const contextActions = this.shadowRoot.querySelector("[data-hub-context-actions]");
     if (contextActions instanceof HTMLElement) {
-      const contextual = this._getContextualActions(summary, config);
+      const contextual = this._getContextualActions(summary, config, collapsed);
       contextActions.innerHTML = this._renderHubContextActions(contextual);
       contextActions.hidden = contextual.length === 0;
     }
@@ -901,6 +929,8 @@ class NodaliaRoomSummaryCard extends HTMLElement {
     const layoutMode = explicitModes.has(requestedMode) ? requestedMode : "standard";
     const nativeGrid = isObject(native.grid_options) ? native.grid_options : {};
     const configuredColumns = Number(nativeGrid.columns);
+    const nativeStyles = isObject(native.styles) ? deepClone(native.styles) : {};
+    const nativeMediaStyles = isObject(nativeStyles.media_player) ? nativeStyles.media_player : {};
     return {
       ...native,
       show: true,
@@ -911,6 +941,7 @@ class NodaliaRoomSummaryCard extends HTMLElement {
       animations: { ...deepClone(nativeAnimations), content_duration: 0, panel_duration: 0 },
       layout: {
         ...nativeLayout,
+        max_width: nativeLayout.max_width || "100%",
         mode: layoutMode,
         fixed: false,
         reserve_space: false,
@@ -919,7 +950,13 @@ class NodaliaRoomSummaryCard extends HTMLElement {
         ...nativeGrid,
         columns: Number.isFinite(configuredColumns) && configuredColumns > 0 ? configuredColumns : 12,
       },
-      styles: isObject(native.styles) ? native.styles : {},
+      styles: {
+        ...nativeStyles,
+        media_player: {
+          max_width: "none",
+          ...nativeMediaStyles,
+        },
+      },
     };
   }
 
@@ -1128,9 +1165,14 @@ class NodaliaRoomSummaryCard extends HTMLElement {
     const title = config.name || this._t("defaultName", "Room");
     const statusChips = this._renderHubStatusChips(config, summary);
     const collapsible = config.collapsible === true;
+    const climateKey = config.climate ? normalizeTextKey(getState(this._hass, config.climate)?.state) : "";
+    const roomActive = summary.lights_on === true
+      || Boolean(climateKey && !["off", "unavailable", "unknown"].includes(climateKey))
+      || summary.occupied === true;
     const headerClasses = [
       "room-hub__header",
       "room-hub__home-header",
+      roomActive ? "room-hub__header--active" : "",
       collapsible ? "room-hub__header--with-toggle" : "",
       collapsed ? "room-hub__header--collapsed" : "",
     ].filter(Boolean).join(" ");
@@ -1268,7 +1310,7 @@ class NodaliaRoomSummaryCard extends HTMLElement {
 
   _renderHubHome(config: RoomConfig, summary: RoomSummary, styles: RoomStyles, accentColor: string, collapsed = false) {
     const image = collapsed ? "" : window.NodaliaUtils?.sanitizeActionUrl?.(config.image, { allowRelative: true }) || "";
-    const contextual = this._getContextualActions(summary, config);
+    const contextual = this._getContextualActions(summary, config, collapsed);
     const homeClass = image ? "room-hub__home room-hub__home--image" : "room-hub__home";
     const homeStyle = image ? ` style="--room-hub-bg-image:url('${escapeHtml(encodeCssUrl(image))}')"` : "";
     return `<div class="${homeClass}"${homeStyle}>
@@ -1281,12 +1323,45 @@ class NodaliaRoomSummaryCard extends HTMLElement {
   }
 
   _renderHubContextActions(contextual: HubAction[]) {
-    return contextual.map(action => `
-      <button type="button" class="room-hub__context-action ${action.active ? "room-hub__context-action--active" : ""} ${action.warn ? "room-hub__context-action--warn" : ""}"
-        data-room-action="quick:${escapeHtml(action.id)}"
-        aria-label="${escapeHtml(action.label)}" title="${escapeHtml(action.label)}">
-        <ha-icon icon="${escapeHtml(action.icon)}"></ha-icon>
-      </button>`).join("");
+    const parts: string[] = [];
+    for (let index = 0; index < contextual.length; index += 1) {
+      const action = contextual[index];
+      if (!action) continue;
+      const next = contextual[index + 1];
+      if (action.id === "climate_down" && next?.id === "climate_up") {
+        const activeClass = action.active ? " room-hub__climate-stepper--active" : "";
+        parts.push(`
+          <div class="room-hub__climate-stepper${activeClass}">
+            <button type="button" class="room-hub__context-action room-hub__climate-step-btn"
+              data-room-action="quick:${escapeHtml(action.id)}"
+              aria-label="${escapeHtml(action.label)}" title="${escapeHtml(action.label)}">
+              <ha-icon icon="${escapeHtml(action.icon)}"></ha-icon>
+            </button>
+            <button type="button" class="room-hub__climate-readout"
+              data-room-action="nav:climate"
+              aria-label="${escapeHtml(this._t("climateLabel", "Climate"))}" title="${escapeHtml(this._t("climateLabel", "Climate"))}">
+              <ha-icon icon="mdi:thermometer"></ha-icon>
+              <span>${escapeHtml(action.badge || "—")}</span>
+            </button>
+            <button type="button" class="room-hub__context-action room-hub__climate-step-btn"
+              data-room-action="quick:${escapeHtml(next.id)}"
+              aria-label="${escapeHtml(next.label)}" title="${escapeHtml(next.label)}">
+              <ha-icon icon="${escapeHtml(next.icon)}"></ha-icon>
+            </button>
+          </div>`);
+        index += 1;
+        continue;
+      }
+      const hasBadge = Boolean(action.badge);
+      parts.push(`
+        <button type="button" class="room-hub__context-action${hasBadge ? " room-hub__context-action--pill" : ""} ${action.active ? "room-hub__context-action--active" : ""} ${action.warn ? "room-hub__context-action--warn" : ""}"
+          data-room-action="quick:${escapeHtml(action.id)}"
+          aria-label="${escapeHtml(action.label)}" title="${escapeHtml(action.label)}">
+          <ha-icon icon="${escapeHtml(action.icon)}"></ha-icon>
+          ${hasBadge ? `<span class="room-hub__context-badge">${escapeHtml(action.badge || "")}</span>` : ""}
+        </button>`);
+    }
+    return parts.join("");
   }
 
   _renderHubLightPanel(config: RoomConfig) {
@@ -1393,9 +1468,14 @@ class NodaliaRoomSummaryCard extends HTMLElement {
     const cardBackground = styles.card.background;
     const cardBorder = styles.card.border;
     const cardShadow = styles.card.box_shadow;
+    const climateStateKey = config.climate ? normalizeTextKey(getState(this._hass, config.climate)?.state) : "";
+    const isRoomActive = summary.lights_on === true
+      || Boolean(climateStateKey && !["off", "unavailable", "unknown"].includes(climateStateKey))
+      || summary.occupied === true;
     const embedOffTint = escapeHtml(styles.embed_off_tint || DEFAULT_CONFIG.styles.embed_off_tint);
     const existingShell = this.shadowRoot.querySelector("ha-card.room-summary-card--hub");
     if (existingShell && this._hubShellConfigSignature === this._configSignature) {
+      existingShell.classList.toggle("room-summary-card--active", isRoomActive);
       this._parkHubEmbeddedCards();
       const body = this.shadowRoot.querySelector(".room-hub__body");
       if (body) {
@@ -1432,37 +1512,53 @@ class NodaliaRoomSummaryCard extends HTMLElement {
           transition:background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
         }
         ha-card::before {
-          background:linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent), rgba(255, 255, 255, 0));
+          background:linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px);
           border-radius:inherit; content:""; inset:0; pointer-events:none; position:absolute; z-index:0;
         }
         ha-card::after {
-          background:radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
-          border-radius:inherit; content:""; inset:0; opacity:0; pointer-events:none; position:absolute; z-index:0;
+          background:
+            radial-gradient(circle at 12% 14%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 34%, transparent 64%),
+            linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 66%);
+          border-radius:inherit; content:""; inset:0; opacity:0; pointer-events:none; position:absolute; transition:opacity 220ms ease; z-index:0;
         }
-        .room-hub { align-items:start; display:grid; gap:12px; grid-template-columns:minmax(0,1fr) auto; min-height:${collapsed ? "0" : "220px"}; overflow:visible; padding:${styles.card.padding}; position:relative; z-index:1; }
-        .room-hub__stage { align-content:start; display:grid; gap:12px; grid-template-rows:auto auto; min-width:0; overflow:visible; }
+        ha-card.room-summary-card--active::after { opacity:1; }
+        .room-hub { align-items:start; display:grid; gap:14px; grid-template-columns:minmax(0,1fr) auto; min-height:${collapsed ? "0" : "210px"}; overflow:visible; padding:${styles.card.padding}; position:relative; z-index:1; }
+        .room-hub__stage { align-content:start; display:grid; gap:14px; grid-template-rows:auto auto; min-width:0; overflow:visible; }
         .room-hub__body { align-self:start; min-width:0; overflow:visible; }
         /* No animation-fill-mode / lingering transform: transform creates a
            containing block that traps position:fixed overlays (camera expand). */
-        .room-hub__body--enter { animation:room-hub-slide calc(var(--room-hub-duration) * 0.9) cubic-bezier(.22,.84,.26,1); }
+        .room-hub__body--enter { animation:room-hub-slide calc(var(--room-hub-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1); }
         .room-hub__view { align-content:start; display:grid; min-width:0; overflow:visible; }
         .room-hub__view[hidden] { display:none !important; }
-        .room-hub__rail { align-items:center; display:flex; flex-direction:column; gap:8px; justify-content:flex-start; }
+        .room-hub__rail {
+          align-items:center; background:color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+          border-radius:999px; display:flex; flex-direction:column; gap:6px; justify-content:flex-start; padding:6px;
+        }
         .room-hub--camera-expanded .room-hub__header,
         .room-hub--camera-expanded .room-hub__rail,
         .room-hub--camera-expanded .room-hub__context-actions { visibility: hidden; pointer-events: none; }
         .room-hub__bubble {
-          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border:1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent); border-radius:999px;
-          box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0,0,0,0.14);
-          color:var(--primary-text-color); cursor:pointer; display:inline-flex; height:42px; justify-content:center; padding:0; width:42px;
-          transition:transform 150ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          -webkit-backdrop-filter:blur(18px);
+          align-items:center; appearance:none; backdrop-filter:blur(18px);
+          background:
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border:0; border-radius:999px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
+            0 8px 18px rgba(0, 0, 0, 0.14);
+          color:var(--primary-text-color); cursor:pointer; display:inline-flex; height:40px; justify-content:center; padding:0; width:40px;
+          transition:transform 150ms ease, background 180ms ease, box-shadow 180ms ease;
         }
+        .room-hub__bubble:hover { transform:translateY(-1px); }
         .room-hub__bubble--large { height:72px; width:72px; }
         .room-hub__bubble--active, .room-hub__device-row.is-on .room-hub__device-icon {
-          background:color-mix(in srgb, ${accentColor} 20%, transparent);
-          border-color:color-mix(in srgb, ${accentColor} 28%, transparent);
+          background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color:${accentColor};
         }
         .room-hub__bubble ha-icon, .room-hub__device-icon ha-icon { --mdc-icon-size:20px; }
@@ -1474,79 +1570,143 @@ class NodaliaRoomSummaryCard extends HTMLElement {
           padding:12px; position:relative;
         }
         .room-hub__home--image::before {
-          background:linear-gradient(135deg, color-mix(in srgb, var(--ha-card-background) 72%, transparent), color-mix(in srgb, var(--ha-card-background) 90%, transparent));
+          background:linear-gradient(135deg, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1e26)) 72%, transparent), color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1e26)) 90%, transparent));
           border-radius:inherit; content:""; inset:0; pointer-events:none; position:absolute; z-index:0;
         }
         .room-hub__header, .room-hub__context-actions, .room-hub__device-list, .room-hub__embed-list { position:relative; z-index:1; }
-        .room-hub__header { align-items:flex-start; display:grid; gap:12px; grid-template-columns:auto minmax(0,1fr); }
+        .room-hub__header { align-items:center; display:grid; gap:12px; grid-template-columns:auto minmax(0,1fr); }
         .room-hub__header--with-toggle { grid-template-columns:auto minmax(0,1fr) auto; }
         .room-hub__header--collapsed { grid-template-columns:auto minmax(0,1fr) auto; }
         .room-hub__room-icon {
-          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border:1px solid color-mix(in srgb, var(--primary-text-color) 10%, transparent); border-radius:999px; color:var(--primary-text-color);
-          cursor:pointer; display:inline-flex; height:52px; justify-content:center; width:52px;
-          box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0,0,0,0.12);
+          -webkit-backdrop-filter:blur(18px);
+          align-items:center; appearance:none; backdrop-filter:blur(18px);
+          background:
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
+            color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          border:0; border-radius:999px; color:var(--primary-text-color);
+          cursor:pointer; display:inline-flex; height:50px; justify-content:center; width:50px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
+            0 8px 18px rgba(0, 0, 0, 0.14);
+          transition:background 180ms ease, color 180ms ease, transform 150ms ease;
         }
-        .room-hub__room-icon ha-icon { --mdc-icon-size:28px; }
+        .room-hub__header--active .room-hub__room-icon {
+          background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
+          color:${accentColor};
+        }
+        .room-hub__room-icon ha-icon { --mdc-icon-size:26px; }
         .room-hub__header--collapsed .room-hub__room-icon { height:42px; width:42px; }
         .room-hub__header--collapsed .room-hub__room-icon ha-icon { --mdc-icon-size:22px; }
         .room-hub__expand-toggle {
-          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border:1px solid color-mix(in srgb, var(--primary-text-color) 9%, transparent); border-radius:999px; color:var(--primary-text-color);
+          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border:0; border-radius:999px; color:var(--primary-text-color);
           cursor:pointer; display:inline-flex; height:36px; justify-content:center; padding:0; width:36px;
-          transition:transform 150ms ease, background 180ms ease, border-color 180ms ease;
+          transition:transform 150ms ease, background 180ms ease;
         }
         .room-hub__expand-toggle ha-icon { --mdc-icon-size:20px; }
         .room-hub__expand-toggle:active { transform:scale(0.96); }
-        .room-hub__room-copy { align-content:start; display:grid; gap:8px; min-width:0; padding-top:2px; width:100%; }
-        .room-hub__room-title { font-size:${styles.title_size}; font-weight:700; line-height:1.2; min-width:0; overflow-wrap:anywhere; width:100%; }
-        .room-hub__status-chips { align-items:center; display:flex; flex-wrap:wrap; gap:4px; justify-content:flex-start; min-width:0; width:100%; }
+        .room-hub__room-copy { align-content:center; display:grid; gap:6px; min-width:0; width:100%; }
+        .room-hub__room-title { font-size:${styles.title_size}; font-weight:700; letter-spacing:-0.015em; line-height:1.2; min-width:0; overflow-wrap:anywhere; width:100%; }
+        .room-hub__status-chips { align-items:center; display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-start; min-width:0; width:100%; }
         .room-hub__metric-bubble {
-          align-items:center; appearance:none; border:1px solid transparent; border-radius:999px;
-          box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent), 0 8px 18px rgba(0,0,0,0.13); cursor:pointer;
-          display:inline-flex; font:inherit; font-size:${hubMetricFont}; font-weight:700; gap:4px; line-height:1; min-height:${hubMetricHeight}; padding:${hubMetricPadding};
-          transition:transform 150ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          align-items:center; appearance:none; border:0; border-radius:999px;
+          box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent), 0 8px 18px rgba(0,0,0,0.08); cursor:pointer;
+          display:inline-flex; font:inherit; font-size:${hubMetricFont}; font-variant-numeric:tabular-nums; font-weight:700; gap:4px; line-height:1; min-height:${hubMetricHeight}; padding:${hubMetricPadding};
+          transition:transform 150ms ease, background 180ms ease;
         }
         .room-hub__metric-bubble ha-icon { --mdc-icon-size:${hubMetricIcon}; flex:0 0 auto; }
         .room-hub__metric-bubble--icon-only { justify-content:center; min-width:${hubMetricHeight}; padding:0; width:${hubMetricHeight}; }
         ${roomMetricStyles}
         .room-hub__context-action {
-          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border:1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent); border-radius:999px; color:var(--primary-text-color);
-          box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0,0,0,0.14);
-          cursor:pointer; display:inline-flex; font:inherit; height:${hubActionSize}; justify-content:center; padding:0; width:${hubActionSize};
-          transition:transform 150ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          -webkit-backdrop-filter:blur(18px);
+          align-items:center; appearance:none; backdrop-filter:blur(18px);
+          background:
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border:0; border-radius:999px; color:var(--primary-text-color);
+          box-shadow:inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 10px 24px rgba(0, 0, 0, 0.14);
+          cursor:pointer; display:inline-flex; font:inherit; gap:6px; height:${hubActionSize}; justify-content:center; padding:0; width:${hubActionSize};
+          transition:transform 150ms ease, background 180ms ease, box-shadow 180ms ease;
         }
+        .room-hub__context-action:hover { transform:translateY(-1px); }
+        .room-hub__context-action--pill { min-width:${hubActionSize}; padding:0 13px; width:auto; }
+        .room-hub__context-badge { font-size:12px; font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:-0.01em; line-height:1; white-space:nowrap; }
+        .room-hub__climate-stepper {
+          -webkit-backdrop-filter:blur(18px);
+          align-items:center; backdrop-filter:blur(18px);
+          background:
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border-radius:999px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
+            0 8px 18px rgba(0, 0, 0, 0.14);
+          display:inline-flex; gap:2px; height:${hubActionSize}; padding:3px;
+        }
+        .room-hub__climate-stepper--active {
+          background:
+            radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.22), transparent 58%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 28%, transparent) 0%, color-mix(in srgb, ${accentColor} 15%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            0 8px 18px color-mix(in srgb, ${accentColor} 18%, rgba(0, 0, 0, 0.14));
+        }
+        .room-hub__climate-step-btn {
+          background:
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
+            color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 11%, transparent),
+            0 4px 10px rgba(0, 0, 0, 0.10);
+          height:calc(${hubActionSize} - 6px); width:calc(${hubActionSize} - 6px);
+        }
+        .room-hub__climate-step-btn ha-icon { --mdc-icon-size:18px; }
+        .room-hub__climate-readout {
+          align-items:center; appearance:none; background:transparent; border:0; border-radius:999px;
+          color:var(--primary-text-color); cursor:pointer; display:inline-flex; font:inherit;
+          font-size:12px; font-variant-numeric:tabular-nums; font-weight:700; gap:3px; height:100%;
+          justify-content:center; padding:0 7px; white-space:nowrap;
+        }
+        .room-hub__climate-stepper--active .room-hub__climate-readout { color:${accentColor}; }
+        .room-hub__climate-readout ha-icon { --mdc-icon-size:14px; opacity:0.8; }
         .room-hub__context-action ha-icon { --mdc-icon-size:${hubActionIcon}; }
         .room-hub__context-action:active { transform:scale(0.96); }
         .room-hub__context-action--active {
-          background:color-mix(in srgb, ${accentColor} 20%, transparent);
-          border-color:color-mix(in srgb, ${accentColor} 28%, transparent);
+          background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            0 8px 20px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
           color:${accentColor};
         }
-        .room-hub__context-action--warn { border-color:color-mix(in srgb, var(--warning-color,#f59e0b) 24%, transparent); color:var(--warning-color,#f59e0b); }
+        .room-hub__context-action--warn { background:color-mix(in srgb, var(--warning-color,#f59e0b) 18%, transparent); color:var(--warning-color,#f59e0b); }
         .room-hub__device-list { display:grid; gap:10px; }
         .room-hub__device-row {
-          align-items:center; background:var(--ha-card-background); border:1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius:28px; box-shadow:var(--ha-card-box-shadow); display:grid; gap:12px; grid-template-columns:auto minmax(0,1fr);
+          align-items:center; background:color-mix(in srgb, var(--primary-text-color) 4.5%, var(--ha-card-background, var(--card-background-color, #1c1e26))); border:0;
+          border-radius:24px; box-shadow:0 6px 16px rgba(0,0,0,0.08); display:grid; gap:12px; grid-template-columns:auto minmax(0,1fr);
           min-height:72px; padding:12px 14px;
         }
         .room-hub__device-row.is-on {
-          background:linear-gradient(135deg, color-mix(in srgb, ${accentColor} 16%, var(--ha-card-background)) 0%, var(--ha-card-background) 72%);
-          border-color:color-mix(in srgb, ${accentColor} 24%, var(--divider-color));
+          background:radial-gradient(circle at 14% 16%, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, transparent 64%), var(--ha-card-background);
         }
         .room-hub__device-icon {
-          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border:1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent); border-radius:999px; color:var(--primary-text-color);
-          cursor:pointer; display:inline-flex; height:46px; justify-content:center; width:46px;
+          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border:0; border-radius:999px; color:var(--primary-text-color);
+          cursor:pointer; display:inline-flex; height:44px; justify-content:center; width:44px;
         }
         .room-hub__device-body { display:grid; gap:8px; min-width:0; }
         .room-hub__embed-list { align-content:start; display:grid; gap:10px; overflow:visible; }
         .room-hub__panel { align-content:start; display:grid; }
         .room-hub__panel--embed { overflow:visible; }
         .room-hub__embed-host { display:block; min-width:0; overflow:visible; width:100%; }
-        .room-hub__embed-host--media { margin-top:8px; }
-        .room-hub__embed-host--camera { margin-top:8px; }
+        .room-hub__embed-host--media { margin-top:2px; }
+        .room-hub__embed-host--camera { margin-top:4px; }
         .room-hub__embed-host > nodalia-light-card,
         .room-hub__embed-host > nodalia-vacuum-card,
         .room-hub__embed-host > nodalia-fan-card,
@@ -1569,17 +1729,33 @@ class NodaliaRoomSummaryCard extends HTMLElement {
         .room-hub__device-state { color:var(--secondary-text-color); font-size:${hubDeviceState}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .room-hub__device-controls { align-items:center; display:flex; flex-wrap:wrap; gap:6px; }
         .room-hub__mini-control {
-          align-items:center; appearance:none; background:color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border:1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent); border-radius:999px; color:var(--primary-text-color);
+          -webkit-backdrop-filter:blur(18px);
+          align-items:center; appearance:none; backdrop-filter:blur(18px);
+          background:
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border:0; border-radius:999px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
+            0 6px 14px rgba(0, 0, 0, 0.12);
+          color:var(--primary-text-color);
           cursor:pointer; display:inline-flex; height:34px; justify-content:center; width:34px;
         }
-        .room-hub__mini-control--primary { background:color-mix(in srgb, ${accentColor} 18%, transparent); border-color:color-mix(in srgb, ${accentColor} 24%, transparent); color:${accentColor}; height:40px; width:40px; }
-        @keyframes room-hub-slide { from { opacity:0.94; transform:translateX(-4px); } to { opacity:1; transform:none; } }
+        .room-hub__mini-control--primary {
+          background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            0 8px 18px color-mix(in srgb, ${accentColor} 22%, rgba(0, 0, 0, 0.14));
+          color:${accentColor}; height:40px; width:40px;
+        }
+        @keyframes room-hub-slide { from { opacity:0; transform:translate3d(0, 5px, 0) scale(0.99); } to { opacity:1; transform:translate3d(0, 0, 0) scale(1); } }
         @media (max-width:420px) { .room-hub { grid-template-columns:minmax(0,1fr) auto; } .room-hub__bubble { height:38px; width:38px; } }
         @media (prefers-reduced-motion:reduce) { .room-hub__body--enter { animation:none; } }
       ${cardFocusStyles}
       </style>
-      <ha-card class="room-summary-card room-summary-card--hub">
+      <ha-card class="room-summary-card room-summary-card--hub${isRoomActive ? " room-summary-card--active" : ""}">
         <div class="room-hub">
           <div class="room-hub__stage">
             ${this._renderHubHeader(config, summary, styles, collapsed)}

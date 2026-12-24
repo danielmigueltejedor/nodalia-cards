@@ -341,7 +341,22 @@
     "noCameraEntity": "Нет объекта камеры",
     "openCamera": "Открыть камеру",
     "close": "Закрывать",
-    "expand": "Расширять"
+    "expand": "Расширять",
+    "eventType_motion": "Движение",
+    "eventType_person": "Человек",
+    "eventType_vehicle": "Транспорт",
+    "eventType_animal": "Животное",
+    "eventType_package": "Посылка",
+    "eventType_doorbell": "Звонок",
+    "eventType_custom": "Событие",
+    "clipsTimeline": "Шкала событий",
+    "clipsAll": "Все",
+    "clipsCount": "{count} клипов",
+    "clipsWaiting": "Ожидание событий",
+    "clipPrev": "Предыдущий клип",
+    "clipNext": "Следующий клип",
+    "clipLoading": "Загрузка клипа...",
+    "clipSnapshotReady": "Снимок события · {time}"
   },
   "roomSummaryCard": {
     "cardDescription": "Обзор комнаты с климатом, присутствием, освещением, шторами, безопасностью и быстрыми действиями.",

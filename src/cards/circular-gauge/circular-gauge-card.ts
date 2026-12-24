@@ -687,17 +687,13 @@ class NodaliaCircularGaugeCard extends HTMLElement {
       : `
         linear-gradient(135deg, color-mix(in srgb, ${accentColor} 22%, transparent) 0%, color-mix(in srgb, ${accentColor} 12%, transparent) 56%, transparent 100%), ${styles.card.background}
       `.trim();
-    const cardBorder = value === null
-      ? styles.card.border
-      : `1px solid color-mix(in srgb, ${accentColor} 34%, var(--divider-color))`;
+    const cardBorder = styles.card.border;
     const cardShadow = value === null
       ? styles.card.box_shadow
-      : `${styles.card.box_shadow}, 0 18px 36px color-mix(in srgb, ${accentColor} 14%, rgba(0, 0, 0, 0.16))`;
-    const dialSurfaceBackground = `
-      radial-gradient(circle at 24% 18%, color-mix(in srgb, ${accentColor} 20%, transparent), transparent 30%),
-      linear-gradient(180deg, color-mix(in srgb, ${accentColor} 14%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 42%),
-      linear-gradient(135deg, color-mix(in srgb, ${accentColor} 16%, ${styles.gauge.background}) 0%, color-mix(in srgb, ${accentColor} 8%, ${styles.gauge.background}) 60%, ${styles.gauge.background} 100%)
-    `.trim();
+      : `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
+    const dialSurfaceBackground = styles.gauge.background !== DEFAULT_CONFIG.styles.gauge.background
+      ? styles.gauge.background
+      : `radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--primary-text-color) 4%, transparent), transparent 72%)`;
     const dialTrackColor = `color-mix(in srgb, ${styles.gauge.track_color} 68%, var(--primary-text-color) 32%)`;
     const animations = this._getAnimationSettings();
     const shouldAnimateEntrance = animations.enabled && this._animateContentOnNextRender;
@@ -739,14 +735,12 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           height: 100%;
           min-height: 0;
           overflow: hidden;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .gauge-card {
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, ${accentColor} 34%, transparent) 0%, transparent 60%),
-            radial-gradient(circle at 50% 38%, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 64%),
-            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 44%),
+            radial-gradient(circle at 14% 14%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, transparent 50%),
             ${cardBackground};
           border: ${cardBorder};
           border-radius: ${styles.card.border_radius};
@@ -755,13 +749,11 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           isolation: isolate;
           overflow: hidden;
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .gauge-card::before {
-          background: ${value === null
-            ? "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent), rgba(255, 255, 255, 0))"
-            : `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 28%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0))`};
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -771,8 +763,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
 
         .gauge-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 28%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 54%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, transparent 68%);
+            radial-gradient(circle at 16% 16%, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 36%, transparent 64%);
           content: "";
           inset: 0;
           opacity: ${value === null ? "0" : "1"};
@@ -794,7 +785,6 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           position: relative;
           transform-origin: center;
           transition: transform 160ms ease;
-          will-change: transform;
           z-index: 1;
         }
 
@@ -815,9 +805,9 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           align-items: center;
           appearance: none;
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             ${styles.icon.background};
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: calc(${effectiveIconSize} * 0.5);
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent),
@@ -904,13 +894,14 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         .gauge-card__chip {
           align-items: center;
           backdrop-filter: blur(18px);
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           color: var(--primary-text-color);
           display: inline-flex;
           font-size: ${effectiveChipFontSize};
+          font-variant-numeric: tabular-nums;
           font-weight: 700;
           height: ${effectiveChipHeight};
           max-width: 100%;
@@ -922,7 +913,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         }
 
         .gauge-card__hero--entering {
-          animation: gauge-card-fade-up calc(var(--gauge-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: gauge-card-fade-up calc(var(--gauge-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .gauge-card__dial-wrap {
@@ -934,7 +925,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         }
 
         .gauge-card__dial-wrap--entering {
-          animation: gauge-card-fade-up var(--gauge-card-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: gauge-card-fade-up var(--gauge-card-content-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 40ms;
         }
 
@@ -943,7 +934,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         }
 
         .gauge-card__dial-wrap--entering .gauge-card__dial-center {
-          animation: gauge-card-dial-center-bloom calc(var(--gauge-card-content-duration) * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: gauge-card-dial-center-bloom calc(var(--gauge-card-content-duration) * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 70ms;
         }
 
@@ -961,10 +952,10 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           align-self: center;
           aspect-ratio: 1;
           background: ${dialSurfaceBackground};
-          border: 1px solid color-mix(in srgb, ${accentColor} 10%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+          border: 0;
           border-radius: 50%;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
             0 18px 38px rgba(0, 0, 0, 0.16);
           box-sizing: border-box;
           flex-shrink: 0;
@@ -974,10 +965,10 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           transform: translateZ(0) scale(1);
           transform-origin: center;
           transition:
-            background 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            border-color 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            box-shadow 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
+            background 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
           width: min(var(--gauge-dial-size), 100%);
           -webkit-backdrop-filter: blur(18px);
           backdrop-filter: blur(18px);
@@ -1077,7 +1068,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           -webkit-backdrop-filter: blur(16px);
           backdrop-filter: blur(16px);
           background: radial-gradient(circle, color-mix(in srgb, var(--primary-text-color) 14%, transparent) 0%, color-mix(in srgb, var(--primary-text-color) 8%, transparent) 38%, color-mix(in srgb, var(--primary-text-color) 3%, transparent) 58%, transparent 76%);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 50%;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           content: "";
@@ -1108,8 +1099,8 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           text-align: center;
           transform: scale(1);
           transition:
-            opacity 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
+            opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .gauge-card__name-chip {
@@ -1121,55 +1112,60 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         }
 
         .gauge-card__value {
+          align-items: baseline;
           color: var(--primary-text-color);
-          display: inline-block;
+          display: inline-flex;
           font-size: ${effectiveValueSize};
-          font-weight: 500;
-          letter-spacing: -0.06em;
+          font-variant-numeric: tabular-nums;
+          font-weight: 560;
+          gap: 3px;
+          justify-content: center;
+          letter-spacing: -0.05em;
           line-height: 0.94;
           min-height: calc(${effectiveValueSize} * 0.94);
           min-width: 0;
-          padding-right: ${unit ? `calc(${effectiveValueSize} * 0.34)` : "0"};
+          padding-right: 0;
           position: relative;
           white-space: nowrap;
         }
 
         .gauge-card__value-unit {
-          color: var(--primary-text-color);
-          font-size: calc(${effectiveValueSize} * 0.24);
-          font-weight: 500;
+          color: var(--secondary-text-color);
+          font-size: calc(${effectiveValueSize} * 0.28);
+          font-weight: 600;
+          letter-spacing: 0;
           line-height: 1;
-          opacity: 0.92;
-          position: absolute;
-          right: 0;
-          top: 0.16em;
+          opacity: 0.84;
+          position: static;
         }
 
         .gauge-card__range-label {
           color: var(--secondary-text-color);
           font-size: ${effectiveRangeSize};
+          font-variant-numeric: tabular-nums;
           font-weight: 600;
           line-height: 1;
+          opacity: 0.72;
           position: absolute;
           z-index: 2;
         }
 
         .gauge-card__range-label--min {
-          bottom: ${compactLayout ? "-6px" : "-8px"};
-          left: ${compactLayout ? "10px" : "14px"};
+          bottom: ${compactLayout ? "6px" : "8px"};
+          left: ${compactLayout ? "22px" : "28px"};
         }
 
         .gauge-card__range-label--max {
-          bottom: ${compactLayout ? "-6px" : "-8px"};
-          right: ${compactLayout ? "10px" : "14px"};
+          bottom: ${compactLayout ? "6px" : "8px"};
+          right: ${compactLayout ? "22px" : "28px"};
         }
 
         .gauge-card__bottom-icon {
           align-items: center;
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 8%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             ${styles.icon.background};
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent),
@@ -1196,11 +1192,11 @@ class NodaliaCircularGaugeCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          45% {
-            transform: scale(1.02);
+          38% {
+            transform: scale(0.988);
           }
           72% {
-            transform: scale(1.008);
+            transform: scale(1.004);
           }
           100% {
             transform: scale(1);
@@ -1210,28 +1206,28 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         @keyframes gauge-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(14px) scale(0.965);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes gauge-card-dial-bloom {
           0% {
             opacity: 0;
-            transform: translateZ(0) scale(0.95);
+            transform: translateZ(0) scale(0.968);
             box-shadow:
-              inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 2%, transparent),
-              0 10px 24px rgba(0, 0, 0, 0.08);
+              inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 3%, transparent),
+              0 12px 26px rgba(0, 0, 0, 0.10);
           }
-          55% {
+          64% {
             opacity: 1;
-            transform: translateZ(0) scale(1.015);
+            transform: translateZ(0) scale(1.006);
             box-shadow:
               inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-              0 22px 42px rgba(0, 0, 0, 0.16);
+              0 20px 40px rgba(0, 0, 0, 0.16);
           }
           100% {
             opacity: 1;
@@ -1245,7 +1241,7 @@ class NodaliaCircularGaugeCard extends HTMLElement {
         @keyframes gauge-card-dial-center-bloom {
           0% {
             opacity: 0;
-            transform: scale(0.96);
+            transform: scale(0.975);
           }
           100% {
             opacity: 1;
@@ -1258,10 +1254,10 @@ class NodaliaCircularGaugeCard extends HTMLElement {
             transform: translate(-50%, -50%) scale(1);
           }
           48% {
-            transform: translate(-50%, -50%) scale(1.22);
+            transform: translate(-50%, -50%) scale(1.14);
           }
-          72% {
-            transform: translate(-50%, -50%) scale(1.06);
+          76% {
+            transform: translate(-50%, -50%) scale(1.04);
           }
           100% {
             transform: translate(-50%, -50%) scale(1);

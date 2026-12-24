@@ -919,8 +919,8 @@ class NodaliaCalendarCard extends HTMLElement {
       <div class="${rowClass}">
         ${displayGroups
           .map(
-            group => `
-          <div class="calendar-expanded__col">
+            (group, groupIndex) => `
+          <div class="calendar-expanded__col${groupIndex === 0 ? " calendar-expanded__col--today" : ""}">
             <div class="calendar-expanded__col-head">
               <div class="calendar-expanded__col-label">${escapeHtml(group.label)}</div>
               ${this._renderWeatherBadge(group.dayDate, weatherByDay, "calendar-expanded__weather")}
@@ -928,7 +928,7 @@ class NodaliaCalendarCard extends HTMLElement {
             <div class="calendar-expanded__col-events">
               ${group.events.length
                 ? group.events.map(ev => this._renderSingleEventHtml(ev, config, locale, { detailAction: true })).join("")
-                : `<div class="calendar-expanded__day-empty">${escapeHtml(this._uiText("empty.day", "No events this day."))}</div>`}
+                : `<div class="calendar-expanded__day-empty"><span class="calendar-expanded__day-empty-icon" aria-hidden="true"><ha-icon icon="mdi:calendar-check-outline"></ha-icon></span><span>${escapeHtml(this._uiText("empty.day", "No events this day."))}</span></div>`}
             </div>
           </div>
         `,
@@ -2225,16 +2225,15 @@ class NodaliaCalendarCard extends HTMLElement {
     const locale = this._getLocale();
     const useAutoPrimaryTint = config.tint_auto !== false;
     const accentColor = useAutoPrimaryTint
-      ? "var(--primary-color)"
-      : String(styles.tint?.color || DEFAULT_CONFIG.styles.tint.color).trim() || "var(--primary-color)";
-    const baseCardBg = styles.card.background;
-    // Keep accent washes as ::before/::after fills (no border-radius) so the
-    // tint stays as strong as before the Gecko seam fix. Nested color-mix uses a
-    // comma-free custom property, matching Notifications Card.
-    const onCardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, var(--nodalia-calendar-surface-base)) 0%, color-mix(in srgb, ${accentColor} 10%, var(--nodalia-calendar-surface-base)) 52%, var(--nodalia-calendar-surface-base) 100%)`;
-    const onCardBorder = `color-mix(in srgb, ${accentColor} 32%, var(--divider-color))`;
-    const onCardShadow = `0 16px 32px color-mix(in srgb, ${accentColor} 18%, rgba(0, 0, 0, 0.18))`;
-    const cardBorder = `1px solid ${onCardBorder}`;
+      ? "var(--primary-color, #71c0ff)"
+      : String(styles.tint?.color || DEFAULT_CONFIG.styles.tint.color).trim() || "var(--primary-color, #71c0ff)";
+    const baseCardBg = styles.card.background === "var(--ha-card-background)"
+      ? "var(--ha-card-background, var(--card-background-color, #1c1e26))"
+      : styles.card.background;
+    // Tint layered over the configured background: color-mix() would reject a gradient or unset var.
+    const onCardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, color-mix(in srgb, ${accentColor} 5%, transparent) 52%, transparent 100%)`;
+    const onCardShadow = `0 12px 28px rgba(0, 0, 0, 0.14)`;
+    const cardBorder = styles.card.border;
     const cardShadow = `${styles.card.box_shadow}, ${onCardShadow}`;
     const iconBubbleBg = `color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent))`;
     const calendarsForIcon = Array.isArray(config.calendars) ? config.calendars : [];
@@ -2295,10 +2294,9 @@ class NodaliaCalendarCard extends HTMLElement {
         * { box-sizing:border-box; }
         ha-card {
           --nodalia-calendar-surface-base: ${baseCardBg};
-          background:
-            linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
-            ${onCardBackground},
-            var(--nodalia-calendar-surface-base);
+          ${cardBorder === "none" ? "--ha-card-border-width: 0px; --ha-card-border-color: transparent;" : ""}
+          background: var(--nodalia-calendar-surface-base);
+          background-image: ${onCardBackground};
           border: ${cardBorder};
           border-radius: ${styles.card.border_radius};
           box-shadow: ${cardShadow};
@@ -2307,10 +2305,10 @@ class NodaliaCalendarCard extends HTMLElement {
           overflow: hidden;
           overscroll-behavior-y: contain;
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         ha-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, ${accentColor} 22%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0));
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2319,8 +2317,7 @@ class NodaliaCalendarCard extends HTMLElement {
         }
         ha-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 9%, transparent) 0%, color-mix(in srgb, ${accentColor} 3%, transparent) 48%, transparent 82%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -2336,18 +2333,18 @@ class NodaliaCalendarCard extends HTMLElement {
           z-index: 1;
         }
         .calendar-header--entering {
-          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .calendar-icon-bubble--entering {
           animation: calendar-card-bubble-bloom calc(${animationDuration}ms * 0.92) cubic-bezier(0.2, 0.9, 0.24, 1) both;
           animation-delay: 40ms;
         }
         .calendar-title--entering {
-          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 70ms;
         }
         .calendar-chip--entering {
-          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.94) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.94) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 110ms;
         }
         .calendar-chip--entering .calendar-chip__text {
@@ -2355,7 +2352,7 @@ class NodaliaCalendarCard extends HTMLElement {
           animation-delay: 130ms;
         }
         .calendar-events-scroll--entering {
-          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.96) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.96) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 130ms;
         }
         .calendar-events-scroll--entering .calendar-day {
@@ -2363,7 +2360,7 @@ class NodaliaCalendarCard extends HTMLElement {
           animation-delay: calc(70ms + (var(--calendar-day-index, 0) * 40ms));
         }
         .calendar-events-scroll--entering .calendar-day__label {
-          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.6) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: calendar-card-fade-up calc(${animationDuration}ms * 0.6) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(84ms + (var(--calendar-day-index, 0) * 40ms));
         }
         .calendar-header {
@@ -2376,11 +2373,11 @@ class NodaliaCalendarCard extends HTMLElement {
           -webkit-tap-highlight-color: transparent;
           align-items:center;
           background:${iconBubbleBg};
-          border:1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border:0;
           border-radius:999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 10px 24px rgba(0, 0, 0, 0.16);
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent),
+            0 8px 20px rgba(0, 0, 0, 0.14);
           color:${iconBubbleGlyph};
           display:inline-flex;
           flex:0 0 auto;
@@ -2410,14 +2407,14 @@ class NodaliaCalendarCard extends HTMLElement {
         }
         .calendar-chip {
           align-items:center;
-          background:color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border:1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background:color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border:0;
           border-radius:${chipBorderRadius};
           color:var(--secondary-text-color);
           display:inline-flex;
           flex:0 0 auto;
           font-size:${chipFontSize};
-          font-weight:600;
+          font-weight:650;
           line-height:1;
           max-width:100%;
           min-height:${chipHeight};
@@ -2453,7 +2450,7 @@ class NodaliaCalendarCard extends HTMLElement {
         .calendar-events-scroll {
           display:grid;
           gap:10px;
-          max-height: calc(${maxVisibleEvents} * 64px + 28px);
+          max-height: calc(${maxVisibleEvents} * 62px + 30px);
           overflow-y:auto;
           overscroll-behavior-y: contain;
           padding-right: 2px;
@@ -2470,17 +2467,18 @@ class NodaliaCalendarCard extends HTMLElement {
         }
         .calendar-day__weather {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: 999px;
           color: var(--secondary-text-color);
           display: inline-flex;
           flex: 0 0 auto;
-          font-size: 10px;
-          font-weight: 700;
+          font-size: 10.5px;
+          font-variant-numeric: tabular-nums;
+          font-weight: 650;
           gap: 4px;
-          min-height: 22px;
-          padding: 0 8px;
+          min-height: 24px;
+          padding: 0 9px;
           white-space: nowrap;
         }
         .calendar-day__weather ha-icon {
@@ -2489,24 +2487,42 @@ class NodaliaCalendarCard extends HTMLElement {
         }
         .calendar-event {
           align-items:center;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 14px;
+          background: color-mix(in srgb, var(--primary-text-color) 5.5%, transparent);
+          border: 0;
+          border-radius: 18px;
           display:grid;
-          gap:8px;
+          gap:10px;
           grid-template-columns:auto 1fr auto;
           min-height:46px;
-          padding:8px 10px;
+          padding:10px 12px 10px 18px;
+          position: relative;
+        }
+        .calendar-event::before {
+          background: var(--cal-tint, var(--primary-color));
+          border-radius: 999px;
+          bottom: 10px;
+          content: "";
+          left: 7px;
+          opacity: 0.85;
+          pointer-events: none;
+          position: absolute;
+          top: 10px;
+          width: 3.5px;
         }
         .calendar-event--tinted {
-          background: color-mix(in srgb, var(--cal-tint) 10%, color-mix(in srgb, var(--primary-text-color) 6%, transparent));
-          border-color: color-mix(in srgb, var(--cal-tint) 32%, var(--divider-color));
+          background: color-mix(in srgb, var(--cal-tint) 11%, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent));
         }
         .calendar-event--compact {
           gap:4px;
           grid-template-columns: 1fr;
           min-height: 0;
-          padding:6px 8px;
+          padding:6px 8px 6px 13px;
+        }
+        .calendar-event--compact::before {
+          bottom: 6px;
+          left: 5px;
+          top: 6px;
+          width: 3px;
         }
         .calendar-event--compact .calendar-event__time {
           font-size:10px;
@@ -2524,9 +2540,10 @@ class NodaliaCalendarCard extends HTMLElement {
         }
         .calendar-event__time {
           color:var(--secondary-text-color);
-          font-size:11px;
+          font-size:11.5px;
+          font-variant-numeric:tabular-nums;
           font-weight:700;
-          min-width:52px;
+          min-width:46px;
         }
         .calendar-event__summary {
           font-size:${styles.event_size};
@@ -2551,23 +2568,30 @@ class NodaliaCalendarCard extends HTMLElement {
           align-items:center;
           appearance:none;
           background:transparent;
-          border:1px solid color-mix(in srgb, var(--primary-text-color) 14%, transparent);
+          border:0;
           border-radius:999px;
           color:var(--secondary-text-color);
           cursor:pointer;
           display:inline-flex;
           font-size:11px;
           font-weight:700;
-          min-height:28px;
-          padding:0 9px;
-        }
-        .calendar-event__delete {
-          color: color-mix(in srgb, var(--error-color, #db4437) 74%, var(--secondary-text-color));
           height: 28px;
           justify-content: center;
           min-width: 28px;
+          opacity: 0.28;
           padding: 0;
+          transition: background 150ms ease, color 150ms ease, opacity 150ms ease;
           width: 28px;
+        }
+        .calendar-event:hover .calendar-event__delete,
+        .calendar-event:focus-within .calendar-event__delete {
+          opacity: 0.85;
+        }
+        .calendar-event__delete:hover,
+        .calendar-event__delete:focus-visible {
+          background: color-mix(in srgb, var(--error-color, #db4437) 16%, transparent);
+          color: var(--error-color, #db4437);
+          opacity: 1;
         }
         .calendar-event__delete ha-icon {
           --mdc-icon-size: 16px;
@@ -2578,49 +2602,41 @@ class NodaliaCalendarCard extends HTMLElement {
         @keyframes calendar-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
         @keyframes calendar-card-item-rise {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.94);
-          }
-          62% {
-            opacity: 1;
-            transform: translateY(0) scale(1.018);
+            transform: translate3d(0, 6px, 0) scale(0.986);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
         @keyframes calendar-card-chip-pop {
           0% {
             opacity: 0;
-            transform: translateY(-4px) scale(0.86);
-          }
-          70% {
-            opacity: 1;
-            transform: translateY(1px) scale(1.05);
+            transform: translate3d(0, 3px, 0) scale(0.94);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
         @keyframes calendar-card-bubble-bloom {
           0% {
             opacity: 0;
-            transform: scale(0.92);
+            transform: scale(0.94);
           }
-          58% {
+          65% {
             opacity: 1;
-            transform: scale(1.04);
+            transform: scale(1.015);
           }
           100% {
             opacity: 1;
@@ -2641,32 +2657,32 @@ class NodaliaCalendarCard extends HTMLElement {
           pointer-events: auto;
         }
         .calendar-expanded__backdrop {
-          -webkit-backdrop-filter: blur(12px);
-          backdrop-filter: blur(12px);
-          background: rgba(0, 0, 0, 0.32);
+          -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(16px);
+          background: rgba(8, 10, 16, 0.44);
           inset: 0;
           position: absolute;
         }
         .calendar-expanded__panel {
           background:
-            linear-gradient(180deg, color-mix(in srgb, var(--calendar-expanded-accent) 18%, rgba(255, 255, 255, 0.08)), rgba(255, 255, 255, 0.02)),
-            color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 94%, rgba(255, 255, 255, 0.02));
-          border: 1px solid color-mix(in srgb, var(--calendar-expanded-accent) 34%, color-mix(in srgb, var(--primary-text-color) 9%, transparent));
-          border-radius: 16px;
-          box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+            radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--calendar-expanded-accent) 16%, transparent) 0%, transparent 48%),
+            var(--ha-card-background, var(--card-background-color, #1d212b));
+          border: 0;
+          border-radius: 26px;
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36), inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           color: var(--primary-text-color);
           display: grid;
-          gap: 10px;
+          gap: 14px;
           isolation: isolate;
           left: 50%;
           max-height: min(88vh, 920px);
-          max-width: min(96vw, 1100px);
+          max-width: min(96vw, 1060px);
           overflow: hidden;
-          padding: 11px 12px 13px;
+          padding: 18px 20px 20px;
           position: absolute;
           top: 50%;
           transform: translate(-50%, -50%);
-          width: min(96vw, 1100px);
+          width: min(96vw, 1060px);
         }
         .calendar-expanded__panel--composer-open {
           height: min(92vh, 940px);
@@ -2677,48 +2693,97 @@ class NodaliaCalendarCard extends HTMLElement {
           animation: calendar-expanded-panel-in calc(${animationDuration}ms * 0.55) cubic-bezier(0.16, 0.84, 0.22, 1) both;
         }
         .calendar-expanded__toolbar {
-          align-items: flex-start;
+          align-items: center;
           display: flex;
-          gap: 10px;
+          gap: 12px;
           justify-content: space-between;
-          min-height: 28px;
-          padding-right: 2px;
+          min-height: 40px;
+          padding-bottom: 4px;
           position: relative;
         }
-        .calendar-expanded__toolbar-title {
+        .calendar-expanded__toolbar-lead {
+          align-items: center;
+          display: flex;
           flex: 1 1 auto;
-          font-size: ${styles.title_size};
-          font-weight: 800;
-          letter-spacing: -0.02em;
-          line-height: 1.2;
+          gap: 12px;
           min-width: 0;
-          padding-right: 6px;
+        }
+        .calendar-expanded__toolbar-icon {
+          align-items: center;
+          background: color-mix(in srgb, var(--calendar-expanded-accent) 20%, color-mix(in srgb, var(--primary-text-color) 6%, transparent));
+          border-radius: 999px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+          color: var(--calendar-expanded-accent);
+          display: inline-flex;
+          flex: 0 0 auto;
+          height: 40px;
+          justify-content: center;
+          width: 40px;
+        }
+        .calendar-expanded__toolbar-icon ha-icon {
+          --mdc-icon-size: 20px;
+        }
+        .calendar-expanded__toolbar-copy {
+          align-items: center;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          min-width: 0;
+        }
+        .calendar-expanded__toolbar-title {
+          font-size: calc(${styles.title_size} + 2px);
+          font-weight: 800;
+          letter-spacing: -0.025em;
+          line-height: 1.15;
+          min-width: 0;
+        }
+        .calendar-expanded__toolbar-range {
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border-radius: 999px;
+          color: var(--secondary-text-color);
+          font-size: 11px;
+          font-weight: 700;
+          line-height: 1;
+          padding: 6px 10px;
+          white-space: nowrap;
         }
         .calendar-expanded__toolbar-actions {
           align-items: center;
           display: inline-flex;
           flex: 0 0 auto;
-          gap: 6px;
+          gap: 8px;
         }
         .calendar-expanded__close {
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
-          color: var(--secondary-text-color);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
           flex: 0 0 auto;
-          height: 24px;
+          height: 36px;
           justify-content: center;
           line-height: 0;
           margin: 0;
           padding: 0;
-          width: 24px;
+          transition: background 150ms ease, transform 150ms ease;
+          width: 36px;
+        }
+        .calendar-expanded__close:hover {
+          background: color-mix(in srgb, var(--primary-text-color) 14%, transparent);
+        }
+        .calendar-expanded__close--primary {
+          background: color-mix(in srgb, var(--calendar-expanded-accent) 20%, color-mix(in srgb, var(--primary-text-color) 6%, transparent));
+          color: var(--calendar-expanded-accent);
+        }
+        .calendar-expanded__close--primary:hover {
+          background: color-mix(in srgb, var(--calendar-expanded-accent) 28%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
         }
         .calendar-expanded__close ha-icon {
-          --mdc-icon-size: 14px;
+          --mdc-icon-size: 18px;
         }
         .calendar-expanded__body {
           max-height: min(76vh, 820px);
@@ -2735,17 +2800,10 @@ class NodaliaCalendarCard extends HTMLElement {
         ${calendarComposerStyles}
         @keyframes calendar-expanded-panel-in {
           0% {
-            clip-path: inset(0 42% 58% 42% round 16px);
             opacity: 0;
-            transform: translate(-50%, -50%) scale(0.97);
-          }
-          68% {
-            clip-path: inset(0 4% 2% 4% round 16px);
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1);
+            transform: translate(-50%, calc(-50% + 14px)) scale(0.968);
           }
           100% {
-            clip-path: inset(0 0 0 0 round 16px);
             opacity: 1;
             transform: translate(-50%, -50%) scale(1);
           }
@@ -2758,9 +2816,51 @@ class NodaliaCalendarCard extends HTMLElement {
           scroll-snap-type: x proximity;
         }
         .calendar-expanded__horizontal .calendar-expanded__col {
-          flex: 0 0 min(240px, 78vw);
-          max-width: min(260px, 85vw);
+          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border-radius: 22px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          display: flex;
+          flex: 0 0 min(278px, 82vw);
+          flex-direction: column;
+          max-width: min(296px, 86vw);
+          padding: 14px;
           scroll-snap-align: start;
+        }
+        .calendar-expanded__horizontal .calendar-expanded__col--today {
+          background:
+            radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--calendar-expanded-accent) 14%, transparent) 0%, transparent 62%),
+            color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+        }
+        .calendar-expanded__col--today .calendar-expanded__col-label {
+          color: var(--calendar-expanded-accent);
+        }
+        .calendar-expanded__day-empty {
+          align-items: center;
+          color: var(--secondary-text-color);
+          display: flex;
+          flex: 1 1 auto;
+          flex-direction: column;
+          font-size: 12px;
+          font-weight: 600;
+          gap: 8px;
+          justify-content: center;
+          min-height: 120px;
+          opacity: 0.72;
+          padding: 16px 8px;
+          text-align: center;
+        }
+        .calendar-expanded__day-empty-icon {
+          align-items: center;
+          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          border-radius: 999px;
+          display: inline-flex;
+          height: 34px;
+          justify-content: center;
+          width: 34px;
+        }
+        .calendar-expanded__day-empty-icon ha-icon {
+          --mdc-icon-size: 17px;
+          opacity: 0.78;
         }
         .calendar-expanded__column {
           display: flex;
@@ -2775,7 +2875,7 @@ class NodaliaCalendarCard extends HTMLElement {
           display: flex;
           gap: 8px;
           justify-content: space-between;
-          margin-bottom: 8px;
+          margin-bottom: 10px;
           min-width: 0;
         }
         .calendar-expanded__col-label {
@@ -2789,20 +2889,21 @@ class NodaliaCalendarCard extends HTMLElement {
         .calendar-expanded__weather,
         .calendar-expanded__month-weather {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: 999px;
           box-sizing: border-box;
           color: var(--secondary-text-color);
           display: inline-flex;
           flex: 0 1 auto;
           font-size: clamp(8px, 2.1vw, 10px);
+          font-variant-numeric: tabular-nums;
           font-weight: 700;
           gap: clamp(2px, 0.6vw, 4px);
           max-width: 100%;
           min-height: 22px;
           min-width: 0;
-          padding: 0 clamp(5px, 1.4vw, 8px);
+          padding: 0 clamp(6px, 1.4vw, 9px);
           white-space: nowrap;
         }
         .calendar-expanded__weather ha-icon,
@@ -2988,7 +3089,7 @@ class NodaliaCalendarCard extends HTMLElement {
           align-items: center;
           appearance: none;
           background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
           color: var(--primary-text-color);
           cursor: pointer;
@@ -3060,18 +3161,19 @@ class NodaliaCalendarCard extends HTMLElement {
         }
         .calendar-expanded__event-hero {
           background:
-            linear-gradient(135deg, color-mix(in srgb, var(--cal-detail-tint) 18%, transparent), transparent 70%),
-            color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--cal-detail-tint) 34%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
-          border-radius: 16px;
+            radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--cal-detail-tint) 22%, transparent) 0%, transparent 62%),
+            color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          border: 0;
+          border-radius: 22px;
           display: grid;
           gap: 10px;
-          padding: 14px;
+          padding: 16px 18px;
         }
         .calendar-expanded__event-title {
           font-size: 22px;
-          font-weight: 850;
-          line-height: 1.12;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          line-height: 1.15;
           overflow-wrap: anywhere;
         }
         .calendar-expanded__event-meta {
@@ -3082,16 +3184,17 @@ class NodaliaCalendarCard extends HTMLElement {
         }
         .calendar-expanded__event-meta span {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
           color: var(--secondary-text-color);
           display: inline-flex;
           font-size: 12px;
-          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+          font-weight: 650;
           gap: 5px;
           min-height: 28px;
-          padding: 0 10px;
+          padding: 0 11px;
         }
         .calendar-expanded__event-meta ha-icon {
           --mdc-icon-size: 15px;
@@ -3104,12 +3207,12 @@ class NodaliaCalendarCard extends HTMLElement {
           padding-right: 2px;
         }
         .calendar-expanded__event-section {
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-          border-radius: 14px;
+          background: color-mix(in srgb, var(--primary-text-color) 5.5%, transparent);
+          border: 0;
+          border-radius: 18px;
           display: grid;
           gap: 6px;
-          padding: 12px;
+          padding: 14px 16px;
         }
         .calendar-expanded__event-section-title {
           color: var(--secondary-text-color);
@@ -3173,9 +3276,15 @@ class NodaliaCalendarCard extends HTMLElement {
         <div class="calendar-expanded__backdrop" data-action="expanded-backdrop"></div>
         <div class="calendar-expanded__panel ${playExpandedPanelEntrance ? "calendar-expanded__panel--entrance" : ""} ${this._nativeEventComposerOpen || this._deleteRecurringChoiceKey ? "calendar-expanded__panel--composer-open" : ""}" role="dialog" aria-modal="true" aria-label="${escapeHtml(config.title)}">
           <div class="calendar-expanded__toolbar">
-            <div class="calendar-expanded__toolbar-title">${escapeHtml(config.title)}</div>
+            <div class="calendar-expanded__toolbar-lead">
+              <span class="calendar-expanded__toolbar-icon" aria-hidden="true"><ha-icon icon="${escapeHtml(config.icon || DEFAULT_CONFIG.icon)}"></ha-icon></span>
+              <div class="calendar-expanded__toolbar-copy">
+                <div class="calendar-expanded__toolbar-title">${escapeHtml(config.title)}</div>
+                <span class="calendar-expanded__toolbar-range">${escapeHtml(this._timeRangeChipLabel(config.time_range || DEFAULT_CONFIG.time_range))}</span>
+              </div>
+            </div>
             <div class="calendar-expanded__toolbar-actions">
-              <button type="button" class="calendar-expanded__close" data-action="add-native-event" aria-label="${escapeHtml(this._uiText("aria.createHaEvent", "Create HA event"))}">
+              <button type="button" class="calendar-expanded__close calendar-expanded__close--primary" data-action="add-native-event" aria-label="${escapeHtml(this._uiText("aria.createHaEvent", "Create HA event"))}">
                 <ha-icon icon="mdi:calendar-plus"></ha-icon>
               </button>
               <button type="button" class="calendar-expanded__close" data-action="close-expanded" aria-label="${escapeHtml(this._uiText("aria.close", "Close"))}">

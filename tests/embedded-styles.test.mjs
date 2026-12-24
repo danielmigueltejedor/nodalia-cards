@@ -19,8 +19,8 @@ test('embedded CSS retains prefixes, custom values, selectors and rule order whi
     const expected=await transform(css,{loader:'css',minifyWhitespace:true,minifySyntax:false,minifyIdentifiers:false});
     assert.equal(actual,expected.code.trim());
     assert.ok(actual.length<css.length);
-    assert.match(actual,/-webkit-backdrop-filter:blur\(8px\)/);
-    assert.match(actual,/backdrop-filter:blur\(8px\)/);
+    assert.match(actual,/-webkit-backdrop-filter:blur\(14px\)/);
+    assert.match(actual,/backdrop-filter:blur\(14px\)/);
     assert.match(actual,/font-size:var\(--calendar-title-size\)/);
     assert.match(actual,/\.calendar-composer__row\[hidden\]\{display:none!important\}/);
     assert.match(actual,/\.calendar-composer__field input,\.calendar-composer__field textarea,\.calendar-composer__field select/);

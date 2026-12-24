@@ -45,27 +45,27 @@
   padding: 8px 10px;
 }
 .calendar-composer__backdrop {
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  background: rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  background: rgba(8, 10, 16, 0.48);
   inset: 0;
   position: absolute;
 }
 .calendar-composer__panel {
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--calendar-expanded-accent) 14%, rgba(255, 255, 255, 0.06)), rgba(255, 255, 255, 0.02)),
-    color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 94%, rgba(255, 255, 255, 0.03));
-  border: 1px solid color-mix(in srgb, var(--calendar-expanded-accent) 30%, color-mix(in srgb, var(--primary-text-color) 9%, transparent));
-  border-radius: 16px;
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28);
+    radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--calendar-expanded-accent) 18%, transparent) 0%, transparent 48%),
+    var(--ha-card-background, var(--card-background-color, #1d212b));
+  border: 0;
+  border-radius: 28px;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.4), inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent);
   display: grid;
-  gap: 10px;
+  gap: 14px;
   max-height: calc(100% - 24px);
-  max-width: min(100%, 640px);
+  max-width: min(100%, 620px);
   overflow: auto;
-  padding: 14px;
+  padding: 22px;
   position: relative;
-  width: min(100%, 640px);
+  width: min(100%, 620px);
   z-index: 1;
 }
 .calendar-composer__title {
@@ -101,13 +101,13 @@
 .calendar-composer__field textarea,
 .calendar-composer__field select {
   appearance: none;
-  background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-  border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+  background: color-mix(in srgb, var(--primary-text-color) 6.5%, transparent);
+  border: 0;
   border-radius: 12px;
   color: var(--primary-text-color);
   font: inherit;
-  min-height: 38px;
-  padding: 8px 10px;
+  min-height: 40px;
+  padding: 9px 12px;
   width: 100%;
 }
 .calendar-composer__field textarea {
@@ -169,31 +169,30 @@
 }
 .calendar-composer__check input {
   appearance: none;
-  background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+  background: color-mix(in srgb, var(--primary-text-color) 11%, transparent);
+  border: 0;
   border-radius: 999px;
   cursor: pointer;
   height: 22px;
   margin: 0;
   position: relative;
-  transition: background 160ms ease, border-color 160ms ease;
+  transition: background 160ms ease;
   width: 40px;
 }
 .calendar-composer__check input::before {
-  background: rgba(255, 255, 255, 0.92);
+  background: #ffffff;
   border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
   content: "";
-  height: 18px;
-  left: 1px;
+  height: 16px;
+  left: 3px;
   position: absolute;
-  top: 1px;
-  transition: transform 160ms ease;
-  width: 18px;
+  top: 3px;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  width: 16px;
 }
 .calendar-composer__check input:checked {
   background: var(--calendar-expanded-accent);
-  border-color: var(--calendar-expanded-accent);
 }
 .calendar-composer__check input:checked::before {
   transform: translateX(18px);
@@ -226,18 +225,26 @@
 }
 .calendar-composer__btn {
   appearance: none;
-  background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+  background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+  border: 0;
   border-radius: 999px;
   color: var(--primary-text-color);
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 18px;
+  transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+.calendar-composer__btn:hover {
+  background: color-mix(in srgb, var(--primary-text-color) 13%, transparent);
 }
 .calendar-composer__btn--primary {
-  background: color-mix(in srgb, var(--calendar-expanded-accent) 22%, transparent);
-  border-color: color-mix(in srgb, var(--calendar-expanded-accent) 38%, var(--divider-color));
+  background: var(--calendar-expanded-accent);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--calendar-expanded-accent) 32%, transparent);
+  color: #ffffff;
+}
+.calendar-composer__btn--primary:hover {
+  background: color-mix(in srgb, var(--calendar-expanded-accent) 88%, #ffffff);
 }

@@ -373,6 +373,27 @@
           position: static;
         }
 
+        @container (max-width: 225px) {
+          .media-player-card--compact.media-player-card--idle .media-player__artwork,
+          .media-player-card--idle .media-player__artwork--idle {
+            flex: 0 0 34px;
+            height: 34px;
+            width: 34px;
+          }
+          .media-player-card--compact.media-player-card--idle .media-player__artwork > ha-icon,
+          .media-player-card--idle .media-player__artwork--idle > ha-icon {
+            --mdc-icon-size: 17px;
+            height: 17px;
+            width: 17px;
+          }
+          .media-player-card--compact.media-player-card--idle .media-player__idle-hero,
+          .media-player-card--idle .media-player__idle-hero {
+            column-gap: 10px;
+            gap: 10px;
+            grid-template-columns: 34px minmax(0, 1fr) auto;
+          }
+        }
+
         @keyframes nodalia-media-kenburns {
           0% { transform: scale(1.04) translate3d(-1%, 0, 0); }
           100% { transform: scale(1.12) translate3d(1.2%, -1.1%, 0); }

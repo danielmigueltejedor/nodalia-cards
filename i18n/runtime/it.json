@@ -341,7 +341,22 @@
     "noCameraEntity": "Nessuna entità fotocamera",
     "openCamera": "Apri la fotocamera",
     "close": "Vicino",
-    "expand": "Espandere"
+    "expand": "Espandere",
+    "eventType_motion": "Movimento",
+    "eventType_person": "Persona",
+    "eventType_vehicle": "Veicolo",
+    "eventType_animal": "Animale",
+    "eventType_package": "Pacco",
+    "eventType_doorbell": "Campanello",
+    "eventType_custom": "Evento",
+    "clipsTimeline": "Timeline eventi",
+    "clipsAll": "Tutti",
+    "clipsCount": "{count} clip",
+    "clipsWaiting": "In attesa di rilevamenti",
+    "clipPrev": "Clip precedente",
+    "clipNext": "Clip successivo",
+    "clipLoading": "Caricamento clip...",
+    "clipSnapshotReady": "Istantanea evento · {time}"
   },
   "roomSummaryCard": {
     "cardDescription": "Panoramica della stanza con clima, presenza, luci, tapparelle, sicurezza e azioni rapide.",

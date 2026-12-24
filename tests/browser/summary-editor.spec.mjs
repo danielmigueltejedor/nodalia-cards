@@ -1,7 +1,7 @@
 import {expect,test} from '@playwright/test';
 async function mount(page, config={}) {
  await page.goto('/tests/fixtures/browser.html');await page.waitForFunction(()=>customElements.get('nodalia-room-summary-card'));
- await page.evaluate(async config=>{const editor=await customElements.get('nodalia-room-summary-card').getConfigElement();editor.setConfig(config);editor.hass=window.makeHass({'media_player.one':{state:'idle'},'camera.one':{state:'idle'}});document.querySelector('#fixture').append(editor);window.summaryEditorFixture=editor;window.summaryEditorEmitted=[];editor.addEventListener('config-changed',event=>window.summaryEditorEmitted.push(event.detail.config));},config);
+ await page.evaluate(async config=>{const editor=await customElements.get('nodalia-room-summary-card').getConfigElement();editor.setConfig(config);editor.hass=window.makeHass({'media_player.one':{state:'idle'},'camera.one':{state:'idle'}});document.querySelector('#fixture').append(editor);editor.shadowRoot?.querySelectorAll('[data-editor-section-toggle][aria-expanded="false"]').forEach(b=>b.click());window.summaryEditorFixture=editor;window.summaryEditorEmitted=[];editor.addEventListener('config-changed',event=>window.summaryEditorEmitted.push(event.detail.config));},config);
  return page.locator('nodalia-room-summary-card-editor');
 }
 test('Summary editor keeps custom names and icons aligned when entities move or are removed',async({page})=>{

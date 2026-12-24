@@ -971,12 +971,10 @@ class NodaliaPersonCard extends HTMLElement {
     const cardBackground = isUnavailable
       ? styles.card.background
       : `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, color-mix(in srgb, ${accentColor} 7%, transparent) 56%, transparent 100%), ${styles.card.background}`;
-    const cardBorder = isUnavailable
-      ? styles.card.border
-      : `1px solid color-mix(in srgb, ${accentColor} 24%, var(--divider-color))`;
+    const cardBorder = styles.card.border;
     const cardShadow = isUnavailable
       ? styles.card.box_shadow
-      : `${styles.card.box_shadow}, 0 16px 32px color-mix(in srgb, ${accentColor} 10%, rgba(0, 0, 0, 0.18))`;
+      : `${styles.card.box_shadow}, 0 12px 26px rgba(0, 0, 0, 0.14)`;
     const animations = this._getAnimationSettings();
     const shouldAnimateEntrance = animations.enabled && this._animateContentOnNextRender;
     const animateWithPicture = shouldAnimateEntrance && pictureReady;
@@ -1004,6 +1002,7 @@ class NodaliaPersonCard extends HTMLElement {
           border-radius: ${styles.card.border_radius};
           box-shadow: ${cardShadow};
           color: var(--primary-text-color);
+          container-type: inline-size;
           display: flex;
           flex-direction: column;
           flex: 1 1 auto;
@@ -1011,13 +1010,13 @@ class NodaliaPersonCard extends HTMLElement {
           min-height: 0;
           overflow: hidden;
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         ha-card::before {
           background: ${isUnavailable
-            ? "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4%, transparent), rgba(255, 255, 255, 0))"
-            : `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 14%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)), rgba(255, 255, 255, 0))`};
+            ? "linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px)"
+            : "linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px)"};
           content: "";
           inset: 0;
           pointer-events: none;
@@ -1027,8 +1026,8 @@ class NodaliaPersonCard extends HTMLElement {
 
         ha-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
+            linear-gradient(155deg, color-mix(in srgb, ${accentColor} 4%, transparent) 0%, transparent 72%);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -1053,7 +1052,6 @@ class NodaliaPersonCard extends HTMLElement {
           position: relative;
           transform-origin: center;
           transition: transform 160ms ease;
-          will-change: transform;
           z-index: 1;
         }
 
@@ -1074,7 +1072,7 @@ class NodaliaPersonCard extends HTMLElement {
         }
 
         .person-card__content--entering {
-          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .person-card__content.is-pressing {
@@ -1101,8 +1099,7 @@ class NodaliaPersonCard extends HTMLElement {
           overflow: visible;
           position: relative;
           transform-origin: center;
-          transition: transform 160ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease, color 180ms ease;
-          will-change: transform;
+          transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), scale 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
           width: ${avatarSize};
         }
 
@@ -1176,19 +1173,37 @@ class NodaliaPersonCard extends HTMLElement {
         }
 
         .person-card__copy--entering {
-          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 75ms;
         }
 
         .person-card__title {
           font-size: ${effectiveTitleSize};
-          font-weight: 700;
+          font-weight: 650;
           letter-spacing: -0.02em;
-          line-height: ${singleRowLayout ? "1.02" : "1.12"};
+          line-height: ${singleRowLayout ? "1.06" : "1.14"};
           min-width: 0;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
+        }
+
+        @container (max-width: 155px) {
+          .person-card__content {
+            gap: 6px;
+            padding: 8px 9px;
+          }
+          .person-card__avatar-track {
+            flex: 0 0 38px;
+          }
+          .person-card__avatar-shell,
+          .person-card__avatar {
+            height: 32px;
+            width: 32px;
+          }
+          .person-card__title {
+            font-size: clamp(11px, 9.2cqi, 13px);
+          }
         }
 
         .person-card__chips {
@@ -1200,18 +1215,16 @@ class NodaliaPersonCard extends HTMLElement {
         }
 
         .person-card__chips--entering {
-          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.94) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: person-card-fade-up calc(var(--person-card-content-duration) * 0.94) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 110ms;
         }
 
         .person-card__state-chip {
           align-items: center;
           background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 1px 1px rgba(0, 0, 0, 0.06);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent);
           color: var(--primary-text-color);
           display: inline-flex;
           font-size: ${effectiveSubtitleSize};
@@ -1247,11 +1260,11 @@ class NodaliaPersonCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          45% {
-            transform: scale(1.02);
+          38% {
+            transform: scale(0.988);
           }
           72% {
-            transform: scale(1.008);
+            transform: scale(1.004);
           }
           100% {
             transform: scale(1);
@@ -1261,22 +1274,22 @@ class NodaliaPersonCard extends HTMLElement {
         @keyframes person-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes person-card-bubble-bloom {
           0% {
             opacity: 0;
-            transform: scale(0.92);
+            transform: scale(0.94);
           }
-          58% {
+          65% {
             opacity: 1;
-            transform: scale(1.04);
+            transform: scale(1.015);
           }
           100% {
             opacity: 1;
@@ -1288,11 +1301,11 @@ class NodaliaPersonCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          48% {
-            transform: scale(1.12);
+          36% {
+            transform: scale(0.935);
           }
           72% {
-            transform: scale(1.04);
+            transform: scale(1.022);
           }
           100% {
             transform: scale(1);

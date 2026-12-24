@@ -1,4 +1,4 @@
-import { EDITOR_SECTION_ACTION_STYLES } from "../../shared/editor-toggle-styles";
+import { EDITOR_TOGGLE_STYLES, EDITOR_SECTION_ACTION_STYLES } from "../../shared/editor-toggle-styles";
 import {
   compactConfig,
   deepClone,
@@ -1012,221 +1012,159 @@ class NodaliaNavigationBarEditor extends HTMLElement {
     if (!this.shadowRoot) return;
     this.shadowRoot.innerHTML = `
       <style>
-        :host {
-          display: block;
-        }
-
-        * {
-          box-sizing: border-box;
-        }
-
-        .editor {
-          display: grid;
-          gap: 16px;
-          padding: 8px 0;
-        }
-
-        .editor-section,
+        ${EDITOR_SECTION_ACTION_STYLES}
+        ${EDITOR_TOGGLE_STYLES}
         .route-card,
         .sub-card {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, var(--card-background-color, var(--ha-card-background, #fff)));
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 3.8%, transparent);
+          border: 0;
           border-radius: 18px;
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent);
           padding: 16px;
         }
-
-        .editor-section__header {
-          display: grid;
-          gap: 4px;
-          margin-bottom: 12px;
+        .sub-card {
+          background: color-mix(in srgb, var(--primary-text-color) 3%, transparent);
+          margin-top: 10px;
         }
-
-        .editor-section__title {
-          font-size: 15px;
-          font-weight: 700;
-        }
-
-        .editor-section__hint {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.45;
-        }
-
-        ${EDITOR_SECTION_ACTION_STYLES}
-
         .route-head {
           align-items: center;
           display: flex;
-          justify-content: space-between;
           gap: 12px;
+          justify-content: space-between;
           margin-bottom: 12px;
         }
-
         .route-head--subsection,
         .route-head--sub {
           margin-bottom: 10px;
         }
-
         .head-actions {
           display: flex;
           flex-wrap: wrap;
           gap: 8px;
           justify-content: flex-end;
         }
-
-        .editor-grid,
         .grid {
           display: grid;
           gap: 12px;
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-
         .subsection {
-          border-top: 1px solid var(--divider-color);
+          border-top: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           margin-top: 16px;
           padding-top: 16px;
         }
-
-        .sub-card {
-          background: rgba(127, 127, 127, 0.08);
-          margin-top: 10px;
-        }
-
         label {
           color: var(--primary-text-color);
           display: grid;
-          gap: 6px;
           font-size: 12px;
           font-weight: 600;
+          gap: 6px;
           min-width: 0;
         }
-
         label span {
           color: var(--secondary-text-color);
           font-weight: 600;
         }
-
-        label:has(> .editor-control-host[data-mounted-control="entity-picker"]),
-        label:has(> .editor-control-host[data-mounted-control="icon-picker"]),
+        label:has(> .editor-control-host[data-mounted-control]),
         label:has(> ha-entity-picker),
         label:has(> ha-icon-picker),
         label:has(> ha-selector) {
           grid-column: 1 / -1;
         }
-
         input,
         select {
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
+          background: color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+          border: 1px solid color-mix(in srgb, var(--primary-text-color) 7.5%, transparent);
+          border-radius: 14px;
           color: var(--primary-text-color);
           font: inherit;
-          min-height: 40px;
-          padding: 10px 12px;
+          min-height: 42px;
+          padding: 10px 13px;
           width: 100%;
         }
-
-        .editor-control-host,
-        .editor-control-host > * {
-          display: block;
-          width: 100%;
-        }
-
         .checkbox {
           align-items: center;
-          column-gap: 10px;
+          background: color-mix(in srgb, var(--primary-text-color) 3.2%, transparent);
+          border-radius: 14px;
+          column-gap: 12px;
           cursor: pointer;
           grid-template-columns: auto minmax(0, 1fr);
-          min-height: 40px;
+          min-height: 42px;
+          padding: 7px 12px;
           position: relative;
         }
-
         .checkbox input {
           margin: 0;
+          min-height: 1px;
           opacity: 0;
           pointer-events: none;
           position: absolute;
           width: 1px;
-          min-height: 1px;
         }
-
         .checkbox .toggle-switch {
-          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
           border-radius: 999px;
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
           display: inline-flex;
           font-size: 0;
           height: 22px;
           line-height: 0;
           position: relative;
-          transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+          transition: background 160ms ease, box-shadow 160ms ease;
           width: 40px;
         }
-
         .checkbox .toggle-switch::before {
-          background: rgba(255, 255, 255, 0.92);
+          background: linear-gradient(180deg, #ffffff 0%, #f1f4f8 100%);
           border-radius: 999px;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
           content: "";
           height: 18px;
-          left: 1px;
+          left: 2px;
           position: absolute;
-          top: 1px;
+          top: 2px;
           transition: transform 160ms ease;
           width: 18px;
         }
-
         .checkbox input:checked + .toggle-switch {
-          background: var(--primary-color);
-          border-color: var(--primary-color);
+          background: var(--primary-color, #4da3ff);
         }
-
         .checkbox input:checked + .toggle-switch::before {
           transform: translateX(18px);
         }
-
-        .checkbox input:focus-visible + .toggle-switch {
-          box-shadow:
-            0 0 0 3px color-mix(in srgb, var(--primary-text-color) 14%, transparent),
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-        }
-
         button {
-          background: var(--primary-color);
+          -webkit-backdrop-filter: blur(14px);
+          backdrop-filter: blur(14px);
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%), linear-gradient(180deg, color-mix(in srgb, var(--primary-color, #4da3ff) 28%, transparent) 0%, color-mix(in srgb, var(--primary-color, #4da3ff) 16%, transparent) 100%);
           border: 0;
           border-radius: 999px;
-          color: var(--text-primary-color, #fff);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px color-mix(in srgb, var(--primary-color, #4da3ff) 18%, rgba(0, 0, 0, 0.10));
+          color: var(--primary-text-color);
           cursor: pointer;
+          font: inherit;
+          font-size: 12px;
+          font-weight: 700;
           min-height: 34px;
           padding: 0 14px;
         }
-
         button.danger {
-          background: var(--error-color);
+          background: color-mix(in srgb, var(--error-color, #ef4444) 16%, transparent);
+          color: var(--error-color, #ef4444);
         }
-
         button.secondary {
-          background: var(--secondary-background-color);
-          border: 1px solid var(--divider-color);
+          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
           color: var(--primary-text-color);
         }
-
         button[disabled] {
           cursor: default;
           opacity: 0.45;
         }
-
         .hint {
           color: var(--secondary-text-color);
           font-size: 12px;
           line-height: 1.4;
         }
-
         @media (max-width: 640px) {
-          .editor-grid,
           .grid {
             grid-template-columns: 1fr;
           }
@@ -1539,6 +1477,7 @@ class NodaliaNavigationBarEditor extends HTMLElement {
     this.shadowRoot
       .querySelectorAll<HTMLElement>('[data-mounted-control="icon-picker"]')
       .forEach(host => this._mountIconPicker(host));
+    window.NodaliaUtils?.enhanceEditorSections?.(this);
   }
 }
   _lazyNodaliaNavigationBarEditor = NodaliaNavigationBarEditor;

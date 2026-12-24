@@ -6887,12 +6887,12 @@ class NodaliaAdvanceVacuumCard extends HTMLElement {
 
         .advance-vacuum-card {
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, ${accentColor} 12%, transparent) 0%, transparent 42%),
-            linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.03) 100%),
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
+            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%),
             ${styles.card.background};
-          border: 1px solid color-mix(in srgb, ${accentColor} 20%, var(--divider-color));
+          border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};
-          box-shadow: ${styles.card.box_shadow}, 0 18px 34px color-mix(in srgb, ${accentColor} 8%, rgba(0,0,0,0.14));
+          box-shadow: ${styles.card.box_shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 28px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           display: grid;
           gap: ${styles.card.gap};
@@ -6904,19 +6904,31 @@ class NodaliaAdvanceVacuumCard extends HTMLElement {
 
 
         .advance-vacuum-card__control {
+          -webkit-backdrop-filter: blur(18px);
           align-items: center;
-          background: var(--av-surface);
-          border: 1px solid var(--av-border);
+          backdrop-filter: blur(18px);
+          background:
+            linear-gradient(180deg, color-mix(in srgb, #ffffff 7%, transparent) 0%, transparent 56%),
+            color-mix(in srgb, var(--primary-text-color) 6.5%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 var(--av-inset),
-            var(--av-float);
+            inset 0 1px 0 color-mix(in srgb, #ffffff 14%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+            0 6px 16px rgba(0, 0, 0, 0.16);
           display: inline-flex;
           flex-shrink: 0;
           height: ${controlSize}px;
           justify-content: center;
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), box-shadow 180ms ease, border-color 180ms ease, background 180ms ease, color 180ms ease;
+          transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, background 200ms ease, color 180ms ease;
           width: ${controlSize}px;
+        }
+
+        .advance-vacuum-card__control:hover {
+          background:
+            linear-gradient(180deg, color-mix(in srgb, #ffffff 11%, transparent) 0%, transparent 56%),
+            color-mix(in srgb, var(--primary-text-color) 11%, transparent);
+          transform: translateY(-1px);
         }
 
         .advance-vacuum-card__control ha-icon {
@@ -6926,10 +6938,13 @@ class NodaliaAdvanceVacuumCard extends HTMLElement {
         ${advanceVacuumUtilitiesStyles}
         .advance-vacuum-card__map {
           background:
-            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent) 0%, color-mix(in srgb, var(--primary-text-color) 2%, transparent) 100%),
-            color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border: 1px solid var(--av-border);
-          border-radius: ${cardRadius}px;
+            radial-gradient(ellipse 120% 90% at 50% 0%, color-mix(in srgb, ${accentColor} 8%, transparent) 0%, transparent 62%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border: 0;
+          border-radius: ${Math.max(18, cardRadius - 4)}px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, #ffffff 9%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.14);
           margin: -${mapTopBleed}px -${mapHorizontalBleed}px 0;
           overflow: hidden;
           position: relative;
@@ -7052,10 +7067,11 @@ class NodaliaAdvanceVacuumCard extends HTMLElement {
         }
 
         .advance-vacuum-card__control.is-panel-open {
-          background: var(--av-selected-bg);
-          border-color: var(--av-selected-border);
+          background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 30%, transparent) 0%, color-mix(in srgb, ${accentColor} 16%, transparent) 100%);
           box-shadow:
-            inset 0 1px 0 var(--av-selected-inset),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             var(--av-selected-glow);
           color: var(--primary-text-color);
           height: ${controlSize}px;
@@ -7063,10 +7079,12 @@ class NodaliaAdvanceVacuumCard extends HTMLElement {
         }
 
         .advance-vacuum-card__control--primary {
-          background: var(--av-cta-bg);
-          border-color: var(--av-cta-border);
+          background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 36%, transparent) 0%, color-mix(in srgb, ${accentColor} 20%, transparent) 100%);
           box-shadow:
-            inset 0 1px 0 var(--av-cta-inset),
+            inset 0 1px 0 rgba(255, 255, 255, 0.30),
+            inset 0 -1px 0 color-mix(in srgb, ${accentColor} 24%, rgba(0, 0, 0, 0.12)),
             var(--av-cta-float);
           color: var(--av-cta-color);
           flex-shrink: 0;

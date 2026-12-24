@@ -1,5 +1,7 @@
         .media-browser-panel::before {
-          background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 96%, transparent);
+          background:
+            radial-gradient(circle at 12% 6%, color-mix(in srgb, var(--primary-color, #4da3ff) 14%, transparent) 0%, transparent 46%),
+            color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 96%, transparent);
           border-radius: inherit;
           content: "";
           inset: 0;
@@ -14,7 +16,7 @@
         }
 
         .media-browser-panel--entering {
-          animation: media-player-browser-panel-in var(--media-player-browser-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: media-player-browser-panel-in var(--media-player-browser-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .media-browser__header {
@@ -50,16 +52,32 @@
         .media-browser__item-play {
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
-          height: 40px;
+          height: 38px;
           justify-content: center;
           padding: 0;
-          width: 40px;
+          transition: background 150ms ease, transform 150ms ease;
+          width: 38px;
+        }
+
+        .media-browser__header-button:hover,
+        .media-browser__item-play:hover {
+          background: color-mix(in srgb, var(--primary-text-color) 14%, transparent);
+        }
+
+        .media-browser__item-play {
+          background: color-mix(in srgb, var(--primary-color, #4da3ff) 18%, color-mix(in srgb, var(--primary-text-color) 6%, transparent));
+          color: var(--primary-color, #4da3ff);
+        }
+
+        .media-browser__item-play:hover {
+          background: color-mix(in srgb, var(--primary-color, #4da3ff) 28%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
         }
 
         .media-browser__header-button ha-icon,
@@ -82,21 +100,31 @@
           grid-template-columns: minmax(0, 1fr) auto;
         }
 
+        .media-browser__item:not(:has(.media-browser__item-play)) {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
         .media-browser__item-main {
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 3%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+          border: 0;
           border-radius: 20px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           color: var(--primary-text-color);
           cursor: pointer;
           display: grid;
           gap: 12px;
           grid-template-columns: 46px minmax(0, 1fr) auto;
-          min-height: 58px;
-          padding: 8px 10px;
+          min-height: 60px;
+          padding: 8px 12px;
           text-align: left;
+          transition: background 150ms ease;
           width: 100%;
+        }
+
+        .media-browser__item-main:hover:not(:disabled) {
+          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
         }
 
         .media-browser__item-main:disabled {
@@ -162,28 +190,29 @@
 
         @keyframes media-player-button-bounce {
           0% { transform: scale(1); }
-          40% { transform: scale(1.08); }
+          36% { transform: scale(0.935); }
+          72% { transform: scale(1.022); }
           100% { transform: scale(1); }
         }
 
         @keyframes media-player-panel-in {
           0% {
             opacity: 0;
-            transform: translateY(-8px) scaleY(0.94);
+            transform: translate3d(0, -6px, 0) scale(0.985);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scaleY(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         /* Move the cover and glass together without isolating child filters. */
         @keyframes media-player-rise-in {
           0% {
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
@@ -195,10 +224,10 @@
         @keyframes media-player-browser-panel-in {
           0% {
             opacity: 0;
-            transform: translateY(14px) scale(0.98);
+            transform: translate3d(0, 14px, 0) scale(0.968);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }

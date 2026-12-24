@@ -1,4 +1,5 @@
 import { CAMERA_LAYOUT, CAMERA_PRESENTATION } from "./camera-constants";
+import { DEFAULT_EVENT_RECORDING } from "./camera-clips";
 export const DEFAULT_CONFIG = {
   entity: "",
   cameras: [],
@@ -14,6 +15,8 @@ export const DEFAULT_CONFIG = {
   camera_streams: [],
   camera_tap_actions: [],
   camera_actions: [],
+  camera_detectors: [],
+  event_recording: { ...DEFAULT_EVENT_RECORDING },
   expanded_actions: [],
   tap_action: "toggle",
   tap_service: "",
@@ -47,7 +50,7 @@ export const DEFAULT_CONFIG = {
   styles: {
     card: {
       background: "var(--ha-card-background)",
-      border: "1px solid var(--divider-color)",
+      border: "none",
       border_radius: "var(--nodalia-card-border-radius, 28px)",
       box_shadow: "var(--ha-card-box-shadow)",
       padding: "14px",

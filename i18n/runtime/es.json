@@ -341,7 +341,22 @@
     "noCameraEntity": "Sin entidad de cámara",
     "openCamera": "Abrir cámara",
     "close": "Cerrar",
-    "expand": "Expandir"
+    "expand": "Expandir",
+    "eventType_motion": "Movimiento",
+    "eventType_person": "Persona",
+    "eventType_vehicle": "Vehículo",
+    "eventType_animal": "Mascota",
+    "eventType_package": "Paquete",
+    "eventType_doorbell": "Timbre",
+    "eventType_custom": "Evento",
+    "clipsTimeline": "Línea temporal",
+    "clipsAll": "Todos",
+    "clipsCount": "{count} grabaciones",
+    "clipsWaiting": "Esperando eventos de detección",
+    "clipPrev": "Clip anterior",
+    "clipNext": "Clip siguiente",
+    "clipLoading": "Cargando clip...",
+    "clipSnapshotReady": "Captura del evento · {time}"
   },
   "roomSummaryCard": {
     "cardDescription": "Resumen de habitación con clima, presencia, luces, persianas, seguridad y acciones rápidas.",

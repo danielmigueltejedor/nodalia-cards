@@ -1,65 +1,80 @@
 .advance-vacuum-card__map-tool {
+          -webkit-backdrop-filter: blur(18px) saturate(1.3);
           align-items: center;
-          background: var(--av-surface-raised);
-          border: 1px solid var(--av-border-strong);
+          backdrop-filter: blur(18px) saturate(1.3);
+          background:
+            linear-gradient(180deg, color-mix(in srgb, #ffffff 8%, transparent) 0%, transparent 55%),
+            color-mix(in srgb, var(--ha-card-background, #141822) 72%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 var(--av-inset),
-            var(--av-float);
+            inset 0 1px 0 color-mix(in srgb, #ffffff 16%, transparent),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+            0 8px 20px rgba(0, 0, 0, 0.22);
           color: var(--primary-text-color);
           display: inline-flex;
           gap: 6px;
           justify-content: center;
-          min-height: 44px;
-          min-width: 44px;
-          padding: 0 14px;
+          min-height: 40px;
+          min-width: 40px;
+          padding: 0 13px;
           pointer-events: auto;
-          transition: transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1), box-shadow 180ms ease, border-color 180ms ease, background 180ms ease, filter 180ms ease;
+          transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, background 200ms ease, filter 180ms ease;
         }
 
         .advance-vacuum-card__map-tool--add {
-          background: var(--av-selected-bg);
-          border-color: var(--av-selected-border);
+          background:
+            radial-gradient(circle at 26% 18%, rgba(255, 255, 255, 0.22), transparent 58%),
+            var(--av-selected-bg);
           box-shadow:
-            inset 0 1px 0 var(--av-selected-inset),
+            inset 0 1px 0 rgba(255, 255, 255, 0.24),
             var(--av-selected-glow);
           font-size: 12px;
           font-weight: 700;
         }
 
         .advance-vacuum-card__map-tool-label {
+          font-size: 12px;
+          font-variant-numeric: tabular-nums;
+          font-weight: 700;
           line-height: 1;
         }
 
         .advance-vacuum-card__map-tool.is-disabled {
-          opacity: 0.45;
+          opacity: 0.42;
         }
 
         .advance-vacuum-card__map-tool:not(.advance-vacuum-card__map-tool--status):not(.advance-vacuum-card__map-tool--add):not(.is-disabled):hover {
-          background: var(--av-accent-hover);
-          border-color: var(--av-border);
+          background:
+            linear-gradient(180deg, color-mix(in srgb, #ffffff 12%, transparent) 0%, transparent 55%),
+            var(--av-accent-hover);
           box-shadow:
-            inset 0 1px 0 var(--av-inset-soft),
+            inset 0 1px 0 color-mix(in srgb, #ffffff 20%, transparent),
             var(--av-accent-hover-shadow);
+          transform: translateY(-1px);
         }
 
         .advance-vacuum-card__map-tool--add:not(.is-disabled):hover {
-          filter: brightness(1.05);
+          filter: brightness(1.06);
           transform: translateY(-1px);
         }
 
         .advance-vacuum-card__room-marker,
         .advance-vacuum-card__goto-marker {
+          -webkit-backdrop-filter: blur(18px) saturate(1.3);
           align-items: center;
-          background: var(--av-surface-raised);
-          border: 1px solid var(--av-border);
+          backdrop-filter: blur(18px) saturate(1.3);
+          background:
+            linear-gradient(180deg, color-mix(in srgb, #ffffff 8%, transparent) 0%, transparent 58%),
+            color-mix(in srgb, var(--ha-card-background, #141822) 76%, color-mix(in srgb, var(--primary-text-color) 9%, transparent));
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 var(--av-inset-soft),
-            var(--av-float);
+            inset 0 1px 0 color-mix(in srgb, #ffffff 16%, transparent),
+            0 8px 20px rgba(0, 0, 0, 0.24);
           color: var(--primary-text-color);
           display: inline-flex;
-          gap: var(--room-marker-gap, 8px);
+          gap: var(--room-marker-gap, 7px);
           justify-content: center;
           left: 0;
           min-height: var(--marker-size, 34px);
@@ -70,6 +85,7 @@
           top: 0;
           touch-action: manipulation;
           transform: translate(-50%, -50%);
+          transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease, box-shadow 200ms ease;
           white-space: nowrap;
           z-index: 2;
         }
@@ -88,10 +104,12 @@
 
         .advance-vacuum-card__room-marker.is-selected,
         .advance-vacuum-card__goto-marker.is-selected {
-          background: var(--av-selected-bg);
-          border-color: var(--av-selected-border);
+          background:
+            radial-gradient(circle at 24% 18%, rgba(255, 255, 255, 0.24), transparent 58%),
+            var(--av-selected-bg);
           box-shadow:
-            inset 0 1px 0 var(--av-selected-inset),
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            var(--av-selected-ring),
             var(--av-selected-glow);
         }
 

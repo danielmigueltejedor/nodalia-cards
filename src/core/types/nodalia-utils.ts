@@ -46,6 +46,7 @@ export interface NodaliaUtilsApi {
   releaseShadowListeners: (host: HTMLElement, key?: string) => boolean;
   bindEditorDialogLayoutFix?: (host: HTMLElement) => void;
   releaseEditorDialogLayoutFix?: (host: HTMLElement) => void;
+  enhanceEditorSections?: (host: HTMLElement) => void;
   editorFilteredStatesSignature?: (hass: HomeAssistant | null | undefined, language: string | undefined, predicate: (id: string) => boolean) => string;
   mountEntityPickerHost?: (host: HTMLElement, options: {
     hass: HomeAssistant | null | undefined; field?: string; value?: unknown;

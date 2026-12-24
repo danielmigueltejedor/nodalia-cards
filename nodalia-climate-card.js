@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.0.8";
+  var CARD_VERSION = "3.1.0";
 
   // src/cards/climate/climate-constants.ts
   var CARD_TAG = "nodalia-climate-card";
@@ -699,7 +699,7 @@ ${weekdayYaml}
     styles: {
       card: {
         background: "var(--ha-card-background)",
-        border: "1px solid var(--divider-color)",
+        border: "none",
         border_radius: "30px",
         box_shadow: "var(--ha-card-box-shadow)",
         padding: "16px",
@@ -828,16 +828,16 @@ ${weekdayYaml}
   }
 
   // src/shared/card-focus.css
-  var card_focus_default = "[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}";
+  var card_focus_default = ':host{--nodalia-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);--nodalia-ease-settle: cubic-bezier(0.16, 1, 0.3, 1);--nodalia-ease-bounce: cubic-bezier(0.32, 1.38, 0.56, 1);--nodalia-ease-press: cubic-bezier(0.2, 0.85, 0.3, 1);font-family:var(--nodalia-font-family, ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Quicksand", "Varela Round", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}button,input,select,textarea{font-family:inherit}ha-card{--ha-card-border-width: 0px;--ha-card-border-color: transparent;transition:background 320ms var(--nodalia-ease-spring),box-shadow 320ms var(--nodalia-ease-spring),transform 260ms var(--nodalia-ease-spring),scale 240ms var(--nodalia-ease-spring)}:is(button,[role=button],a[href]){touch-action:manipulation}:is(button,[role=button]):not(:disabled){transition-timing-function:var(--nodalia-ease-spring)}:is(button,[role=button]):not(:disabled):not(ha-card){transition-property:transform,scale,background,background-color,box-shadow,color,opacity;transition-duration:240ms}:is(button,[role=button]):not(:disabled):not(ha-card):active{scale:0.94;transition-duration:75ms;transition-timing-function:var(--nodalia-ease-press)}ha-card[role=button]:not([aria-disabled=true]):active{scale:0.985;transition-duration:85ms;transition-timing-function:var(--nodalia-ease-press)}@media(prefers-reduced-motion:reduce){ha-card,:is(button,[role=button]):not(:disabled):active{scale:none!important;transform:none!important;transition:none!important}}[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}';
 
   // src/cards/climate/climate-static-2.css
-  var climate_static_2_default = ".climate-card--layout-compact .climate-card__copy{gap:10px}.climate-card--layout-compact .climate-card__headline{gap:10px}.climate-card--layout-compact .climate-card__title{font-size:12px;line-height:1.15}.climate-card--layout-compact .climate-card__chips{gap:10px}.climate-card--layout-compact .climate-card__chip{font-size:11px;height:24px;padding:0 9px}.climate-card__compact-degree{font-size:.42em;font-weight:600;margin-left:2px;vertical-align:top}.climate-card__chip--target .climate-card__compact-degree{font-size:1em;margin-left:1px;vertical-align:baseline}.climate-card__compact-controls-shell{display:grid;grid-template-rows:1fr;margin-top:16px;min-width:0;overflow:visible}.climate-card__compact-controls-inner{display:grid;gap:10px;min-width:0}.climate-card__compact-slider-row{align-items:center;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) auto;min-width:0;overflow:visible;padding-inline:4px}.climate-card__compact-sliders{display:grid;gap:8px;min-width:0}.climate-card__compact-slider{align-items:center;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);min-width:0}.climate-card__compact-slider-label,.climate-card__compact-slider>strong{color:var(--secondary-text-color);font-size:11px;font-weight:700;white-space:nowrap}.climate-card__compact-sliders--single :is(.climate-card__compact-slider-label,.climate-card__compact-slider>strong){display:none}.climate-card__compact-sliders--range .climate-card__compact-slider{grid-template-columns:auto minmax(80px,1fr) auto}.climate-card__compact-slider>strong{color:var(--primary-text-color);min-width:42px;text-align:right}.climate-card__compact-slider-shell{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 6%,transparent);border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 4%,transparent);display:flex;height:48px;min-width:0;padding:0 14px;position:relative}.climate-card__compact-slider-track{background:color-mix(in srgb,var(--primary-text-color) 10%,transparent);border-radius:999px;height:22px;inset:50% 14px auto;overflow:hidden;pointer-events:none;position:absolute;transform:translateY(-50%)}";
+  var climate_static_2_default = ".climate-card--layout-compact .climate-card__copy{gap:10px}.climate-card--layout-compact .climate-card__headline{gap:10px}.climate-card--layout-compact .climate-card__title{font-size:12px;line-height:1.15}.climate-card--layout-compact .climate-card__chips{gap:10px}.climate-card--layout-compact .climate-card__chip{font-size:11px;height:24px;padding:0 9px}.climate-card__compact-degree{font-size:.42em;font-weight:600;margin-left:2px;vertical-align:top}.climate-card__chip--target .climate-card__compact-degree{font-size:1em;margin-left:1px;vertical-align:baseline}.climate-card__compact-controls-shell{display:grid;grid-template-rows:1fr;margin-top:16px;min-width:0;overflow:visible}.climate-card__compact-controls-inner{display:grid;gap:10px;min-width:0}.climate-card__compact-slider-row{align-items:center;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) auto;min-width:0;overflow:visible;padding-inline:4px}.climate-card__compact-sliders{display:grid;gap:8px;min-width:0}.climate-card__compact-slider{align-items:center;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);min-width:0}.climate-card__compact-slider-label,.climate-card__compact-slider>strong{color:var(--secondary-text-color);font-size:11px;font-weight:700;white-space:nowrap}.climate-card__compact-sliders--single :is(.climate-card__compact-slider-label,.climate-card__compact-slider>strong){display:none}.climate-card__compact-sliders--range .climate-card__compact-slider{grid-template-columns:auto minmax(80px,1fr) auto}.climate-card__compact-slider>strong{color:var(--primary-text-color);min-width:42px;text-align:right}.climate-card__compact-slider-shell{align-items:center;background:transparent;border:0;border-radius:999px;box-shadow:none;display:flex;height:44px;min-width:0;overflow:visible;padding:0;position:relative}.climate-card__compact-slider-track{background:color-mix(in srgb,var(--primary-text-color) 9%,transparent);border-radius:999px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.14);height:28px;inset:50% 0 auto;overflow:hidden;pointer-events:none;position:absolute;transform:translateY(-50%)}.climate-card__compact-slider-thumb{background:linear-gradient(180deg,#ffffff 0%,#f3f5f8 100%);border:0;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.28),0 0 0 1px rgba(0,0,0,0.08);display:block;height:22px;left:calc(14px + ((100% - 28px) * var(--compact-progress, 0)));pointer-events:none;position:absolute;top:50%;transform:translate(-50%,-50%) scale(1);transition:left 220ms cubic-bezier(0.22,1,0.36,1),transform 180ms cubic-bezier(0.22,1,0.36,1),box-shadow 180ms ease;width:22px;z-index:2}.climate-card__compact-slider-shell:active .climate-card__compact-slider-track::before{transition:none}.climate-card__compact-slider-shell:active .climate-card__compact-slider-thumb{transition:transform 140ms cubic-bezier(0.22,1,0.36,1),box-shadow 140ms ease}.climate-card__compact-slider-shell:hover .climate-card__compact-slider-thumb,.climate-card__compact-slider-shell:active .climate-card__compact-slider-thumb{box-shadow:0 4px 12px rgba(0,0,0,0.32),0 0 0 2px rgba(255,255,255,0.22);transform:translate(-50%,-50%) scale(1.1)}";
 
   // src/cards/climate/climate-static-1.css
-  var climate_static_1_default = '.climate-schedule-expanded{--climate-schedule-accent: var(--primary-color);inset:0;opacity:0;pointer-events:none;position:fixed;transition:opacity 220ms cubic-bezier(0.16,0.84,0.22,1);z-index:120}.climate-schedule-expanded.is-open{opacity:1;pointer-events:auto}.climate-schedule-expanded__backdrop{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);background:rgba(0,0,0,0.32);inset:0;position:absolute}.climate-schedule-expanded__panel{background:linear-gradient(180deg,color-mix(in srgb,var(--climate-schedule-accent) 18%,rgba(255,255,255,0.08)),rgba(255,255,255,0.02)),color-mix(in srgb,var(--ha-card-background, var(--card-background-color)) 94%,rgba(255,255,255,0.02));border:1px solid color-mix(in srgb,var(--climate-schedule-accent) 34%,color-mix(in srgb,var(--primary-text-color) 9%,transparent));border-radius:16px;box-shadow:0 16px 34px rgba(0,0,0,0.28);color:var(--primary-text-color);display:grid;gap:12px;isolation:isolate;left:50%;max-height:min(92vh,920px);max-height:min(92dvh,920px);max-width:min(calc(100vw - 24px),920px);overflow:hidden;padding:14px;position:absolute;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 24px),920px);z-index:1}.climate-schedule-expanded__toolbar{align-items:flex-start;display:flex;gap:10px;justify-content:space-between}.climate-schedule-expanded__toolbar-copy{display:grid;flex:1 1 auto;gap:4px;min-width:0}.climate-schedule-expanded__title{font-size:16px;font-weight:800;letter-spacing:-0.02em}.climate-schedule-expanded__hint{color:var(--secondary-text-color);font-size:12px;line-height:1.45}.climate-schedule-expanded__close{align-items:center;appearance:none;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:999px;color:var(--secondary-text-color);cursor:pointer;display:inline-flex;flex:0 0 auto;height:32px;justify-content:center;margin:0;padding:0;width:32px}.climate-schedule-expanded__close ha-icon{--mdc-icon-size: 18px}.climate-schedule-expanded__error{align-items:flex-start;background:color-mix(in srgb,var(--error-color, #db4437) 12%,transparent);border:1px solid color-mix(in srgb,var(--error-color, #db4437) 35%,transparent);border-radius:10px;color:var(--error-color, #db4437);display:flex;font-size:12px;gap:8px;line-height:1.4;padding:8px 10px}.climate-schedule-expanded__error ha-icon{--mdc-icon-size: 16px;flex:0 0 auto;margin-top:1px}.climate-schedule-expanded__enabled{align-items:center;cursor:pointer;display:inline-flex;gap:10px;min-height:34px}.climate-schedule-expanded__enabled input{block-size:1px;inline-size:1px;margin:0;opacity:0;pointer-events:none;position:absolute}.climate-schedule-expanded__enabled-switch{background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 12%,transparent);border-radius:999px;display:inline-flex;height:22px;position:relative;width:40px}.climate-schedule-expanded__enabled-switch::before{background:rgba(255,255,255,0.92);border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.24);content:"";height:18px;left:1px;position:absolute;top:1px;transition:transform 160ms ease;width:18px}.climate-schedule-expanded__enabled input:checked+.climate-schedule-expanded__enabled-switch{background:var(--primary-color);border-color:var(--primary-color)}.climate-schedule-expanded__enabled input:checked+.climate-schedule-expanded__enabled-switch::before{transform:translateX(18px)}.climate-schedule-agenda{display:grid;gap:12px;max-height:min(58vh,560px);overflow:auto;overscroll-behavior:contain;padding-right:2px;touch-action:pan-y;-webkit-overflow-scrolling:touch}.climate-schedule-agenda__row{display:grid;gap:8px}.climate-schedule-agenda__row-head{align-items:center;display:grid;gap:8px;grid-template-columns:minmax(72px,92px) minmax(0,1fr)}.climate-schedule-agenda__day-label{font-size:13px;font-weight:800;text-transform:capitalize}.climate-schedule-agenda__day-add{align-items:center;appearance:none;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:999px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;height:30px;justify-content:center;justify-self:end;margin:0;padding:0;width:30px}.climate-schedule-agenda__day-add ha-icon{--mdc-icon-size: 18px}.climate-schedule-agenda__timeline-wrap{display:grid;gap:4px;grid-column:1 / -1}.climate-schedule-agenda__track{background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:12px;height:56px;overflow:hidden;position:relative;touch-action:none;user-select:none}.climate-schedule-agenda__track-grid{display:grid;grid-template-columns:repeat(4,1fr);height:100%;inset:0;pointer-events:none;position:absolute;z-index:0}.climate-schedule-agenda__track-grid span{border-right:1px dashed color-mix(in srgb,var(--primary-text-color) 10%,transparent)}.climate-schedule-agenda__track-grid span:last-child{border-right:0}.climate-schedule-agenda__blocks{height:100%;inset:0;position:absolute;z-index:1}.climate-schedule-agenda__track-empty{color:var(--secondary-text-color);font-size:11px;font-weight:600;left:50%;position:absolute;top:50%;transform:translate(-50%,-50%);white-space:nowrap}.climate-schedule-agenda__axis{color:var(--secondary-text-color);display:grid;font-size:10px;font-weight:700;grid-template-columns:repeat(5,1fr);letter-spacing:0.02em;text-align:center}.climate-schedule-agenda__block{align-items:stretch;background:color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 78%,transparent);border:1px solid color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 42%,transparent);border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.2);cursor:pointer;display:grid;grid-template-columns:8px minmax(0,1fr) 8px;height:calc(100% - 8px);left:var(--block-left, 0%);min-width:44px;overflow:hidden;position:absolute;top:4px;touch-action:none;width:var(--block-width, 20%);z-index:1}.climate-schedule-agenda__block.is-selected{border-color:color-mix(in srgb,var(--primary-text-color) 28%,var(--schedule-accent, var(--climate-schedule-accent)));box-shadow:0 0 0 2px color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 35%,transparent),inset 0 1px 0 rgba(255,255,255,0.24);z-index:2}.climate-schedule-agenda__block:active{cursor:grabbing}.climate-schedule-agenda__block-grip{cursor:ew-resize;display:block;flex:0 0 10px;min-height:100%;touch-action:none;z-index:2}.climate-schedule-agenda__block-body{align-items:center;display:flex;flex-direction:column;gap:1px;justify-content:center;min-width:0;overflow:hidden;padding:0 2px;pointer-events:none}.climate-schedule-agenda__block-time{font-size:9px;font-weight:800;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.climate-schedule-agenda__block-temp{font-size:10px;font-weight:700;line-height:1.1;opacity:0.92}.climate-schedule-agenda__editor{display:none;gap:8px;grid-column:1 / -1;grid-template-columns:repeat(2,minmax(0,1fr)) auto}.climate-schedule-agenda__editor.is-visible{display:grid}.climate-schedule-agenda__editor-field{display:grid;gap:4px;min-width:0}.climate-schedule-agenda__editor-field--temp{grid-column:1 / -1}.climate-schedule-agenda__editor-field>span{color:var(--secondary-text-color);font-size:10px;font-weight:700}.climate-schedule-agenda__editor-field input{appearance:none;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:10px;color:var(--primary-text-color);font:inherit;font-size:12px;font-weight:700;min-height:36px;padding:6px 8px;width:100%}.climate-schedule-agenda__editor-remove{align-items:center;appearance:none;align-self:end;background:color-mix(in srgb,var(--error-color, #db4437) 10%,transparent);border:1px solid color-mix(in srgb,var(--error-color, #db4437) 28%,transparent);border-radius:999px;color:var(--error-color, #db4437);cursor:pointer;display:inline-flex;height:36px;justify-content:center;margin:0;padding:0;width:36px}.climate-schedule-agenda__editor-remove ha-icon{--mdc-icon-size: 18px}.climate-schedule-expanded__actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.climate-schedule-expanded__btn{appearance:none;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:999px;color:var(--primary-text-color);cursor:pointer;font:inherit;font-size:12px;font-weight:700;min-height:36px;padding:0 14px}.climate-schedule-expanded__btn:disabled{cursor:default;opacity:0.5}.climate-schedule-expanded__btn--primary{background:color-mix(in srgb,var(--climate-schedule-accent) 22%,transparent);border-color:color-mix(in srgb,var(--climate-schedule-accent) 38%,var(--divider-color))}@media(max-width:640px){.climate-schedule-expanded__panel{border-radius:14px;max-height:94vh;max-height:94dvh;max-width:min(calc(100vw - 16px),920px);left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 16px),920px)}.climate-schedule-agenda__row-head{grid-template-columns:minmax(64px,80px) minmax(0,1fr)}}';
+  var climate_static_1_default = '.climate-schedule-expanded{--climate-schedule-accent: var(--primary-color);inset:0;opacity:0;pointer-events:none;position:fixed;transition:opacity 240ms cubic-bezier(0.22,1,0.36,1);z-index:120}.climate-schedule-expanded.is-open{opacity:1;pointer-events:auto}.climate-schedule-expanded__backdrop{-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15);background:rgba(8,10,16,0.54);inset:0;position:absolute}.climate-schedule-expanded__panel{background:radial-gradient(circle at 12% 6%,color-mix(in srgb,var(--climate-schedule-accent) 18%,transparent) 0%,transparent 46%),var(--ha-card-background, var(--card-background-color, #1d212b));border:0;border-radius:30px;box-shadow:0 32px 80px rgba(0,0,0,0.42),inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 9%,transparent);color:var(--primary-text-color);display:grid;gap:14px;grid-template-rows:auto auto minmax(0,1fr) auto;isolation:isolate;left:50%;max-height:min(90vh,920px);max-height:min(90dvh,920px);max-width:min(calc(100vw - 24px),920px);overflow:hidden;padding:22px;position:absolute;top:50%;transform:translate(-50%,calc(-50% + 14px)) scale(0.968);transition:transform 320ms cubic-bezier(0.22,1,0.36,1);width:min(calc(100vw - 24px),920px);z-index:1}.climate-schedule-expanded.is-open .climate-schedule-expanded__panel{transform:translate(-50%,-50%) scale(1)}.climate-schedule-expanded__toolbar{align-items:center;display:flex;gap:12px;justify-content:space-between}.climate-schedule-expanded__toolbar-lead{align-items:center;display:flex;flex:1 1 auto;gap:12px;min-width:0}.climate-schedule-expanded__toolbar-icon{align-items:center;background:color-mix(in srgb,var(--climate-schedule-accent) 20%,color-mix(in srgb,var(--primary-text-color) 6%,transparent));border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 10%,transparent);color:var(--climate-schedule-accent);display:inline-flex;flex:0 0 auto;height:42px;justify-content:center;width:42px}.climate-schedule-expanded__toolbar-icon ha-icon{--mdc-icon-size: 21px}.climate-schedule-expanded__toolbar-copy{display:grid;flex:1 1 auto;gap:3px;min-width:0}.climate-schedule-expanded__title{font-size:18px;font-weight:800;letter-spacing:-0.025em;line-height:1.15}.climate-schedule-expanded__hint{color:var(--secondary-text-color);font-size:12px;line-height:1.4}.climate-schedule-expanded__close{align-items:center;appearance:none;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);color:var(--primary-text-color);cursor:pointer;display:inline-flex;flex:0 0 auto;height:36px;justify-content:center;margin:0;padding:0;transition:background 150ms ease;width:36px}.climate-schedule-expanded__close:hover{background:color-mix(in srgb,var(--primary-text-color) 14%,transparent)}.climate-schedule-expanded__close ha-icon{--mdc-icon-size: 18px}.climate-schedule-expanded__error{align-items:flex-start;background:color-mix(in srgb,var(--error-color, #db4437) 12%,transparent);border:1px solid color-mix(in srgb,var(--error-color, #db4437) 35%,transparent);border-radius:10px;color:var(--error-color, #db4437);display:flex;font-size:12px;gap:8px;line-height:1.4;padding:8px 10px}.climate-schedule-expanded__error ha-icon{--mdc-icon-size: 16px;flex:0 0 auto;margin-top:1px}.climate-schedule-expanded__enabled{align-items:center;background:color-mix(in srgb,var(--primary-text-color) 4.5%,transparent);border-radius:18px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 5%,transparent);cursor:pointer;display:flex;gap:12px;justify-content:space-between;min-height:46px;padding:10px 16px;width:100%}.climate-schedule-expanded__enabled-label{font-size:13.5px;font-weight:700;letter-spacing:-0.01em}.climate-schedule-expanded__enabled input{block-size:1px;inline-size:1px;margin:0;opacity:0;pointer-events:none;position:absolute}.climate-schedule-expanded__enabled-switch{background:color-mix(in srgb,var(--primary-text-color) 12%,transparent);border:0;border-radius:999px;display:inline-flex;flex:0 0 auto;height:24px;position:relative;transition:background 160ms ease;width:44px}.climate-schedule-expanded__enabled-switch::before{background:#ffffff;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.26);content:"";height:18px;left:3px;position:absolute;top:3px;transition:transform 160ms cubic-bezier(0.22,1,0.36,1);width:18px}.climate-schedule-expanded__enabled input:checked+.climate-schedule-expanded__enabled-switch{background:var(--climate-schedule-accent)}.climate-schedule-expanded__enabled input:checked+.climate-schedule-expanded__enabled-switch::before{transform:translateX(20px)}.climate-schedule-agenda{display:grid;gap:10px;max-height:min(54vh,520px);overflow:auto;overscroll-behavior:contain;padding:2px 2px 6px 0;touch-action:pan-y;-webkit-overflow-scrolling:touch}.climate-schedule-agenda__row{background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);border-radius:20px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 5%,transparent);display:grid;gap:8px;padding:12px 14px}.climate-schedule-agenda__row-head{align-items:center;display:grid;gap:8px;grid-template-columns:minmax(84px,110px) minmax(0,1fr)}.climate-schedule-agenda__day-label{font-size:13.5px;font-weight:800;letter-spacing:-0.01em;text-transform:capitalize}.climate-schedule-agenda__day-add{align-items:center;appearance:none;background:color-mix(in srgb,var(--climate-schedule-accent) 16%,color-mix(in srgb,var(--primary-text-color) 5%,transparent));border:0;border-radius:999px;color:var(--climate-schedule-accent);cursor:pointer;display:inline-flex;height:30px;justify-content:center;justify-self:end;margin:0;padding:0;transition:background 150ms ease,transform 150ms ease;width:30px}.climate-schedule-agenda__day-add:hover{background:color-mix(in srgb,var(--climate-schedule-accent) 26%,color-mix(in srgb,var(--primary-text-color) 6%,transparent))}.climate-schedule-agenda__day-add ha-icon{--mdc-icon-size: 18px}.climate-schedule-agenda__timeline-wrap{display:grid;gap:4px;grid-column:1 / -1}.climate-schedule-agenda__track{background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);border:0;border-radius:16px;height:56px;overflow:hidden;position:relative;touch-action:none;user-select:none}.climate-schedule-agenda__track-grid{display:grid;grid-template-columns:repeat(4,1fr);height:100%;inset:0;pointer-events:none;position:absolute;z-index:0}.climate-schedule-agenda__track-grid span{border-right:1px dashed color-mix(in srgb,var(--primary-text-color) 10%,transparent)}.climate-schedule-agenda__track-grid span:last-child{border-right:0}.climate-schedule-agenda__blocks{height:100%;inset:0;position:absolute;z-index:1}.climate-schedule-agenda__track-empty{color:var(--secondary-text-color);font-size:11px;font-weight:600;left:50%;position:absolute;top:50%;transform:translate(-50%,-50%);white-space:nowrap}.climate-schedule-agenda__axis{color:var(--secondary-text-color);display:grid;font-size:10px;font-weight:700;grid-template-columns:repeat(5,1fr);letter-spacing:0.02em;text-align:center}.climate-schedule-agenda__block{align-items:stretch;background:linear-gradient(135deg,color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 92%,#ffffff) 0%,color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 88%,#b85d14) 100%);border:0;border-radius:12px;box-shadow:0 4px 12px color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 28%,transparent),inset 0 1px 0 rgba(255,255,255,0.28);color:#ffffff;cursor:pointer;display:grid;grid-template-columns:8px minmax(0,1fr) 8px;height:calc(100% - 8px);left:var(--block-left, 0%);min-width:46px;overflow:hidden;position:absolute;text-shadow:0 1px 2px rgba(0,0,0,0.22);top:4px;touch-action:none;width:var(--block-width, 20%);z-index:1}.climate-schedule-agenda__block.is-selected{box-shadow:0 0 0 2px color-mix(in srgb,var(--primary-text-color) 42%,var(--schedule-accent, var(--climate-schedule-accent))),0 6px 16px color-mix(in srgb,var(--schedule-accent, var(--climate-schedule-accent)) 36%,transparent),inset 0 1px 0 rgba(255,255,255,0.34);z-index:2}.climate-schedule-agenda__block:active{cursor:grabbing}.climate-schedule-agenda__block-grip{cursor:ew-resize;display:block;flex:0 0 10px;min-height:100%;touch-action:none;z-index:2}.climate-schedule-agenda__block-body{align-items:center;display:flex;flex-direction:column;gap:1px;justify-content:center;min-width:0;overflow:hidden;padding:0 2px;pointer-events:none}.climate-schedule-agenda__block-time{font-size:10px;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.15;max-width:100%;opacity:0.92;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.climate-schedule-agenda__block-temp{font-size:11.5px;font-variant-numeric:tabular-nums;font-weight:800;line-height:1.15}.climate-schedule-agenda__editor{display:none;gap:8px;grid-column:1 / -1;grid-template-columns:repeat(2,minmax(0,1fr)) auto}.climate-schedule-agenda__editor.is-visible{display:grid}.climate-schedule-agenda__editor-field{display:grid;gap:4px;min-width:0}.climate-schedule-agenda__editor-field--temp{grid-column:1 / -1}.climate-schedule-agenda__editor-field>span{color:var(--secondary-text-color);font-size:10px;font-weight:700}.climate-schedule-agenda__editor-field input{appearance:none;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);border:0;border-radius:12px;color:var(--primary-text-color);font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;font-weight:700;min-height:38px;padding:6px 10px;width:100%}.climate-schedule-agenda__editor-remove{align-items:center;appearance:none;align-self:end;background:color-mix(in srgb,var(--error-color, #db4437) 14%,transparent);border:0;border-radius:999px;color:var(--error-color, #db4437);cursor:pointer;display:inline-flex;height:38px;justify-content:center;margin:0;padding:0;width:38px}.climate-schedule-agenda__editor-remove ha-icon{--mdc-icon-size: 18px}.climate-schedule-expanded__actions{border-top:1px solid color-mix(in srgb,var(--primary-text-color) 6%,transparent);display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding-top:12px}.climate-schedule-expanded__btn{appearance:none;background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:0;border-radius:999px;color:var(--primary-text-color);cursor:pointer;font:inherit;font-size:13px;font-weight:700;min-height:40px;padding:0 18px;transition:background 150ms ease,transform 150ms ease,box-shadow 150ms ease}.climate-schedule-expanded__btn:hover:not(:disabled){background:color-mix(in srgb,var(--primary-text-color) 13%,transparent)}.climate-schedule-expanded__btn:disabled{cursor:default;opacity:0.5}.climate-schedule-expanded__btn--primary{background:var(--climate-schedule-accent);box-shadow:0 8px 20px color-mix(in srgb,var(--climate-schedule-accent) 34%,transparent);color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.16)}.climate-schedule-expanded__btn--primary:hover:not(:disabled){background:color-mix(in srgb,var(--climate-schedule-accent) 88%,#ffffff)}@media(max-width:640px){.climate-schedule-expanded__panel{border-radius:14px;max-height:94vh;max-height:94dvh;max-width:min(calc(100vw - 16px),920px);left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 16px),920px)}.climate-schedule-agenda__row-head{grid-template-columns:minmax(64px,80px) minmax(0,1fr)}}';
 
   // src/cards/climate/climate-static-0.css
-  var climate_static_0_default = "@keyframes climate-card-button-bounce{0%{transform:scale(1)}45%{transform:scale(1.1)}72%{transform:scale(1.03)}100%{transform:scale(1)}}@keyframes climate-card-fade-up{0%{opacity:0;transform:translateY(14px) scale(0.965)}100%{opacity:1;transform:translateY(0) scale(1)}}@keyframes climate-card-dial-bloom{0%{opacity:0;transform:translateZ(0) scale(0.95);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 2%,transparent),0 10px 24px rgba(0,0,0,0.08)}55%{opacity:1;transform:translateZ(0) scale(1.015);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 6%,transparent),0 22px 42px rgba(0,0,0,0.16)}100%{opacity:1;transform:translateZ(0) scale(1);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 5%,transparent),0 18px 38px rgba(0,0,0,0.16)}}@keyframes climate-card-dial-center-bloom{0%{opacity:0;transform:scale(0.96)}100%{opacity:1;transform:scale(1)}}@keyframes climate-card-dial-thumb-pop{0%{transform:translate(-50%,-50%) scale(1)}48%{transform:translate(-50%,-50%) scale(1.24)}72%{transform:translate(-50%,-50%) scale(1.09)}100%{transform:translate(-50%,-50%) scale(1.15)}}";
+  var climate_static_0_default = "@keyframes climate-card-button-bounce{0%{transform:scale(1)}36%{transform:scale(0.935)}72%{transform:scale(1.022)}100%{transform:scale(1)}}@keyframes climate-card-fade-up{0%{opacity:0;transform:translate3d(0,7px,0) scale(0.988)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}@keyframes climate-card-dial-bloom{0%{opacity:0;transform:translateZ(0) scale(0.968);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 3%,transparent),0 12px 26px rgba(0,0,0,0.10)}64%{opacity:1;transform:translateZ(0) scale(1.006);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 6%,transparent),0 20px 40px rgba(0,0,0,0.16)}100%{opacity:1;transform:translateZ(0) scale(1);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 5%,transparent),0 18px 38px rgba(0,0,0,0.16)}}@keyframes climate-card-dial-center-bloom{0%{opacity:0;transform:scale(0.975)}100%{opacity:1;transform:scale(1)}}@keyframes climate-card-dial-thumb-pop{0%{transform:translate(-50%,-50%) scale(1)}48%{transform:translate(-50%,-50%) scale(1.16)}76%{transform:translate(-50%,-50%) scale(1.1)}100%{transform:translate(-50%,-50%) scale(1.12)}}";
 
   // src/shared/static-color-cache.ts
   var STATIC_COLOR_CACHE_LIMIT = 256;
@@ -1183,7 +1183,7 @@ ${weekdayYaml}
     if (n === 0) {
       return [];
     }
-    if (n < 3) {
+    if (n <= 3) {
       return [fragments];
     }
     if (n === 5 || n === 6) {
@@ -1211,18 +1211,18 @@ ${weekdayYaml}
   function getClimateDialCenterInsetCss(modeDialButtonCount, tightLayout, compactLayout) {
     const pick = (tightStr, compactStr, regularStr) => tightLayout ? tightStr : compactLayout ? compactStr : regularStr;
     if (modeDialButtonCount === 5 || modeDialButtonCount === 6) {
-      return pick("22% 12.5% 16.5% 12.5%", "23% 14% 17% 14%", "24% 14% 17.5% 14%");
+      return pick("19% 15.5% 19.5% 15.5%", "19.5% 16% 20% 16%", "20% 16% 20.5% 16%");
     }
     if (modeDialButtonCount >= 7) {
-      return pick("24% 12% 12% 12%", "25% 13.5% 13% 13.5%", "26% 14% 13.5% 14%");
+      return pick("18.5% 15% 16.5% 15%", "19% 15.5% 17% 15.5%", "19.5% 15.5% 17.5% 15.5%");
     }
     if (modeDialButtonCount === 4) {
-      return pick("24% 13.5% 15.5% 13.5%", "25% 15% 16.5% 15%", "26% 14.5% 17% 14.5%");
+      return pick("19.5% 16.5% 20% 16.5%", "20% 16.5% 20.5% 16.5%", "20% 17% 21% 17%");
     }
     if (modeDialButtonCount === 3) {
-      return pick("24% 14% 16% 14%", "25% 15% 17% 15%", "26% 15% 17.5% 15%");
+      return pick("20% 17% 21.5% 17%", "20% 17.5% 22% 17.5%", "20% 17.5% 22.5% 17.5%");
     }
-    return pick("22% 14% 16% 14%", "22% 15.5% 17% 15.5%", "21% 15% 18% 15%");
+    return pick("20% 16% 20% 16%", "20% 16.5% 20.5% 16.5%", "20% 16.5% 21% 16.5%");
   }
   function getDialValueFromPoint(dial, clientX, clientY, range, step, fallbackValue = null, geometry = null) {
     const rect = geometry || dial.getBoundingClientRect();
@@ -1608,6 +1608,7 @@ ${weekdayYaml}
       setConfig(config) {
         this._resetContext();
         const prevEntity = this._config?.entity;
+        this._explicitShowCurrentTempChip = isObject(config) && config.show_current_temperature_chip === true;
         this._config = normalizeConfig(config || {});
         window.NodaliaUtils?.applyDefaultConfigNameFromEntity?.(this._config, this._hass);
         if (prevEntity && prevEntity !== this._config.entity) {
@@ -4820,9 +4821,14 @@ ${weekdayYaml}
           aria-label="${escapeHtml(title)}"
         >
           <div class="climate-schedule-expanded__toolbar">
-            <div class="climate-schedule-expanded__toolbar-copy">
-              <div class="climate-schedule-expanded__title">${escapeHtml(title)}</div>
-              <div class="climate-schedule-expanded__hint">${escapeHtml(hint)}</div>
+            <div class="climate-schedule-expanded__toolbar-lead">
+              <span class="climate-schedule-expanded__toolbar-icon" aria-hidden="true">
+                <ha-icon icon="mdi:calendar-clock"></ha-icon>
+              </span>
+              <div class="climate-schedule-expanded__toolbar-copy">
+                <div class="climate-schedule-expanded__title">${escapeHtml(title)}</div>
+                <div class="climate-schedule-expanded__hint">${escapeHtml(hint)}</div>
+              </div>
             </div>
             <button
               type="button"
@@ -4836,13 +4842,13 @@ ${weekdayYaml}
           </div>
           ${this._renderScheduleComposerErrorHtml()}
           <label class="climate-schedule-expanded__enabled">
+            <span class="climate-schedule-expanded__enabled-label">${escapeHtml(enabledLabel)}</span>
             <input
               type="checkbox"
               ${schedule.enabled ? "checked" : ""}
               data-climate-schedule-field="enabled"
             />
             <span class="climate-schedule-expanded__enabled-switch" aria-hidden="true"></span>
-            <span>${escapeHtml(enabledLabel)}</span>
           </label>
           <div class="climate-schedule-agenda">
             ${agendaRows}
@@ -5055,11 +5061,11 @@ ${weekdayYaml}
           Math.min(parseSizeToPixels(styles.step_control.size, 50), tightLayout ? 42 : compactLayout ? 46 : 50)
         );
         const modeControlSize = Math.max(
-          32,
-          Math.min(parseSizeToPixels(styles.control.size, 42) - 4, tightLayout ? 34 : compactLayout ? 36 : 38)
+          26,
+          Math.min(parseSizeToPixels(styles.control.size, 42) - 10, tightLayout ? 28 : compactLayout ? 29 : 30)
         );
-        const modeControlRenderPx = modeDialButtonCount >= 8 ? Math.max(24, Math.round(modeControlSize - 9)) : modeDialButtonCount >= 5 ? Math.max(28, Math.round(modeControlSize - 6)) : modeControlSize;
-        const modeDialButtonGap = modeDialButtonCount >= 8 ? "3px" : modeDialButtonCount >= 7 ? "4px" : modeDialButtonCount >= 5 ? tightLayout ? "4px" : "5px" : tightLayout ? "8px" : "10px";
+        const modeControlRenderPx = modeDialButtonCount >= 8 ? Math.max(22, Math.round(modeControlSize - 7)) : modeDialButtonCount >= 5 ? Math.max(25, Math.round(modeControlSize - 4)) : modeControlSize;
+        const modeDialButtonGap = modeDialButtonCount >= 8 ? "3px" : modeDialButtonCount >= 7 ? "4px" : modeDialButtonCount >= 5 ? tightLayout ? "4px" : "5px" : tightLayout ? "5px" : "6px";
         const interBlockGapPx = showStepControls ? tightLayout ? 16 : compactLayout ? 18 : 20 : tightLayout ? 10 : compactLayout ? 12 : 14;
         const showScheduleButton = config.show_schedule_button !== false;
         const showEngineOverride = this._engineOverride?.available === true && showScheduleButton;
@@ -5079,12 +5085,12 @@ ${weekdayYaml}
             cardPaddingY * 2 + effectiveIconSizePx + dialSizePx + overrideBlockPx + (showStepControls ? stepControlSize : 0) + interBlockGapPx
           )
         );
-        const dialCenterGridGap = modeDialButtonCount >= 5 ? tightLayout ? "6px" : compactLayout ? "7px" : "8px" : modeDialButtonCount >= 3 ? tightLayout ? "8px" : compactLayout ? "9px" : "11px" : tightLayout ? "10px" : compactLayout ? "12px" : "15px";
+        const dialCenterGridGap = modeDialButtonCount >= 5 ? tightLayout ? "5px" : compactLayout ? "6px" : "6px" : modeDialButtonCount >= 3 ? tightLayout ? "6px" : compactLayout ? "7px" : "8px" : tightLayout ? "8px" : compactLayout ? "10px" : "12px";
         const dialCenterInsetCss = getClimateDialCenterInsetCss(modeDialButtonCount, tightLayout, compactLayout);
-        const dialCenterAlignContent = modeDialButtonCount >= 3 ? "start" : "center";
-        const stackedModeControlsGap = modeDialButtonCount >= 5 ? tightLayout ? "6px" : compactLayout ? "6px" : "7px" : tightLayout ? "7px" : "9px";
-        const targetUnitTopEm = modeDialButtonCount >= 3 ? "0.44em" : "0.14em";
-        const targetBlockPaddingTop = modeDialButtonCount >= 3 ? "0.12em" : "0";
+        const dialCenterAlignContent = modeDialButtonCount >= 5 ? "start" : "center";
+        const stackedModeControlsGap = modeDialButtonCount >= 5 ? tightLayout ? "5px" : compactLayout ? "5px" : "6px" : tightLayout ? "6px" : "7px";
+        const targetUnitTopEm = "0.18em";
+        const targetBlockPaddingTop = "0";
         const tempSpan = Math.max(temperatureRange.max - temperatureRange.min, temperatureStep);
         const chips = [];
         let ratio;
@@ -5167,7 +5173,8 @@ ${weekdayYaml}
         if (config.show_state_chip !== false) {
           chips.push(`<div class="climate-card__chip climate-card__chip--state">${escapeHtml(this._getStateLabel(state))}</div>`);
         }
-        if (config.show_current_temperature_chip !== false && currentTemperature !== null) {
+        const currentTempShownInDial = !isCompactCardLayout && !isRangeMode && !noSetpointDial && mainTemperaturePref !== "current";
+        if (config.show_current_temperature_chip !== false && currentTemperature !== null && (!currentTempShownInDial || this._explicitShowCurrentTempChip)) {
           chips.push(`<div class="climate-card__chip">${escapeHtml(formatTemperature(currentTemperature, temperatureStep, true, hass))}</div>`);
         }
         if (config.show_humidity_chip !== false && currentHumidity !== null) {
@@ -5187,16 +5194,13 @@ ${weekdayYaml}
         const dialAriaLabel = window.NodaliaI18n?.translateClimateDialAria != null ? window.NodaliaI18n.translateClimateDialAria(hass, i18nLang, dialAriaLabelVariant) : dialAriaFallback;
         const ariaDialSemanticValue = climateFinite(targetFin) ? targetFin : dialPrimaryReadoutValue;
         const ariaDialValue = !isRangeMode && !noSetpointDial && climateFinite(ariaDialSemanticValue) ? ariaDialSemanticValue : null;
-        const cardBackground = isOff ? styles.card.background : `
-        linear-gradient(135deg, color-mix(in srgb, ${accentColor} 22%, transparent) 0%, color-mix(in srgb, ${accentColor} 12%, transparent) 56%, transparent 100%), ${styles.card.background}
+        const climateBaseBg = styles.card.background === "var(--ha-card-background)" ? "var(--ha-card-background, var(--card-background-color, #1c1e26))" : styles.card.background;
+        const cardBackground = isOff ? climateBaseBg : `
+        linear-gradient(135deg, color-mix(in srgb, ${accentColor} 22%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 50%, transparent 100%), ${climateBaseBg}
       `.trim();
-        const cardBorder = isOff ? styles.card.border : `1px solid color-mix(in srgb, ${accentColor} 34%, var(--divider-color))`;
-        const cardShadow = isOff ? styles.card.box_shadow : `${styles.card.box_shadow}, 0 18px 36px color-mix(in srgb, ${accentColor} 14%, rgba(0, 0, 0, 0.16))`;
-        const dialSurfaceBackground = `
-      radial-gradient(circle at 24% 18%, color-mix(in srgb, ${accentColor} 20%, transparent), transparent 30%),
-      linear-gradient(180deg, color-mix(in srgb, ${accentColor} 14%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 42%),
-      linear-gradient(135deg, color-mix(in srgb, ${accentColor} 16%, ${styles.dial.background}) 0%, color-mix(in srgb, ${accentColor} 8%, ${styles.dial.background}) 60%, ${styles.dial.background} 100%)
-    `.trim();
+        const cardBorder = styles.card.border;
+        const cardShadow = isOff ? styles.card.box_shadow : `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
+        const dialSurfaceBackground = styles.dial.background !== DEFAULT_CONFIG.styles.dial.background ? styles.dial.background : `radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--primary-text-color) 4%, transparent), transparent 72%)`;
         const dialTrackColor = `color-mix(in srgb, ${styles.dial.track_color} 52%, var(--primary-text-color) 48%)`;
         const dialHeatStroke = String(styles.dial.heat_color || "#f59f42").trim();
         const dialCoolStroke = String(styles.dial.cool_color || "#71c0ff").trim();
@@ -5213,7 +5217,7 @@ ${weekdayYaml}
           hass
         });
         const engineOverrideMarkup = this._renderEngineOverrideHtml();
-        const dialControlsStacked = modeDialButtonCount >= 3;
+        const dialControlsStacked = modeDialButtonCount >= 4;
         const dialModeButtonFragments = [];
         if (!isOff) {
           dialModeButtonFragments.push(`
@@ -5270,6 +5274,7 @@ ${weekdayYaml}
           <span class="climate-card__compact-slider-shell">
             <span class="climate-card__compact-slider-track" aria-hidden="true"></span>
             <input type="range" min="${temperatureRange.min}" max="${temperatureRange.max}" step="${temperatureStep}" value="${value}" data-climate-compact-field="${escapeHtml(field)}" aria-label="${escapeHtml(label)}" />
+            <span class="climate-card__compact-slider-thumb" aria-hidden="true"></span>
           </span>
           <strong data-climate-compact-value>${escapeHtml(formatTemperature(value, temperatureStep, true, hass))}</strong>
         </label>`;
@@ -5325,16 +5330,17 @@ ${weekdayYaml}
         }
 
         ha-card {
+          display: block;
           height: auto;
           min-height: ${climateCardMinHeightPx}px;
           overflow: hidden;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .climate-card {
           background: ${isCompactCardLayout ? cardBackground : `radial-gradient(circle at top left, color-mix(in srgb, ${accentColor} 34%, transparent) 0%, transparent 60%),
               radial-gradient(circle at 50% 38%, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 64%),
-              linear-gradient(180deg, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 44%),
+              linear-gradient(180deg, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color, #ffffff) 4%, transparent)) 0%, rgba(255, 255, 255, 0) 44%),
               ${cardBackground}`};
           border: ${cardBorder};
           border-radius: ${isCompactCardLayout ? "var(--nodalia-card-border-radius, 28px)" : styles.card.border_radius};
@@ -5345,11 +5351,11 @@ ${weekdayYaml}
           isolation: isolate;
           overflow: hidden;
           position: relative;
-          transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+          transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .climate-card::before {
-          background: ${isOff ? "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 5%, transparent), rgba(255, 255, 255, 0))" : `linear-gradient(180deg, color-mix(in srgb, ${accentColor} 28%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0))`};
+          background: linear-gradient(180deg, color-mix(in srgb, #ffffff 5.5%, transparent) 0px, transparent 2px);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -5358,9 +5364,10 @@ ${weekdayYaml}
         }
 
         .climate-card::after {
-          background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 28%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 54%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, transparent 68%);
+          background: ${isCompactCardLayout ? `radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 34%, transparent) 0%, color-mix(in srgb, ${accentColor} 14%, transparent) 36%, transparent 66%),
+              radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
+              linear-gradient(145deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 68%)` : `radial-gradient(circle at 16% 14%, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, transparent 52%),
+              radial-gradient(ellipse 80% 65% at 86% 104%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 64%)`};
           content: "";
           inset: 0;
           opacity: ${isOff ? "0" : "1"};
@@ -5396,9 +5403,9 @@ ${weekdayYaml}
           align-items: center;
           appearance: none;
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             ${styles.icon.background};
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: calc(${styles.icon.size} * 0.5);
           box-shadow:
             inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent),
@@ -5420,7 +5427,6 @@ ${weekdayYaml}
             box-shadow 180ms ease,
             color 180ms ease,
             transform 160ms ease;
-          will-change: transform;
           width: ${effectiveIconSize};
         }
 
@@ -5513,13 +5519,14 @@ ${weekdayYaml}
         .climate-card__chip {
           align-items: center;
           backdrop-filter: blur(18px);
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           color: var(--primary-text-color);
           display: inline-flex;
           font-size: ${effectiveChipFontSize};
+          font-variant-numeric: tabular-nums;
           font-weight: 700;
           height: ${effectiveChipHeight};
           max-width: 100%;
@@ -5551,10 +5558,10 @@ ${weekdayYaml}
           background: var(--compact-slider-color, ${accentColor});
           border-radius: inherit;
           content: "";
-          inset: 0;
+          inset: 0 auto 0 0;
           position: absolute;
-          transform: scaleX(var(--compact-progress, 0));
-          transform-origin: left center;
+          transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+          width: calc(28px + ((100% - 28px) * var(--compact-progress, 0)));
         }
         .climate-card__compact-slider input {
           appearance: none;
@@ -5617,14 +5624,12 @@ ${weekdayYaml}
           align-items: center;
           appearance: none;
           backdrop-filter: blur(18px);
-          background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 5%, transparent), transparent 60%),
-            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 10px 24px rgba(0, 0, 0, 0.16);
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent),
+            0 6px 16px rgba(0, 0, 0, 0.12);
           color: ${isOff ? styles.icon.off_color : styles.icon.on_color};
           cursor: pointer;
           display: inline-flex;
@@ -5642,14 +5647,13 @@ ${weekdayYaml}
             color 160ms ease,
             transform 160ms ease;
           width: ${stepControlSize}px;
-          will-change: transform;
         }
 
         .climate-card__schedule-button--dial {
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             ${styles.icon.background};
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           bottom: ${tightLayout ? "2px" : compactLayout ? "4px" : "6px"};
           left: ${tightLayout ? "2px" : compactLayout ? "4px" : "6px"};
           position: absolute;
@@ -5688,7 +5692,7 @@ ${weekdayYaml}
           appearance: none;
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
           border-radius: 999px;
@@ -5851,10 +5855,10 @@ ${weekdayYaml}
           -webkit-backdrop-filter: blur(18px);
           backdrop-filter: blur(18px);
           background: ${dialSurfaceBackground};
-          border: 1px solid color-mix(in srgb, ${accentColor} 10%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+          border: 0;
           border-radius: 50%;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent),
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
             0 18px 38px rgba(0, 0, 0, 0.16);
           box-sizing: border-box;
           cursor: ${supportsTargetTemperature && !isRangeMode ? "grab" : "default"};
@@ -5866,13 +5870,12 @@ ${weekdayYaml}
           transform: translateZ(0) scale(1);
           transform-origin: center;
           transition:
-            background 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            border-color 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            box-shadow 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
+            background 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
           user-select: none;
           -webkit-user-select: none;
-          will-change: transform, box-shadow;
           width: min(var(--climate-dial-size), 100%);
         }
 
@@ -6048,7 +6051,7 @@ ${weekdayYaml}
           transition:
             left var(--climate-card-dial-duration) ease-out,
             top var(--climate-card-dial-duration) ease-out,
-            transform 180ms cubic-bezier(0.22, 0.84, 0.26, 1),
+            transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
             border-color var(--climate-card-dial-duration) ease,
             box-shadow var(--climate-card-dial-duration) ease,
             background var(--climate-card-dial-duration) ease;
@@ -6060,7 +6063,7 @@ ${weekdayYaml}
           -webkit-backdrop-filter: blur(16px);
           backdrop-filter: blur(16px);
           background: radial-gradient(circle, color-mix(in srgb, var(--primary-text-color) 14%, transparent) 0%, color-mix(in srgb, var(--primary-text-color) 8%, transparent) 38%, color-mix(in srgb, var(--primary-text-color) 3%, transparent) 58%, transparent 76%);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 50%;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           content: "";
@@ -6165,8 +6168,8 @@ ${weekdayYaml}
           text-align: center;
           transform: scale(1);
           transition:
-            opacity 220ms cubic-bezier(0.22, 0.84, 0.26, 1),
-            transform 220ms cubic-bezier(0.22, 0.84, 0.26, 1);
+            opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
           z-index: 1;
         }
 
@@ -6222,11 +6225,11 @@ ${weekdayYaml}
         }
 
         .climate-card__divider {
-          background: color-mix(in srgb, var(--primary-text-color) 18%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
           border-radius: 999px;
           height: 1px;
           pointer-events: none;
-          width: clamp(84px, 72%, 148px);
+          width: clamp(56px, 50%, 96px);
         }
 
         .climate-card__dial-meta {
@@ -6299,12 +6302,12 @@ ${weekdayYaml}
           -webkit-tap-highlight-color: transparent;
           align-items: center;
           appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 10px 24px rgba(0, 0, 0, 0.16);
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent),
+            0 6px 16px rgba(0, 0, 0, 0.12);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
@@ -6322,13 +6325,12 @@ ${weekdayYaml}
             transform 160ms ease,
             box-shadow 160ms ease,
             color 160ms ease;
-          will-change: transform;
         }
 
         .climate-card__mode-button {
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 6%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           height: ${modeControlRenderPx}px;
           width: ${modeControlRenderPx}px;
@@ -6362,18 +6364,23 @@ ${weekdayYaml}
         }
 
         .climate-card__steps {
-          display: flex;
+          align-items: center;
+          align-self: center;
+          background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+          border-radius: 999px;
+          display: inline-flex;
           flex: 0 0 auto;
-          gap: ${tightLayout ? "10px" : compactLayout ? "12px" : "14px"};
+          gap: ${tightLayout ? "8px" : compactLayout ? "10px" : "12px"};
           justify-content: center;
+          padding: 5px;
         }
 
         .climate-card__hero--entering {
-          animation: climate-card-fade-up calc(var(--climate-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: climate-card-fade-up calc(var(--climate-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .climate-card__dial-wrap--entering {
-          animation: climate-card-fade-up var(--climate-card-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: climate-card-fade-up var(--climate-card-content-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 40ms;
         }
 
@@ -6382,19 +6389,19 @@ ${weekdayYaml}
         }
 
         .climate-card__dial-wrap--entering .climate-card__dial-center {
-          animation: climate-card-dial-center-bloom calc(var(--climate-card-content-duration) * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: climate-card-dial-center-bloom calc(var(--climate-card-content-duration) * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 70ms;
         }
 
         .climate-card__steps--entering {
-          animation: climate-card-fade-up calc(var(--climate-card-content-duration) * 0.88) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: climate-card-fade-up calc(var(--climate-card-content-duration) * 0.88) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 90ms;
         }
 
         .climate-card__step-button {
           backdrop-filter: blur(18px);
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--primary-text-color) 5%, transparent), transparent 60%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
             color-mix(in srgb, var(--primary-text-color) 4%, transparent);
           color: var(--primary-text-color);
           font-size: calc(${stepControlSize}px * 0.8);
@@ -6557,11 +6564,18 @@ ${weekdayYaml}
   // src/shared/editor-toggle.css
   var editor_toggle_default = ':is(.editor-toggle,.editor-checkbox){align-items:center;column-gap:10px;cursor:pointer;grid-auto-flow:row;grid-template-columns:auto minmax(0,1fr);justify-content:stretch;min-height:40px;padding-top:0;position:relative}:is(.editor-toggle,.editor-checkbox) input{block-size:1px;inline-size:1px;margin:0;opacity:0;pointer-events:none;position:absolute}.editor-toggle__switch{background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 12%,transparent);border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 6%,transparent);display:inline-flex;font-size:0;height:22px;line-height:0;position:relative;transition:background 160ms ease,border-color 160ms ease,box-shadow 160ms ease;width:40px}.editor-toggle__switch::before{background:rgba(255,255,255,0.92);border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.24);content:"";height:18px;left:1px;position:absolute;top:1px;transition:transform 160ms ease;width:18px}.editor-toggle__label{min-width:0}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch{background:var(--primary-color);border-color:var(--primary-color)}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch::before{transform:translateX(18px)}:is(.editor-toggle,.editor-checkbox) input:focus-visible+.editor-toggle__switch{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary-text-color) 14%,transparent),inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent)}';
 
+  // src/shared/editor-surface.css
+  var editor_surface_default = ":host{display:block}*{box-sizing:border-box}.editor{color:var(--primary-text-color);display:grid;gap:14px;overflow-anchor:none;padding:2px 0 8px}.editor-list{display:grid;gap:12px}.editor-grid--stacked,.editor-field--full,.editor-field:has(>.editor-control-host[data-mounted-control]),.editor-field:has(>ha-icon-picker){grid-column:1 / -1}.editor-field ha-icon-picker,.editor-field ha-entity-picker,.editor-field ha-selector,.editor-control-host,.editor-control-host>*,.native-editor-host,.native-editor-host>*{display:block;min-width:0;width:100%}.editor-field__hint,.editor-empty,.empty-note,.editor-empty-note,.empty{color:var(--secondary-text-color);font-size:12px;font-weight:500;line-height:1.45}.editor-section{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--primary-color, #4da3ff) 7%,transparent) 0%,transparent 46%),color-mix(in srgb,var(--primary-text-color) 3.6%,var(--ha-card-background, transparent));border:0;border-radius:22px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent),0 8px 22px rgba(0,0,0,0.08);display:grid;gap:14px;padding:18px;position:relative;transition:background 180ms ease,box-shadow 180ms ease}.editor-section__header{display:grid;gap:4px}.editor-section__header:has(>button),.editor-section[data-editor-accordion]>.editor-section__header{align-items:center;display:flex;gap:12px;justify-content:space-between}.editor-section[data-editor-accordion]>.editor-section__header{cursor:pointer;user-select:none}.editor-section__heading{display:grid;flex:1 1 auto;gap:3px;min-width:0}.editor-section__header-controls{align-items:center;display:inline-flex;flex:0 0 auto;gap:8px}.editor-section[data-editor-accordion].is-collapsed{gap:0;padding:14px 18px}.editor-section[data-editor-accordion].is-collapsed:hover{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--primary-color, #4da3ff) 11%,transparent) 0%,transparent 48%),color-mix(in srgb,var(--primary-text-color) 5.2%,var(--ha-card-background, transparent))}.editor-section[data-editor-accordion].is-collapsed .editor-section__hint{-webkit-box-orient:vertical;-webkit-line-clamp:1;display:-webkit-box;overflow:hidden}.editor-section[data-editor-accordion=auto].is-collapsed>:not(.editor-section__header){display:none!important}.editor-section[data-editor-accordion=auto]:not(.is-collapsed)>:not(.editor-section__header){animation:editor-section-reveal 200ms cubic-bezier(0.22,1,0.36,1)}@keyframes editor-section-reveal{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.editor-section[data-editor-accordion=auto]:not(.is-collapsed)>:not(.editor-section__header){animation:none}}.editor-section__chevron{-webkit-backdrop-filter:blur(14px);align-items:center;appearance:none;backdrop-filter:blur(14px);background:linear-gradient(180deg,color-mix(in srgb,var(--primary-text-color) 4.5%,transparent) 0%,transparent 52%),color-mix(in srgb,var(--primary-text-color) 5.5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 11%,transparent),0 4px 10px rgba(0,0,0,0.10);color:var(--secondary-text-color);cursor:pointer;display:inline-flex;flex:0 0 auto;height:32px;justify-content:center;padding:0;transition:transform 200ms cubic-bezier(0.22,1,0.36,1),background 150ms ease,color 150ms ease;width:32px}.editor-section__chevron:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--primary-text-color) 6.5%,transparent) 0%,transparent 52%),color-mix(in srgb,var(--primary-text-color) 9%,transparent);color:var(--primary-text-color)}.editor-section__chevron svg{display:block;fill:currentColor;height:18px;transition:transform 220ms cubic-bezier(0.22,1,0.36,1);width:18px}.editor-section__chevron[aria-expanded=true]{background:linear-gradient(180deg,rgba(255,255,255,0.08) 0%,transparent 48%),color-mix(in srgb,var(--primary-color, #4da3ff) 20%,transparent);color:var(--primary-text-color)}.editor-section__chevron[aria-expanded=true] svg{transform:rotate(180deg)}.editor-section__title{color:var(--primary-text-color);font-size:14.5px;font-weight:800;letter-spacing:-0.02em;line-height:1.2}.editor-section__hint{color:var(--secondary-text-color);font-size:12px;line-height:1.45;margin-top:2px;opacity:0.9}.editor-grid{align-items:start;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.editor-grid--stacked{grid-template-columns:1fr}.editor-field{display:grid;gap:6px;min-width:0}.editor-field>span{color:var(--secondary-text-color);font-size:11.5px;font-weight:700;letter-spacing:0.01em;line-height:1.25}.editor-field input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.editor-field select,.editor-field textarea{appearance:none;-webkit-appearance:none;background:color-mix(in srgb,var(--primary-text-color) 4.5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 7.5%,transparent);border-radius:14px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.06);color:var(--primary-text-color);font:inherit;font-size:13px;line-height:1.35;min-height:40px;outline:none;padding:9px 13px;transition:border-color 150ms ease,background 150ms ease,box-shadow 150ms ease;width:100%}.editor-field select{background-image:linear-gradient(45deg,transparent 50%,var(--secondary-text-color, currentColor) 50%),linear-gradient(135deg,var(--secondary-text-color, currentColor) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-repeat:no-repeat;background-size:5px 5px,5px 5px;cursor:pointer;height:40px;padding-right:36px}.editor-field input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):hover,.editor-field select:hover,.editor-field textarea:hover{background-color:color-mix(in srgb,var(--primary-text-color) 6.5%,transparent);border-color:color-mix(in srgb,var(--primary-text-color) 13%,transparent)}.editor-field input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):focus,.editor-field select:focus,.editor-field textarea:focus{background-color:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border-color:color-mix(in srgb,var(--primary-color, #4da3ff) 65%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary-color, #4da3ff) 16%,transparent)}.editor-field textarea{min-height:78px;resize:vertical}.editor-field textarea[aria-invalid=true]{border-color:color-mix(in srgb,var(--error-color, #ef4444) 75%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--error-color, #ef4444) 16%,transparent)}.editor-field__error{color:var(--error-color, #ef4444);font-size:11.5px;font-weight:600;line-height:1.4}:is(.editor-toggle,.editor-checkbox){align-items:center;background:color-mix(in srgb,var(--primary-text-color) 3.2%,transparent);border-radius:14px;column-gap:12px;cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr);min-height:42px;padding:8px 12px;position:relative;transition:background 150ms ease}:is(.editor-toggle,.editor-checkbox):hover{background:color-mix(in srgb,var(--primary-text-color) 5.5%,transparent)}:is(.editor-toggle,.editor-checkbox)>span:not(.editor-toggle__switch){color:var(--primary-text-color);font-size:13px;font-weight:600;line-height:1.3}.editor-toggle__switch{background:color-mix(in srgb,var(--primary-text-color) 12%,transparent);border:0;box-shadow:inset 0 1px 2px rgba(0,0,0,0.16);flex:0 0 auto;height:22px;width:40px}.editor-toggle__switch::before{background:linear-gradient(180deg,#ffffff 0%,#f1f4f8 100%);box-shadow:0 2px 6px rgba(0,0,0,0.24);height:18px;left:2px;top:2px;width:18px}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch{background:var(--primary-color, #4da3ff);box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 4px 12px color-mix(in srgb,var(--primary-color, #4da3ff) 32%,transparent)}:is(.editor-toggle,.editor-checkbox) input:checked+.editor-toggle__switch::before{transform:translateX(18px)}.editor-section__toggle-button,.editor-section__header button:not(.editor-section__chevron),.editor-section__actions button,.editor-actions button,.editor-card__header button,.editor-action__buttons button,:is(.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions) button,.editor-button{-webkit-backdrop-filter:blur(14px);align-items:center;appearance:none;backdrop-filter:blur(14px);background:linear-gradient(180deg,color-mix(in srgb,var(--primary-text-color) 4.5%,transparent) 0%,transparent 52%),color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 9%,transparent),0 5px 14px rgba(0,0,0,0.10);color:var(--primary-text-color);cursor:pointer;display:inline-flex;font:inherit;font-size:12px;font-weight:700;gap:6px;justify-content:center;min-height:34px;padding:0 13px;transition:transform 150ms ease,background 150ms ease,box-shadow 150ms ease,color 150ms ease}.editor-section__toggle-button ha-icon,.editor-section__actions button ha-icon,.editor-actions button ha-icon{--mdc-icon-size: 15px}.editor-section__toggle-button:hover:not(:disabled),.editor-section__header button:not(.editor-section__chevron):hover:not(:disabled),.editor-section__actions button:hover:not(:disabled),.editor-actions button:hover:not(:disabled),.editor-card__header button:hover:not(:disabled),.editor-action__buttons button:hover:not(:disabled),:is(.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions) button:hover:not(:disabled),.editor-button:hover:not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,var(--primary-text-color) 6.5%,transparent) 0%,transparent 52%),color-mix(in srgb,var(--primary-text-color) 8.5%,transparent);transform:translateY(-1px)}:is(.editor-section__actions,.editor-actions,.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions,.editor-action__buttons) button:disabled{cursor:default;opacity:0.45;transform:none}.editor-section__toggle-button[aria-expanded=true],.editor-button--primary{background:linear-gradient(180deg,rgba(255,255,255,0.08) 0%,transparent 48%),linear-gradient(180deg,color-mix(in srgb,var(--primary-color, #4da3ff) 28%,transparent) 0%,color-mix(in srgb,var(--primary-color, #4da3ff) 16%,transparent) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 6px 14px color-mix(in srgb,var(--primary-color, #4da3ff) 18%,rgba(0,0,0,0.10));color:var(--primary-text-color)}.editor-section__header button.danger,.editor-card__header button.danger,:is(.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions,.editor-action__buttons) button.danger,.editor-button--danger{background:radial-gradient(circle at 26% 20%,rgba(255,255,255,0.16),transparent 58%),color-mix(in srgb,var(--error-color, #ef4444) 15%,transparent);color:var(--error-color, #ef4444)}.editor-section__actions,.editor-actions,.editor-action__buttons{display:flex;flex-wrap:wrap;gap:8px}:is(.series-editor-list,.player-editor-list,.scene-editor-list,.power-flow-individual-list){display:grid;gap:12px}.editor-card,.editor-camera-group,.editor-subcard,.editor-action,.series-editor-card,.player-editor-card,.scene-editor-card,.power-flow-individual-card,.item-card{background:color-mix(in srgb,var(--primary-text-color) 3.8%,transparent);border:0;border-radius:18px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 6%,transparent);display:grid;gap:12px;padding:14px}.series-editor-subgroup,.player-editor-subgroup,.editor-styles-subgroup{background:color-mix(in srgb,var(--primary-text-color) 2.5%,transparent);border:0;border-radius:14px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 5%,transparent);display:grid;gap:10px;padding:12px}.series-editor-subgroup__title,.player-editor-subgroup__title,.editor-styles-subgroup__title{font-size:12px;font-weight:700}.editor-styles-subgroup__hint{color:var(--secondary-text-color);font-size:11px;line-height:1.45;margin-top:-4px}.editor-camera-group+.editor-camera-group{border-top:0;padding-top:14px}.editor-card__header,.editor-action__header,.series-editor-card__header,.player-editor-card__header,.scene-editor-card__header,.power-flow-individual-card__header,.item-card__header{align-items:center;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}.editor-card__header strong,.editor-action__title,.series-editor-card__title,.player-editor-card__title,.scene-editor-card__title,.power-flow-individual-card__title,.item-card__title{font-size:13px;font-weight:800;letter-spacing:-0.01em}.editor-action__subtitle{color:var(--secondary-text-color);font-size:11px;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}.series-editor-card__actions,.player-editor-card__actions,.scene-editor-card__actions,.power-flow-individual-card__actions,.item-card__actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.editor-entity-list{display:grid;gap:8px}.editor-entity-list__row{align-items:center;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto;min-width:0}.editor-entity-list__remove{align-items:center;appearance:none;background:color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 9%,transparent);color:var(--secondary-text-color);cursor:pointer;display:inline-flex;height:34px;justify-content:center;min-width:34px;padding:0;width:34px}.editor-entity-list__remove ha-icon{--mdc-icon-size: 16px}.editor-entity-list__spacer{display:block;width:34px}.editor-chip-radius__options{display:flex;flex-wrap:wrap;gap:8px}.editor-chip-radius__option input[type=radio]{accent-color:var(--primary-color);margin:0;min-height:auto;padding:0;width:auto}.editor-color-field{align-items:center;display:flex;flex-wrap:wrap;gap:10px;min-height:40px}.editor-color-picker{align-items:center;background:linear-gradient(180deg,color-mix(in srgb,var(--primary-text-color) 4.5%,transparent) 0%,transparent 52%),color-mix(in srgb,var(--primary-text-color) 5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 11%,transparent),0 5px 12px rgba(0,0,0,0.10);cursor:pointer;display:inline-flex;flex:0 0 auto;height:40px;justify-content:center;position:relative;width:40px}.editor-color-picker input{cursor:pointer;inset:0;opacity:0;position:absolute}.editor-color-swatch{--editor-swatch: #71c0ff;background:linear-gradient(var(--editor-swatch),var(--editor-swatch)),conic-gradient(from 90deg,color-mix(in srgb,var(--primary-text-color) 6%,transparent) 25%,rgba(0,0,0,0.12) 0 50%,color-mix(in srgb,var(--primary-text-color) 6%,transparent) 0 75%,rgba(0,0,0,0.12) 0);background-position:center;background-size:cover,10px 10px;border:1px solid color-mix(in srgb,var(--primary-text-color) 14%,transparent);border-radius:999px;display:block;height:22px;width:22px}@media(max-width:640px){.editor-grid{grid-template-columns:1fr}}.editor-chip-radius__option{background:color-mix(in srgb,var(--primary-text-color) 4.5%,transparent);border:0;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--primary-text-color) 8%,transparent);font-size:12px;font-weight:700;padding:8px 13px;transition:background 150ms ease,box-shadow 150ms ease}.editor-chip-radius__option:has(input:checked){background:linear-gradient(180deg,rgba(255,255,255,0.08) 0%,transparent 48%),color-mix(in srgb,var(--primary-color, #4da3ff) 22%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),0 4px 12px color-mix(in srgb,var(--primary-color, #4da3ff) 18%,transparent)}.editor-badge-pill{align-items:center;background:color-mix(in srgb,var(--primary-color, #4da3ff) 16%,transparent);border-radius:999px;color:color-mix(in srgb,var(--primary-color, #4da3ff) 82%,var(--primary-text-color));display:inline-flex;font-size:11px;font-weight:800;gap:5px;line-height:1;padding:5px 10px}";
+
   // src/shared/editor-radius.css
   var editor_radius_default = ".editor-chip-radius__options{display:flex;flex-wrap:wrap;gap:8px}.editor-chip-radius__option{align-items:center;border:1px solid color-mix(in srgb,var(--primary-text-color) 12%,transparent);border-radius:12px;cursor:pointer;display:inline-flex;gap:8px;padding:8px 12px}.editor-chip-radius__option:has(input:checked){background:color-mix(in srgb,var(--primary-color) 10%,transparent);border-color:var(--primary-color)}.editor-chip-radius__option input[type=radio]{accent-color:var(--primary-color);appearance:auto;margin:0;min-height:auto;padding:0;width:auto}";
 
   // src/shared/editor-section-action.css
   var editor_section_action_default = ".editor-section__actions{align-items:center;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}.editor-section__toggle-button{align-items:center;appearance:none;background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 8%,transparent);border-radius:999px;color:var(--primary-text-color);cursor:pointer;display:inline-flex;font:inherit;font-size:12px;font-weight:600;gap:8px;min-height:34px;padding:0 12px}.editor-section__toggle-button ha-icon{--mdc-icon-size: 16px}";
+
+  // src/shared/editor-toggle-styles.ts
+  var EDITOR_TOGGLE_STYLES = `${editor_toggle_default}
+${editor_surface_default}`;
 
   // src/shared/editor-controls.ts
   function isNativeEditorInput(node) {
@@ -7097,186 +7111,9 @@ ${weekdayYaml}
         const doubleTapAction = config.double_tap_action || "none";
         this.shadowRoot.innerHTML = `
       <style>
-        :host {
-          display: block;
-        }
-
-        * {
-          box-sizing: border-box;
-        }
-
-        .editor {
-          color: var(--primary-text-color);
-          display: grid;
-          gap: 16px;
-        }
-
-        .editor-section {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 18px;
-          display: grid;
-          gap: 14px;
-          padding: 16px;
-        }
-
-        .editor-section__header {
-          display: grid;
-          gap: 4px;
-        }
-
-        .editor-section__title {
-          font-size: 15px;
-          font-weight: 700;
-        }
-
-        .editor-section__hint {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          line-height: 1.45;
-        }
-
-        ${window.NodaliaUtils?.renderEditorEngineBannerStyles?.() || ""}
-
-        .editor-engine-banner {
-          grid-column: 1 / -1;
-        }
-
-        .editor-engine-note {
-          color: var(--secondary-text-color);
-          font-size: 11px;
-          line-height: 1.35;
-          overflow-wrap: anywhere;
-        }
-
-        ${editor_section_action_default}
-
-        .editor-grid {
-          display: grid;
-          gap: 12px;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .editor-field,
-        .editor-toggle {
-          display: grid;
-          gap: 6px;
-          min-width: 0;
-        }
-
-        .editor-field--full {
-          grid-column: 1 / -1;
-        }
-
         ${editor_radius_default}
-
-
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="entity-picker"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="vacuum-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="select-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="sensor-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="light-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="fan-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="humidifier-entity"]),
-        .editor-field:has(> .editor-control-host[data-mounted-control="icon-picker"]),
-        .editor-field:has(> ha-icon-picker) {
-          grid-column: 1 / -1;
-        }
-
-        .editor-field > span,
-        .editor-toggle > span {
-          font-size: 12px;
-          font-weight: 600;
-        }
-
-        .editor-field input,
-        .editor-field select,
-        .editor-field textarea,
-        .editor-control-host input,
-        .editor-control-host select,
-        .editor-control-host textarea {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-height: 40px;
-          padding: 10px 12px;
-          width: 100%;
-        }
-
-        .editor-field ha-icon-picker,
-        .editor-field ha-entity-picker,
-        .editor-field ha-selector,
-        .editor-control-host,
-        .editor-control-host > * {
-          display: block;
-          width: 100%;
-        }
-
-        .editor-color-field {
-          align-items: center;
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
-          min-height: 40px;
-        }
-
-        .editor-color-picker {
-          align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          cursor: pointer;
-          display: inline-flex;
-          flex: 0 0 auto;
-          height: 40px;
-          justify-content: center;
-          position: relative;
-          width: 40px;
-        }
-
-        .editor-color-picker input {
-          cursor: pointer;
-          inset: 0;
-          opacity: 0;
-          position: absolute;
-        }
-
-        .editor-color-picker:hover,
-        .editor-color-picker:focus-within {
-          border-color: color-mix(in srgb, var(--primary-text-color) 22%, transparent);
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-        }
-
-        .editor-color-swatch {
-          --editor-swatch: #71c0ff;
-          background:
-            linear-gradient(var(--editor-swatch), var(--editor-swatch)),
-            conic-gradient(from 90deg, color-mix(in srgb, var(--primary-text-color) 6%, transparent) 25%, rgba(0, 0, 0, 0.12) 0 50%, color-mix(in srgb, var(--primary-text-color) 6%, transparent) 0 75%, rgba(0, 0, 0, 0.12) 0);
-          background-position: center;
-          background-size: cover, 10px 10px;
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 14%, transparent);
-          border-radius: 999px;
-          display: block;
-          height: 18px;
-          width: 18px;
-        }
-
-        .editor-color-picker .editor-color-swatch {
-          height: 22px;
-          width: 22px;
-        }
-
-        @media (max-width: 640px) {
-          .editor-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-
-        ${editor_toggle_default}
+        ${editor_section_action_default}
+        ${EDITOR_TOGGLE_STYLES}
       </style>
       <div class="editor">
         <section class="editor-section">

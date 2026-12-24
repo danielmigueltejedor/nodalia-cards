@@ -7,7 +7,7 @@ async function mount(page,config,pickers=false){
     if(pickers)for(const tag of ['ha-selector','ha-icon-picker'])if(!customElements.get(tag))customElements.define(tag,class extends HTMLElement{constructor(){super();this.value='';this.hass=null;}});
     const editor=await customElements.get('nodalia-power-flow-card').getConfigElement();
     editor.hass=window.makeHass({'sensor.grid':{state:'120',attributes:{friendly_name:'Grid'}},'sensor.device':{state:'20'},'number.level':{state:'0'},'light.one':{state:'on'}});
-    editor.setConfig(config);document.querySelector('#fixture').append(editor);
+    editor.setConfig(config);document.querySelector('#fixture').append(editor);editor.shadowRoot?.querySelectorAll('[data-editor-section-toggle][aria-expanded="false"]').forEach(b=>b.click());
     window.powerEditorFixture=editor;window.powerEditorChanges=[];
     editor.addEventListener('config-changed',event=>window.powerEditorChanges.push(event.detail.config));
   },{config,pickers});

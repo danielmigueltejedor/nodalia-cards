@@ -22,7 +22,7 @@
         }
         .notifications-card--animated.notifications-card--enter .notifications-empty-inline,
         .notifications-card--animated.notifications-card--enter .notification-item {
-          animation: notifications-card-fade-up calc(var(--notifications-content-duration, 420ms) * 0.96) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: notifications-card-fade-up calc(var(--notifications-content-duration, 420ms) * 0.96) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(70ms + (var(--notification-index, 0) * 40ms));
         }
         .notifications-card--animated.notifications-card--enter .notification-item__icon {
@@ -32,7 +32,7 @@
         .notifications-card--animated.notifications-card--enter .notification-item__title,
         .notifications-card--animated.notifications-card--enter .notification-item__message,
         .notifications-card--animated.notifications-card--enter .notification-item__actions {
-          animation: notifications-card-fade-up calc(var(--notifications-content-duration, 420ms) * 0.72) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: notifications-card-fade-up calc(var(--notifications-content-duration, 420ms) * 0.72) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(92ms + (var(--notification-index, 0) * 40ms));
         }
         .notifications-card--animated.notifications-card--enter .notification-item__chip {
@@ -48,13 +48,13 @@
           animation-delay: calc(var(--notification-index, 0) * 34ms);
         }
         .notifications-card--animated.notifications-card--stack-collapse .notification-item--collapsing-tail {
-          animation: notifications-stack-tail-out calc(var(--notifications-content-duration, 420ms) * 0.62) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: notifications-stack-tail-out calc(var(--notifications-content-duration, 420ms) * 0.62) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(var(--notification-exit-index, 0) * 28ms);
           transform-origin: center top;
         }
         .notifications-card--animated.notifications-card--stack-collapse-final .notification-stack-card,
         .notifications-card--animated.notifications-card--stack-collapse-final .notifications-stack-toggle {
-          animation: notifications-stack-collapse calc(var(--notifications-content-duration, 420ms) * 0.66) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: notifications-stack-collapse calc(var(--notifications-content-duration, 420ms) * 0.66) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .notifications-card--animated .notifications-stack-toggle.is-pressing,
         .notifications-card--animated .notification-item__dismiss.is-pressing,
@@ -64,49 +64,41 @@
         @keyframes notifications-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
         @keyframes notifications-card-item-rise {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.94);
-          }
-          62% {
-            opacity: 1;
-            transform: translateY(0) scale(1.018);
+            transform: translate3d(0, 6px, 0) scale(0.986);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
         @keyframes notifications-card-chip-pop {
           0% {
             opacity: 0;
-            transform: translateY(-4px) scale(0.86);
-          }
-          70% {
-            opacity: 1;
-            transform: translateY(1px) scale(1.05);
+            transform: translate3d(0, 3px, 0) scale(0.94);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
         @keyframes notifications-card-bubble-bloom {
           0% {
             opacity: 0;
-            transform: scale(0.92);
+            transform: scale(0.94);
           }
-          58% {
+          65% {
             opacity: 1;
-            transform: scale(1.04);
+            transform: scale(1.015);
           }
           100% {
             opacity: 1;
@@ -115,40 +107,43 @@
         }
         @keyframes notifications-stack-reflow {
           0% {
-            opacity: 0.7;
-            transform: translateY(-6px) scaleY(0.985);
+            opacity: 0.78;
+            transform: translate3d(0, -5px, 0) scale(0.99);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scaleY(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
         @keyframes notifications-stack-collapse {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.94);
+            transform: translate3d(0, 6px, 0) scale(0.975);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
         @keyframes notifications-stack-tail-out {
           0% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
           100% {
             opacity: 0;
-            transform: translateY(-10px) scale(0.965);
+            transform: translate3d(0, -8px, 0) scale(0.975);
           }
         }
         @keyframes notifications-button-bounce {
           0% {
             transform: scale(1);
           }
-          45% {
-            transform: scale(0.94);
+          36% {
+            transform: scale(0.935);
+          }
+          72% {
+            transform: scale(1.022);
           }
           100% {
             transform: scale(1);

@@ -49,7 +49,7 @@ type PowerNode = SourceResult & { id: string; kind: NodeKind; label: string; ico
 type PowerNodes = Record<Exclude<NodeKind,"individual">,PowerNode> & { individual: PowerNode[]; _layoutPreset?: string; _flowFlags?: FlowFlags; _flowValues?: FlowValues };
 type FlowLineCandidate = { id: string; fromNode: PowerNode; toNode: PowerNode; value: number|null; unit: string; magnitude: number; active: boolean; color: string; opacity: number; fromRadius: number; toRadius: number; straight: boolean };
 type FlowLine = FlowLineCandidate & {path:string;duration:number};
-type NodeRenderOptions = {layoutPreset?:string;animateEntrance?:boolean;enterDelay?:number};
+type NodeRenderOptions = {layoutPreset?:string;animateEntrance?:boolean;enterDelay?:number;sharePercent?:number|null};
 const isFiniteValue = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 const powerActionElement = (node: EventTarget): node is HTMLElement => node instanceof HTMLElement;
 let _lazyNodaliaPowerFlowCard: CustomElementConstructor | undefined;
@@ -1693,6 +1693,16 @@ class NodaliaPowerFlowCard extends HTMLElement {
       ? `<span class="power-flow-card__node-secondary">${escapeHtml(node.secondary)}</span>`
       : "";
 
+    const sharePercent = typeof options.sharePercent === "number" && Number.isFinite(options.sharePercent)
+      ? clamp(Math.round(options.sharePercent), 0, 100)
+      : null;
+    const shareBarMarkup = sharePercent !== null && !node.unavailable
+      ? `<div class="power-flow-card__home-popup-bar" aria-hidden="true"><span class="power-flow-card__home-popup-bar-fill" style="width:${Math.max(sharePercent, sharePercent > 0 ? 4 : 0)}%; background:${escapeHtml(node.color)};"></span></div>`
+      : "";
+    const shareLabelMarkup = sharePercent !== null && !node.unavailable
+      ? `<span class="power-flow-card__home-popup-share">${sharePercent}%</span>`
+      : "";
+
     return `
       <div
         class="power-flow-card__home-popup-node power-flow-card__home-popup-node--entering"
@@ -1711,8 +1721,14 @@ class NodaliaPowerFlowCard extends HTMLElement {
           <ha-icon icon="${escapeHtml(node.icon)}"></ha-icon>
         </button>
         <div class="power-flow-card__node-info power-flow-card__node-info--popup">
-          ${labelMarkup}
-          ${valueMarkup}
+          <div class="power-flow-card__home-popup-device-head">
+            ${labelMarkup}
+            <div class="power-flow-card__home-popup-metrics">
+              ${valueMarkup}
+              ${shareLabelMarkup}
+            </div>
+          </div>
+          ${shareBarMarkup}
           ${secondaryMarkup}
         </div>
       </div>
@@ -1752,10 +1768,19 @@ class NodaliaPowerFlowCard extends HTMLElement {
       : `${home.valueText}${home.unitText ? ` ${home.unitText}` : ""}`.trim();
     const animations = this._getAnimationSettings();
 
-    const homeSummarySize = Math.round(Math.max(92, parseSizeToPixels(styles.icon?.home_size, 96)));
+    const toWatts = (n: PowerNode): number | null => {
+      if (n.unavailable || !isFiniteValue(n.value)) return null;
+      const u = String(n.unit || n.unitText || "").trim().toLowerCase();
+      const mag = Math.abs(n.value);
+      return u === "kw" ? mag * 1000 : mag;
+    };
+    const homeWatts = toWatts(home);
+    const devicesTotalWatts = popupIndividuals.reduce((sum, item) => sum + (toWatts(item) ?? 0), 0);
+    const shareDenominator = homeWatts && homeWatts > 0 ? Math.max(homeWatts, devicesTotalWatts) : devicesTotalWatts;
+    const homeSummarySize = Math.round(Math.max(54, parseSizeToPixels(styles.icon?.home_size, 58) * 0.62));
     const homeSummaryLabel = this._config?.show_labels === false
       ? ""
-      : `<span class="power-flow-card__chip power-flow-card__chip--label">${escapeHtml(home.label)}</span>`;
+      : `<span class="power-flow-card__home-popup-summary-label">${escapeHtml(home.label)}</span>`;
 
     return `
       <div
@@ -1772,9 +1797,14 @@ class NodaliaPowerFlowCard extends HTMLElement {
           aria-label="${escapeHtml(home.label)}"
         >
           <div class="power-flow-card__home-popup-header">
-            <div class="power-flow-card__home-popup-heading">
-              <div class="power-flow-card__home-popup-title">${escapeHtml(home.label)}</div>
-              <div class="power-flow-card__home-popup-subtitle">${escapeHtml(deviceCountLabel)}</div>
+            <div class="power-flow-card__home-popup-lead">
+              <span class="power-flow-card__home-popup-lead-icon" style="--node-tint:${escapeHtml(home.color)}; --node-icon-glyph:${escapeHtml(this._getNodeIconGlyphColor(home))};" aria-hidden="true">
+                <ha-icon icon="${escapeHtml(home.icon)}"></ha-icon>
+              </span>
+              <div class="power-flow-card__home-popup-heading">
+                <div class="power-flow-card__home-popup-title">${escapeHtml(home.label)}</div>
+                <div class="power-flow-card__home-popup-subtitle">${escapeHtml(deviceCountLabel)}</div>
+              </div>
             </div>
             <div class="power-flow-card__home-popup-actions">
               ${
@@ -1798,37 +1828,39 @@ class NodaliaPowerFlowCard extends HTMLElement {
             </div>
           </div>
           <div class="power-flow-card__home-popup-body">
-            ${consumptionChips ? `<div class="power-flow-card__home-popup-chips">${consumptionChips}</div>` : ""}
             <div class="power-flow-card__home-popup-summary">
               <button
                 type="button"
-                class="power-flow-card__bubble power-flow-card__bubble--home ${homeClickable ? "is-clickable" : ""}"
+                class="power-flow-card__home-popup-hero ${homeClickable ? "is-clickable" : ""}"
                 data-node-entity="${escapeHtml(home.entityId)}"
                 data-node-action="${homeClickable ? "more-info" : ""}"
                 style="--node-size:${homeSummarySize}px; --node-tint:${escapeHtml(home.color)}; --node-icon-glyph:${escapeHtml(this._getNodeIconGlyphColor(home))};"
                 title="${escapeHtml(home.label)}"
               >
                 ${homeUnavailableBadge}
-                <span class="power-flow-card__home-icon-wrap">
-                  <ha-icon icon="${escapeHtml(home.icon)}"></ha-icon>
-                </span>
                 ${
                   homeSummaryValue
                     ? `
-                      <span class="power-flow-card__home-value">
-                        <span class="power-flow-card__home-value-number">${escapeHtml(home.valueText)}</span>
-                        ${home.unitText ? `<span class="power-flow-card__home-value-unit">${escapeHtml(home.unitText)}</span>` : ""}
+                      <span class="power-flow-card__home-popup-hero-value">
+                        <span class="power-flow-card__home-popup-hero-number">${escapeHtml(home.valueText)}</span>
+                        ${home.unitText ? `<span class="power-flow-card__home-popup-hero-unit">${escapeHtml(home.unitText)}</span>` : ""}
                       </span>
                     `
                     : ""
                 }
+                ${homeSummaryLabel}
               </button>
-              ${homeSummaryLabel}
+              ${consumptionChips ? `<div class="power-flow-card__home-popup-chips">${consumptionChips}</div>` : ""}
             </div>
             <div class="power-flow-card__home-popup-list" role="list">
-              ${popupIndividuals.map((node, index) => this._renderHomePopupDeviceRow(node, {
-                enterDelay: 40 + (index * 36),
-              })).join("")}
+              ${popupIndividuals.map((node, index) => {
+                const nodeWatts = toWatts(node);
+                const sharePercent = shareDenominator > 0 && nodeWatts !== null ? (nodeWatts / shareDenominator) * 100 : null;
+                return this._renderHomePopupDeviceRow(node, {
+                  enterDelay: 40 + (index * 36),
+                  sharePercent,
+                });
+              }).join("")}
             </div>
           </div>
         </div>
@@ -2047,16 +2079,42 @@ class NodaliaPowerFlowCard extends HTMLElement {
       ),
       520,
     );
-    // Grid labels are positioned below the bubble and do not contribute to the
-    // strip's intrinsic height. Reserve their overflow inside the card's padding.
-    const gridChipRows = Number(this._config?.show_labels !== false) + Number(this._config?.show_values !== false);
-    const gridChipHeight = Math.max(22, parseSizeToPixels(styles.chip_height, 24));
-    const gridBubbleHeight = Math.round(Math.max(44, parseSizeToPixels(styles.icon.node_size, 48)) * (layoutPreset === "compact" ? 0.92 : 1));
-    const gridInfoHeight = gridChipRows * gridChipHeight + Math.max(0, gridChipRows - 1) * 5
-      + (nodes.grid.secondary ? Math.ceil(Math.max(10, parseSizeToPixels(styles.secondary_size, 11)) * 1.4) + (gridChipRows ? 5 : 0) : 0);
-    const stripLabelOverflow = stripOnlyGridHome
-      ? Math.max(0, Math.ceil(gridBubbleHeight / 2 + 5 + gridInfoHeight
-        - Math.min(surfaceMinHeight, surfaceMinHeightMobile) * (1 - nodes.grid.position.y / 100)))
+    // Node label chips sit above top nodes (solar/gas) and below lower nodes (battery/water/grid/individual)
+    // without contributing to the canvas's intrinsic height. Reserve both top and bottom overflow so
+    // consumption chips in the header never collide with Solar/Gas and bottom chips never clip.
+    const chipRows = Number(this._config?.show_labels !== false) + Number(this._config?.show_values !== false);
+    const chipHeightPx = Math.max(22, parseSizeToPixels(styles.chip_height, 24));
+    const bubbleHeightPx = Math.round(Math.max(44, parseSizeToPixels(styles.icon.node_size, 48)) * (layoutPreset === "compact" ? 0.92 : 1));
+    const secondaryLinePx = Math.ceil(Math.max(10, parseSizeToPixels(styles.secondary_size, 11)) * 1.4);
+    const estimateNodeInfoHeight = (hasSecondary: boolean) =>
+      chipRows * chipHeightPx + Math.max(0, chipRows - 1) * 4 + (hasSecondary ? secondaryLinePx + (chipRows ? 4 : 0) : 0);
+    const minSurfaceForOverflow = Math.min(surfaceMinHeight, surfaceMinHeightMobile);
+    const activeTopNodes = [nodes.solar, nodes.gas].filter(node => Boolean(node.entityId));
+    const topLabelOverflow = activeTopNodes.length
+      ? Math.max(
+        10,
+        ...activeTopNodes.map(node => {
+          const infoH = estimateNodeInfoHeight(Boolean(node.secondary));
+          const available = minSurfaceForOverflow * (node.position.y / 100);
+          return Math.ceil(bubbleHeightPx / 2 + 6 + infoH - available) + 12;
+        }),
+      )
+      : 0;
+    const activeBottomNodes = [
+      ...(nodes.battery.entityId ? [nodes.battery] : []),
+      ...(nodes.water.entityId ? [nodes.water] : []),
+      ...(stripOnlyGridHome && nodes.grid.entityId ? [nodes.grid] : []),
+      ...nodes.individual,
+    ];
+    const stripLabelOverflow = activeBottomNodes.length
+      ? Math.max(
+        8,
+        ...activeBottomNodes.map(node => {
+          const infoH = estimateNodeInfoHeight(Boolean(node.secondary));
+          const available = minSurfaceForOverflow * (1 - node.position.y / 100);
+          return Math.ceil(bubbleHeightPx / 2 + 6 + infoH - available) + 10;
+        }),
+      )
       : 0;
     const surfaceAspectCss = upperBandHubOnly
       ? (layoutPreset === "compact" ? "1 / 0.64" : "1 / 0.58")
@@ -2137,12 +2195,12 @@ class NodaliaPowerFlowCard extends HTMLElement {
 
         .power-flow-card {
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, ${dominantColor} 12%, transparent) 0%, transparent 42%),
-            linear-gradient(180deg, rgba(255,255,255,0.018) 0%, rgba(0,0,0,0.03) 100%),
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${dominantColor} 10%, transparent) 0%, color-mix(in srgb, ${dominantColor} 4%, transparent) 48%, transparent 86%),
+            linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 7%, transparent) 100%),
             ${styles.card.background};
-          border: 1px solid color-mix(in srgb, ${dominantColor} 18%, var(--divider-color));
+          border: ${styles.card.border};
           border-radius: ${styles.card.border_radius};
-          box-shadow: ${styles.card.box_shadow}, 0 14px 28px color-mix(in srgb, ${dominantColor} 7%, rgba(0,0,0,0.14));
+          box-shadow: ${styles.card.box_shadow}, inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 28px rgba(0, 0, 0, 0.14);
           color: var(--primary-text-color);
           display: flex;
           flex-direction: column;
@@ -2161,6 +2219,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
           display: grid;
           gap: 8px;
           isolation: isolate;
+          padding: 4px 4px 2px;
           position: relative;
           z-index: 4;
         }
@@ -2180,14 +2239,10 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__chip--stat {
-          background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--primary-color) 12%, transparent) 0%,
-            color-mix(in srgb, var(--primary-text-color) 5%, transparent) 100%
-          );
-          border-color: color-mix(in srgb, var(--primary-color) 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+          background: color-mix(in srgb, var(--primary-color) 11%, color-mix(in srgb, var(--primary-text-color) 5%, transparent));
+          border: 0;
           gap: 6px;
-          min-height: calc(var(--chip-height, 22px) + 2px);
+          min-height: calc(var(--chip-height, 22px) + 3px);
           padding-inline: 10px;
         }
 
@@ -2230,9 +2285,9 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__home-popup-backdrop {
-          -webkit-backdrop-filter: blur(12px);
-          backdrop-filter: blur(12px);
-          background: rgba(0, 0, 0, 0.32);
+          -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(16px);
+          background: rgba(8, 10, 16, 0.44);
           border: 0;
           cursor: pointer;
           inset: 0;
@@ -2243,26 +2298,25 @@ class NodaliaPowerFlowCard extends HTMLElement {
 
         .power-flow-card__home-popup-panel {
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--home-popup-accent) 12%, transparent) 0%, transparent 42%),
-            linear-gradient(180deg, rgba(255, 255, 255, 0.018) 0%, rgba(0, 0, 0, 0.03) 100%),
-            ${styles.card.background};
-          border: 1px solid color-mix(in srgb, var(--home-popup-accent) 18%, var(--divider-color));
-          border-radius: 16px;
-          box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+            radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--home-popup-accent) 16%, transparent) 0%, transparent 46%),
+            var(--ha-card-background, var(--card-background-color, #1d212b));
+          border: 0;
+          border-radius: 30px;
+          box-shadow: 0 32px 80px rgba(0, 0, 0, 0.42), inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent);
           color: var(--primary-text-color);
           display: grid;
-          gap: 10px;
+          gap: 16px;
           grid-template-rows: auto minmax(0, 1fr);
           isolation: isolate;
           left: 50%;
           max-height: min(88vh, 780px);
-          max-width: min(calc(100vw - 24px), 640px);
+          max-width: min(calc(100vw - 24px), 580px);
           overflow: hidden;
-          padding: 14px;
+          padding: 22px;
           position: absolute;
           top: 50%;
           transform: translate(-50%, -50%);
-          width: min(calc(100vw - 24px), 640px);
+          width: min(calc(100vw - 24px), 580px);
           z-index: 1;
         }
 
@@ -2273,7 +2327,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         @keyframes power-flow-card-home-popup-in {
           0% {
             opacity: 0;
-            transform: translate(-50%, -48%) scale(0.985);
+            transform: translate(-50%, calc(-50% + 14px)) scale(0.968);
           }
           100% {
             opacity: 1;
@@ -2282,45 +2336,74 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__home-popup-header {
-          align-items: flex-start;
+          align-items: center;
           display: flex;
           flex: 0 0 auto;
-          gap: 10px;
+          gap: 12px;
           justify-content: space-between;
-          padding-bottom: 4px;
+        }
+
+        .power-flow-card__home-popup-lead {
+          align-items: center;
+          display: flex;
+          gap: 12px;
+          min-width: 0;
+        }
+
+        .power-flow-card__home-popup-lead-icon {
+          align-items: center;
+          background: color-mix(in srgb, var(--node-tint, var(--home-popup-accent)) 20%, color-mix(in srgb, var(--primary-text-color) 6%, transparent));
+          border-radius: 999px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+          color: var(--node-icon-glyph, var(--primary-text-color));
+          display: inline-flex;
+          flex: 0 0 auto;
+          height: 42px;
+          justify-content: center;
+          width: 42px;
+        }
+
+        .power-flow-card__home-popup-lead-icon ha-icon {
+          --mdc-icon-size: 21px;
         }
 
         .power-flow-card__home-popup-title {
-          font-size: calc(${Math.max(14, parseSizeToPixels(styles.title_size, 16))}px + 1px);
+          font-size: calc(${Math.max(15, parseSizeToPixels(styles.title_size, 16))}px + 2px);
           font-weight: 800;
-          letter-spacing: -0.02em;
+          letter-spacing: -0.025em;
           line-height: 1.15;
         }
 
         .power-flow-card__home-popup-subtitle {
           color: var(--secondary-text-color);
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 600;
-          margin-top: 4px;
+          margin-top: 2px;
         }
 
         .power-flow-card__home-popup-actions {
           display: inline-flex;
           flex: 0 0 auto;
-          gap: 6px;
+          gap: 8px;
         }
 
         .power-flow-card__home-popup-icon-button {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0;
           border-radius: 999px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
-          height: 34px;
+          height: 36px;
           justify-content: center;
-          width: 34px;
+          transition: background 150ms ease;
+          width: 36px;
+        }
+
+        .power-flow-card__home-popup-icon-button:hover {
+          background: color-mix(in srgb, var(--primary-text-color) 14%, transparent);
         }
 
         .power-flow-card__home-popup-icon-button ha-icon {
@@ -2333,7 +2416,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
 
         .power-flow-card__home-popup-body {
           display: grid;
-          gap: 12px;
+          gap: 14px;
           max-height: min(76vh, 680px);
           min-height: 0;
           overflow: auto;
@@ -2345,50 +2428,99 @@ class NodaliaPowerFlowCard extends HTMLElement {
 
         .power-flow-card__home-popup-summary {
           align-items: center;
+          background:
+            radial-gradient(circle at 12% 20%, color-mix(in srgb, var(--home-popup-accent) 16%, transparent) 0%, transparent 60%),
+            color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+          border-radius: 22px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent);
           display: flex;
-          flex-direction: column;
-          gap: 6px;
-          justify-content: center;
-          padding: 2px 0 6px;
+          flex-wrap: wrap;
+          gap: 12px 16px;
+          justify-content: space-between;
+          padding: 16px 18px;
           width: 100%;
         }
 
-        .power-flow-card__home-popup-summary .power-flow-card__bubble--home {
-          aspect-ratio: 1 / 1;
-          height: auto;
-          min-height: var(--node-size);
-          min-width: var(--node-size);
-          width: var(--node-size);
+        .power-flow-card__home-popup-hero {
+          align-items: flex-start;
+          appearance: none;
+          background: transparent;
+          border: 0;
+          color: var(--primary-text-color);
+          cursor: default;
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          padding: 0;
+          position: relative;
+          text-align: left;
+        }
+
+        .power-flow-card__home-popup-hero.is-clickable {
+          cursor: pointer;
+        }
+
+        .power-flow-card__home-popup-hero-value {
+          align-items: baseline;
+          display: inline-flex;
+          gap: 5px;
+          line-height: 1;
+        }
+
+        .power-flow-card__home-popup-hero-number {
+          font-size: 32px;
+          font-variant-numeric: tabular-nums;
+          font-weight: 800;
+          letter-spacing: -0.04em;
+        }
+
+        .power-flow-card__home-popup-hero-unit {
+          color: var(--secondary-text-color);
+          font-size: 14px;
+          font-weight: 700;
+        }
+
+        .power-flow-card__home-popup-summary-label {
+          color: var(--secondary-text-color);
+          font-size: 11.5px;
+          font-weight: 700;
+          letter-spacing: 0.02em;
         }
 
         .power-flow-card__home-popup-list {
-          border-top: 1px solid color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+          border-top: 0;
           display: flex;
           flex-direction: column;
-          gap: 8px;
-          margin-top: 2px;
+          gap: 10px;
+          margin-top: 0;
           min-width: 0;
           padding-bottom: 4px;
-          padding-top: 12px;
+          padding-top: 0;
           width: 100%;
         }
 
         .power-flow-card__home-popup-node {
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 14px;
+          background: color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+          border: 0;
+          border-radius: 20px;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 5%, transparent);
           display: grid;
           gap: 12px;
           grid-template-columns: auto minmax(0, 1fr);
           max-width: 100%;
           min-width: 0;
-          padding: 10px 12px;
+          padding: 13px 15px;
+          transition: background 150ms ease;
           width: 100%;
         }
 
+        .power-flow-card__home-popup-node:hover {
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+        }
+
         .power-flow-card__home-popup-node--entering {
-          animation: power-flow-card-fade-up 360ms cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: power-flow-card-fade-up 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: var(--device-enter-delay, 0ms);
         }
 
@@ -2397,9 +2529,12 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__home-popup-node .power-flow-card__node-info--popup {
-          align-items: flex-start;
-          gap: 5px;
-          justify-content: center;
+          align-content: center;
+          align-items: stretch;
+          display: grid;
+          gap: 7px;
+          grid-template-columns: minmax(0, 1fr);
+          justify-content: stretch;
           left: auto;
           max-width: none;
           min-width: 0;
@@ -2408,21 +2543,60 @@ class NodaliaPowerFlowCard extends HTMLElement {
           width: 100%;
         }
 
+        .power-flow-card__home-popup-device-head {
+          align-items: center;
+          display: flex;
+          gap: 10px;
+          justify-content: space-between;
+          min-width: 0;
+        }
+
+        .power-flow-card__home-popup-metrics {
+          align-items: center;
+          display: inline-flex;
+          flex: 0 0 auto;
+          gap: 8px;
+        }
+
+        .power-flow-card__home-popup-share {
+          color: var(--secondary-text-color);
+          font-size: 11.5px;
+          font-variant-numeric: tabular-nums;
+          font-weight: 700;
+          min-width: 30px;
+          text-align: right;
+        }
+
+        .power-flow-card__home-popup-bar {
+          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border-radius: 999px;
+          height: 5px;
+          overflow: hidden;
+          width: 100%;
+        }
+
+        .power-flow-card__home-popup-bar-fill {
+          border-radius: inherit;
+          display: block;
+          height: 100%;
+          opacity: 0.9;
+        }
+
         .power-flow-card__home-popup-device-name {
           color: var(--primary-text-color);
           display: block;
-          font-size: calc(var(--chip-font-size, 11px) + 1px);
-          font-weight: 600;
+          font-size: calc(var(--chip-font-size, 11px) + 2px);
+          font-weight: 700;
           line-height: 1.25;
           min-width: 0;
-          overflow-wrap: anywhere;
+          overflow: hidden;
           text-align: left;
-          width: 100%;
-          word-break: break-word;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         .power-flow-card__home-popup-node .power-flow-card__chip--value {
-          align-self: flex-start;
+          align-self: center;
           max-width: none;
         }
 
@@ -2433,7 +2607,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__header--entering {
-          animation: power-flow-card-fade-up calc(var(--power-flow-card-content-duration) * 0.82) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: power-flow-card-fade-up calc(var(--power-flow-card-content-duration) * 0.82) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .power-flow-card__title {
@@ -2466,7 +2640,6 @@ class NodaliaPowerFlowCard extends HTMLElement {
           padding: 0 12px;
           transform-origin: center;
           transition: transform 160ms ease, border-color 160ms ease, box-shadow 180ms ease, background 180ms ease;
-          will-change: transform;
         }
 
         .power-flow-card__dashboard-button:hover {
@@ -2491,13 +2664,14 @@ class NodaliaPowerFlowCard extends HTMLElement {
           flex: 0 1 auto;
           min-height: 0;
           padding-bottom: ${stripLabelOverflow}px;
+          padding-top: ${topLabelOverflow}px;
           position: relative;
           transform-origin: center;
           z-index: 1;
         }
 
         .power-flow-card__content--entering {
-          animation: power-flow-card-fade-up var(--power-flow-card-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: power-flow-card-fade-up var(--power-flow-card-content-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 34ms;
         }
 
@@ -2541,7 +2715,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__surface--entering .power-flow-card__svg--lines {
-          animation: power-flow-card-lines-in calc(var(--power-flow-card-content-duration) * 0.92) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: power-flow-card-lines-in calc(var(--power-flow-card-content-duration) * 0.92) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 82ms;
           transform-origin: center;
         }
@@ -2551,7 +2725,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         }
 
         .power-flow-card__surface--entering .power-flow-card__svg--dots {
-          animation: power-flow-card-dots-in calc(var(--power-flow-card-content-duration) * 0.9) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: power-flow-card-dots-in calc(var(--power-flow-card-content-duration) * 0.9) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 124ms;
           transform: none;
           transform-origin: center;
@@ -2595,7 +2769,6 @@ class NodaliaPowerFlowCard extends HTMLElement {
           position: absolute;
           transform: translate(-50%, -50%);
           transform-origin: center;
-          will-change: opacity, transform;
           z-index: 1;
         }
 
@@ -2608,9 +2781,9 @@ class NodaliaPowerFlowCard extends HTMLElement {
           align-items: center;
           display: flex;
           flex-direction: column;
-          gap: 5px;
+          gap: 4px;
           left: 50%;
-          max-width: 180px;
+          max-width: 152px;
           min-width: 0;
           position: absolute;
           transform: translateX(-50%);
@@ -2706,11 +2879,11 @@ class NodaliaPowerFlowCard extends HTMLElement {
           align-items: center;
           appearance: none;
           background:
-            radial-gradient(circle at top left, color-mix(in srgb, var(--node-tint) 12%, transparent) 0%, transparent 48%),
-            linear-gradient(180deg, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 88%, rgba(255,255,255,0.07)) 0%, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 72%, rgba(255,255,255,0.03)) 100%);
-          border: 1px solid color-mix(in srgb, var(--node-tint) 24%, rgba(255,255,255,0.09));
+            radial-gradient(circle at 24% 22%, color-mix(in srgb, var(--node-tint) 22%, transparent) 0%, transparent 62%),
+            color-mix(in srgb, var(--node-tint) 12%, color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color, #1d212b))));
+          border: 0;
           border-radius: 999px;
-          box-shadow: 0 10px 20px color-mix(in srgb, var(--node-tint) 7%, rgba(0,0,0,0.14));
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 10%, transparent), 0 6px 16px rgba(0, 0, 0, 0.14);
           color: var(--node-icon-glyph, ${styles.icon.color || "var(--primary-text-color)"});
           cursor: default;
           display: inline-flex;
@@ -2718,8 +2891,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
           justify-content: center;
           position: relative;
           transform-origin: center;
-          transition: transform 160ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
-          will-change: transform;
+          transition: transform 160ms ease, box-shadow 180ms ease, background 180ms ease;
           z-index: 1;
           width: var(--node-size);
         }
@@ -2813,22 +2985,19 @@ class NodaliaPowerFlowCard extends HTMLElement {
 
         .power-flow-card__chip {
           align-items: center;
-          background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--primary-text-color) 6%, transparent) 0%,
-            color-mix(in srgb, var(--primary-text-color) 3%, transparent) 100%
-          );
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+          border: 0;
           border-radius: ${chipBorderRadius};
-          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 7%, transparent);
           color: var(--primary-text-color);
           display: inline-flex;
           font-size: var(--chip-font-size, 10px);
-          font-weight: 600;
+          font-variant-numeric: tabular-nums;
+          font-weight: 650;
           gap: 4px;
           height: var(--chip-height, 22px);
           justify-content: center;
-          max-width: 180px;
+          max-width: 152px;
           min-width: 0;
           padding: var(--chip-padding, 0 9px);
           white-space: nowrap;
@@ -2840,13 +3009,23 @@ class NodaliaPowerFlowCard extends HTMLElement {
           text-overflow: ellipsis;
         }
 
+        .power-flow-card__chip--label {
+          background: transparent;
+          box-shadow: none;
+          color: var(--secondary-text-color);
+          height: auto;
+          padding: 0 4px;
+        }
+
+        .power-flow-card__node--home .power-flow-card__chip--label {
+          background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1e26)) 86%, transparent);
+          border-radius: 999px;
+          padding: 1px 8px;
+        }
+
         .power-flow-card__chip--value {
-          background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--chip-tint) 16%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)) 0%,
-            color-mix(in srgb, var(--primary-text-color) 4%, transparent) 100%
-          );
-          border-color: color-mix(in srgb, var(--chip-tint) 30%, color-mix(in srgb, var(--primary-text-color) 12%, transparent));
+          background: color-mix(in srgb, var(--chip-tint) 18%, color-mix(in srgb, var(--primary-text-color) 6%, transparent));
+          border: 0;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 8%, transparent);
         }
 
@@ -2905,22 +3084,18 @@ class NodaliaPowerFlowCard extends HTMLElement {
         @keyframes power-flow-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes power-flow-card-surface-in {
           0% {
             opacity: 0;
-            transform: scale(0.975);
-          }
-          60% {
-            opacity: 1;
-            transform: scale(1.015);
+            transform: scale(0.982);
           }
           100% {
             opacity: 1;
@@ -2931,7 +3106,7 @@ class NodaliaPowerFlowCard extends HTMLElement {
         @keyframes power-flow-card-lines-in {
           0% {
             opacity: 0;
-            transform: scale(0.985);
+            transform: scale(0.988);
           }
           100% {
             opacity: 1;
@@ -2951,11 +3126,11 @@ class NodaliaPowerFlowCard extends HTMLElement {
         @keyframes power-flow-card-node-in {
           0% {
             opacity: 0;
-            transform: translate(-50%, calc(-50% + 10px)) scale(0.9);
+            transform: translate(-50%, calc(-50% + 6px)) scale(0.94);
           }
-          62% {
+          66% {
             opacity: 1;
-            transform: translate(-50%, -50%) scale(1.04);
+            transform: translate(-50%, -50%) scale(1.015);
           }
           100% {
             opacity: 1;
@@ -2967,11 +3142,11 @@ class NodaliaPowerFlowCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          45% {
-            transform: scale(1.015);
+          38% {
+            transform: scale(0.988);
           }
           72% {
-            transform: scale(1.006);
+            transform: scale(1.004);
           }
           100% {
             transform: scale(1);
@@ -2982,11 +3157,11 @@ class NodaliaPowerFlowCard extends HTMLElement {
           0% {
             transform: scale(1);
           }
-          48% {
-            transform: scale(1.1);
+          36% {
+            transform: scale(0.935);
           }
           72% {
-            transform: scale(1.03);
+            transform: scale(1.022);
           }
           100% {
             transform: scale(1);

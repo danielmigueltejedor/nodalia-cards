@@ -341,7 +341,22 @@
     "noCameraEntity": "Keine Kameraeinheit",
     "openCamera": "Kamera öffnen",
     "close": "Schließen",
-    "expand": "Expandieren"
+    "expand": "Expandieren",
+    "eventType_motion": "Bewegung",
+    "eventType_person": "Person",
+    "eventType_vehicle": "Fahrzeug",
+    "eventType_animal": "Tier",
+    "eventType_package": "Paket",
+    "eventType_doorbell": "Türklingel",
+    "eventType_custom": "Ereignis",
+    "clipsTimeline": "Ereignis-Zeitleiste",
+    "clipsAll": "Alle",
+    "clipsCount": "{count} Clips",
+    "clipsWaiting": "Warte auf Erkennungsereignisse",
+    "clipPrev": "Vorheriger Clip",
+    "clipNext": "Nächster Clip",
+    "clipLoading": "Clip wird geladen...",
+    "clipSnapshotReady": "Ereignisbild · {time}"
   },
   "roomSummaryCard": {
     "cardDescription": "Raumübersicht mit Klima, Belegung, Beleuchtung, Rollläden, Sicherheit und Schnellaktionen.",

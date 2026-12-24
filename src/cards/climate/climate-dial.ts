@@ -13,7 +13,7 @@ export function buildClimateDialModeButtonRows<T>(fragments: T[]): T[][] {
     return [];
   }
 
-  if (n < 3) {
+  if (n <= 3) {
     return [fragments];
   }
 
@@ -52,18 +52,18 @@ export function getClimateDialCenterInsetCss(
   );
 
   if (modeDialButtonCount === 5 || modeDialButtonCount === 6) {
-    return pick("22% 12.5% 16.5% 12.5%", "23% 14% 17% 14%", "24% 14% 17.5% 14%");
+    return pick("19% 15.5% 19.5% 15.5%", "19.5% 16% 20% 16%", "20% 16% 20.5% 16%");
   }
   if (modeDialButtonCount >= 7) {
-    return pick("24% 12% 12% 12%", "25% 13.5% 13% 13.5%", "26% 14% 13.5% 14%");
+    return pick("18.5% 15% 16.5% 15%", "19% 15.5% 17% 15.5%", "19.5% 15.5% 17.5% 15.5%");
   }
   if (modeDialButtonCount === 4) {
-    return pick("24% 13.5% 15.5% 13.5%", "25% 15% 16.5% 15%", "26% 14.5% 17% 14.5%");
+    return pick("19.5% 16.5% 20% 16.5%", "20% 16.5% 20.5% 16.5%", "20% 17% 21% 17%");
   }
   if (modeDialButtonCount === 3) {
-    return pick("24% 14% 16% 14%", "25% 15% 17% 15%", "26% 15% 17.5% 15%");
+    return pick("20% 17% 21.5% 17%", "20% 17.5% 22% 17.5%", "20% 17.5% 22.5% 17.5%");
   }
-  return pick("22% 14% 16% 14%", "22% 15.5% 17% 15.5%", "21% 15% 18% 15%");
+  return pick("20% 16% 20% 16%", "20% 16.5% 20.5% 16.5%", "20% 16.5% 21% 16.5%");
 }
 
 export interface ClimateDialRange {

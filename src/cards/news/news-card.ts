@@ -836,7 +836,7 @@ class NodaliaNewsCard extends HTMLElement {
         class="news-card__article news-card__article--${variant}${disabledClass}"
         ${typeAttr}${tabindexAttr}${actionAttrs}${ariaLabel}
       >
-        ${variant === "hero" ? `${copyMarkup}${imageMarkup}` : `${imageMarkup}${copyMarkup}`}
+        ${imageMarkup}${copyMarkup}
       </${tag}>
     `;
   }
@@ -1028,8 +1028,8 @@ class NodaliaNewsCard extends HTMLElement {
       <style>
         :host {
           display: block;
-          --nodalia-news-headline-font: Georgia, "Times New Roman", ui-serif, serif;
-          --nodalia-news-body-font: var(--primary-font-family, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+          --nodalia-news-headline-font: var(--nodalia-font-family, var(--primary-font-family, ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif));
+          --nodalia-news-body-font: var(--nodalia-font-family, var(--primary-font-family, ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif));
         }
 
         * {
@@ -1051,7 +1051,7 @@ class NodaliaNewsCard extends HTMLElement {
         }
 
         .news-card--enter {
-          animation: news-card-enter 420ms ease;
+          animation: news-card-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1063,11 +1063,11 @@ class NodaliaNewsCard extends HTMLElement {
         @keyframes news-card-enter {
           from {
             opacity: 0;
-            transform: translateY(8px);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           to {
             opacity: 1;
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
@@ -1116,7 +1116,6 @@ class NodaliaNewsCard extends HTMLElement {
           transform: translateX(calc((var(--news-slide-index, 0) * -100%) + var(--news-drag-offset, 0px)));
           transition: transform ${MAGAZINE_SLIDE_TRANSITION_MS}ms cubic-bezier(0.22, 1, 0.36, 1);
           width: 100%;
-          will-change: transform;
         }
 
         .news-card__carousel-track--dragging {
@@ -1166,17 +1165,29 @@ class NodaliaNewsCard extends HTMLElement {
         }
 
         .news-card__carousel-btn {
+          -webkit-backdrop-filter: blur(18px);
           align-items: center;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          backdrop-filter: blur(18px);
+          background:
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 4.5%, transparent) 0%, transparent 52%),
+            color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+          border: 0;
           border-radius: 999px;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent),
+            0 6px 14px rgba(0, 0, 0, 0.13);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
           font: inherit;
           height: 34px;
           justify-content: center;
+          transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), scale 220ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
           width: 34px;
+        }
+
+        .news-card__carousel-btn:hover:not(:disabled) {
+          transform: translateY(-1px);
         }
 
         .news-card__carousel-btn:hover:not(:disabled),
@@ -1216,8 +1227,8 @@ class NodaliaNewsCard extends HTMLElement {
 
 
         .news-card__article {
-          background: color-mix(in srgb, var(--primary-text-color) 3%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+          border: 0;
           border-radius: calc(${styles.card.border_radius} - 6px);
           color: inherit;
           display: grid;
@@ -1274,19 +1285,20 @@ class NodaliaNewsCard extends HTMLElement {
         }
 
         .news-card__headline--hero {
-          font-size: clamp(1.45rem, 2.8vw, 2rem);
+          font-size: clamp(1.08rem, 1.65vw, 1.32rem);
+          line-height: 1.24;
         }
 
         .news-card__article--compact .news-card__headline,
         .news-card__article--list .news-card__headline {
-          font-size: clamp(1rem, 1.8vw, 1.18rem);
+          font-size: clamp(0.98rem, 1.5vw, 1.12rem);
         }
 
         .news-card__summary {
           color: var(--secondary-text-color);
           font-family: var(--nodalia-news-body-font);
           font-size: ${styles.body_size};
-          line-height: 1.55;
+          line-height: 1.48;
           margin: 0;
         }
 
@@ -1298,7 +1310,7 @@ class NodaliaNewsCard extends HTMLElement {
           font-family: var(--nodalia-news-body-font);
           font-size: ${styles.meta_size};
           gap: 6px;
-          letter-spacing: 0.02em;
+          letter-spacing: 0.01em;
         }
 
         .news-card__meta-sep {
@@ -1306,16 +1318,32 @@ class NodaliaNewsCard extends HTMLElement {
         }
 
         .news-card__category {
-          background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+          background: color-mix(in srgb, var(--primary-color) 14%, transparent);
           border-radius: ${styles.chip_border_radius};
-          padding: 2px 8px;
+          color: color-mix(in srgb, var(--primary-color) 84%, var(--primary-text-color));
+          font-weight: 700;
+          padding: 3px 9px;
         }
 
         .news-card__read-more {
-          color: var(--primary-color);
+          -webkit-backdrop-filter: blur(16px);
+          align-items: center;
+          backdrop-filter: blur(16px);
+          background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
+            linear-gradient(180deg, color-mix(in srgb, var(--primary-color) 28%, transparent) 0%, color-mix(in srgb, var(--primary-color) 15%, transparent) 100%);
+          border-radius: 999px;
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.22),
+            0 6px 14px color-mix(in srgb, var(--primary-color) 16%, rgba(0, 0, 0, 0.12));
+          color: color-mix(in srgb, var(--primary-color) 88%, var(--primary-text-color));
+          display: inline-flex;
           font-family: var(--nodalia-news-body-font);
-          font-size: 0.82rem;
-          font-weight: 600;
+          font-size: 0.78rem;
+          font-weight: 700;
+          justify-self: start;
+          margin-top: 2px;
+          padding: 6px 13px;
         }
 
         .news-card__media {

@@ -8,6 +8,99 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.1.0-alpha.6] - 2026-12-24
+
+### Fixed
+
+- **Weather Card Forecast Popup Stacking Order:** isolate `.weather-card__hero` (`z-index: 1`) and elevate `.weather-card__forecast` (`z-index: 10`) and `.weather-card__forecast-chart` (`z-index: 20`) so forecast detail popups and hover previews always render cleanly above the animated hero weather icon instead of letting the icon bleed through.
+- **Synced Slider Thumb Fill & Empty Animations:** animate circular slider thumbs alongside their colored fill bars during power-on fill and power-off collapse across Light (`light-card-brightness-thumb-fill` / `empty`), Fan (`fan-card-percentage-thumb-fill` / `empty`), and Humidifier (`humidifier-card-humidity-thumb-fill` / `empty`) with matching spring curves, durations, and delays so the thumb travels locked to the bar cap instead of sitting frozen at its end position.
+- **Instant Zero-Lag Linear Slider Dragging:** toggle `.is-dragging` on linear slider shells in Fan, Humidifier, and Cover (and suppress active transitions on Compact Climate sliders) so pointer drags track the finger at 0ms latency while programmatic and preset updates retain smooth spring gliding.
+- **Scenes Scroll Restore Cleanup:** store and cancel pending `requestAnimationFrame` handles in `scenes-helpers.ts` cleanup to avoid dangling frame callbacks on rapid dashboard navigation.
+
+## [3.1.0-alpha.5] - 2026-12-23
+
+### Changed
+
+- **Flat Planar Crystal Lens Finish in Dark & Light Mode:** replace 63 spherical spotlight `radial-gradient` highlights (`circle at 26% 20%` / `top left`) and sunken dark lower-belly bevels across all cards, tinted badges, active presets, navigation dock tabs, and visual editors with a crisp planar top crystal sheen (`linear-gradient(180deg, ...)`) so tinted controls in Dark Mode read as flat precision crystal lenses instead of 3D water drops.
+- **Unified Media Player Frosted Crystal Buttons:** align `.media-player__control`, `.media-player__volume-button`, `.media-player__chip`, and transport dock styling with sibling cards' borderless flat crystal lens surface (`border: 0 solid transparent`, balanced `4.5%` idle fill and soft elevation) while preserving live blurred album-artwork glass (`backdrop-filter: blur(22px) saturate(1.35)` over `[data-artwork-controls]`).
+- **Deeper Suite-Wide Spring Motion & Liquid Sliders:**
+  - Add smooth spring glide (`220ms cubic-bezier(0.22, 1, 0.36, 1)`) to slider fills and circular thumbs across Light, Fan, Humidifier, Cover, and Compact Climate when tapping presets or receiving Home Assistant updates, while disabling position transitions during `.is-dragging` for instant zero-lag 1:1 finger tracking.
+  - Standardize critically-damped Apple spring curves (`cubic-bezier(0.22, 1, 0.36, 1)`) across 32 card modules, enforce global `touch-action: manipulation` on buttons/links (zero 300ms iOS tap delay), refine `:active` tactile press (`75ms` press, `240ms` spring release), and add smooth stage reveal animation to Camera's expanded viewer.
+
+### Performance & Fixed
+
+- **Lower GPU Memory & Zero-Allocation DOM Reconciliation:** remove 24 permanent idle `will-change` layer promotions across cards (preserving `will-change` only on active animations and map panning), rewrite `src/shared/view-reconcile.ts` to eliminate intermediate array allocations on every Home Assistant state tick, and avoid redundant `--nodalia-font-family` style invalidations in `applyCardFontFamily`.
+- **Theme Surface Fallbacks (`--card-background-color`):** add safe `--card-background-color` fallbacks to remaining bare `color-mix(..., var(--ha-card-background))` usages in Room Summary metric chips, Power Flow, Weather chart strokes, and Media Player.
+- **Camera Clip Playback Cleanup:** immediately pause and unload `<video>` elements when tearing down the expanded Camera portal and cancel in-flight clip browse/resolve generations on `disconnectedCallback` so Safari/iOS stops audio and buffering instantly on close or view switch.
+
+## [3.1.0-alpha.4] - 2026-12-23
+
+### Changed
+
+- **Suite-Wide Motion & Animation Overhaul (All 25 Cards, Popups & Visual Editors):**
+  - Replace inverted ballooning button/bubble bounces (`scale(1.08–1.12)`) across Light, Fan, Humidifier, Cover, Climate, Vacuum, Advance Vacuum, Media Player, Graph, Notifications, Person, Weather, Power Flow, and Alarm Panel with unified tactile glass compression-and-settle physics (`scale(0.935) -> scale(1.022) -> 1`).
+  - Switch global `:active` press feedback in `card-focus.css` to the individual CSS `scale` property (`0.945` for buttons, `0.985` for interactive `ha-card[role="button"]`) so press feedback never overwrites `transform: translate(...)` positioning.
+  - Eliminate vertical/horizontal `scaleX(0.18)` and `scaleY(0.94)` control squashing on Light mode switches and expanding control/preset panels across Light, Fan, Humidifier, Vacuum, Entity, and Media Player.
+  - Replace heavy/bouncy entrances (`translateY(12–18px)`, list-row overshoot, fuzzy `filter: blur(8px)` in Alarm Panel, and harsh `content-bounce` scaling) with crisp GPU-composited `translate3d` critically-damped motion (`cubic-bezier(0.22, 1, 0.36, 1)`).
+  - Replace `clip-path` slit reveals on Calendar expanded dialogs and Weather popups/alerts with smooth glass sheet elevation, add native modal/bottom-sheet entrance animations to Camera's Apple Home lightbox and Climate's schedule sheet, and add smooth accordion reveal animations across all 25 visual editors.
+  - Smooth device-specific motion (`vacuum` / `advance-vacuum` sweep, circular dial thumb magnetic grab, `scenes` launch, `graph` area/tooltip reveal, `navigation` dock slide, `room-summary` body transition, and `animateViewState` opacity floor).
+- **Dark Mode Visual Harmony & Surface Polish:**
+  - Replace the milky white top-half wash (`6% -> 48%` / `9% -> 22%`) in `ha-card::before` across 17 cards and Weather Card's double top haze with a razor-clean `2px` top specular glass rim so Dark Mode surfaces stay deep, velvety, and consistent without chalky haze.
+  - Suppress Home Assistant's internal `--ha-card-border-width: 0px` globally on `ha-card` (while still honoring explicit YAML `styles.card.border` overrides) and remove harsh `1px solid` white wireframe borders on circular icon bubbles across Fav, Alarm Panel, Light, Fan, Humidifier, Cover, Entity, Vacuum, Climate, Circular Gauge, Media Player, Lock, Notifications, Weather, and Calendar.
+
+### Fixed
+
+- **Crystal Dial Appearance With Animations Disabled (Climate, Circular Gauge, Fan, Humidifier & Cover):** restore the crystal glass top specular bevel and floating elevation `box-shadow` directly on `.climate-card__dial`, `.gauge-card__dial`, and circular device dials instead of relying on `climate-card-dial-bloom`'s `100%` animation fill state, so disabling animations or enabling `prefers-reduced-motion` preserves the full crystal-glass dial look.
+- **Calendar Card Surface Fallback in Dark & Light Themes:** stop passing `var(--ha-card-background)` inside `color-mix()` in `nodalia-calendar-card` (which invalidated the card background and exposed a black/gray hole whenever a theme used a gradient or only defined `--card-background-color`), separating base `background` with safe `--card-background-color` fallback and layered diagonal tinting.
+
+## [3.1.0-alpha.3] - 2026-12-23
+
+### Added
+
+- **Camera Card Apple Home Detection Sensors & Scrubbable Event Clips Timeline:** configure detection sensors (`binary_sensor`, `sensor`, `event`, `input_boolean`, `switch`) per camera directly from the Camera visual editor with event types (**Motion**, **Person**, **Vehicle**, **Animal**, **Package**, **Doorbell**, or **Custom** label), automatic `camera.record` capture with per-camera cooldown and lookback, live frosted detection badges on preview and expanded views, `media_source/browse_media` + `media_source/resolve_media` playback, an Apple Home–style horizontal clip timeline with event-type filter pills, keyboard `←`/`→` navigation, floating frosted video playback controls (`-10s`, play/pause, `+10s`, scrubber, `1×/2×`, mute), and one-tap return to **Live**.
+- **Configurable Card Typography (All 25 Cards & Visual Editors):** introduce a cozy rounded default typeface (`ui-rounded` / SF Pro Rounded with `Avenir Next` / `Plus Jakarta Sans` fallbacks) and add a **Card font family** selector (`font_family`) with curated presets plus custom font-family input right inside every card's visual editor.
+
+### Changed
+
+- **Unified Compact Accordion Redesign Across All 25 Visual Editors:** redesign all 25 card visual editors with Nodalia 3.1's borderless liquid-glass card sections (`22px`), recessed `14px` inputs with focus halos, tactile `40px × 22px` switches, glass-bubble action pills, and automatic collapsible section accordions (keeping **General** open and compacting secondary sections until tapped, with auto-expand when clicking header `Add` buttons). Reorganize section order in Camera, Light, Power Flow, Media Player, and Weather editors for a more intuitive flow.
+- **Refined Silk Atmospheric Gradients & Dark-Mode Elevation:** replace the heavy `alpha.2` top white wash and harsh corner-spotlight blobs across 20+ cards with a silky, full-bleed low-contrast atmospheric gradient and an ultra-crisp `1px` top specular rim for clearer Dark Mode separation on OLED displays (while preserving Light Card's signature ambient outer illumination glow).
+- **Responsive Mobile Scaling & Sleeker Media Player Buttons:** replace opaque gray idle Media Player buttons with crisp dark-crystal glass (keeping artwork-tinted frosted glass during playback), and add `@container` responsive typography and compact spacing to Media Player, Vacuum, and Person cards so names like `Apple TV`, `Televisor`, `HomePod mini`, `Roborock Qrevo S`, `Santi`, and `Arturo` stay legible without clipping on narrow 2- and 3-column mobile grids.
+- **Integral Advance Vacuum Card Redesign:** remove legacy `1px` inner borders from map HUD tools, floating room markers, segmented mode tabs, room chips, and dock/cleaning option pills in favor of frosted borderless liquid-glass controls, a recessed glass utility tray, and framed live map depth.
+- **Spring Tactile Motion Across All 25 Cards:** adopt shared spring easing (`cubic-bezier(0.22, 1, 0.36, 1)`) and crisp tactile press feedback (`:active` compression) with full `prefers-reduced-motion` support.
+
+### Fixed
+
+- **Camera Popup Multi-Camera Live Switching:** fix switching between configured cameras inside the expanded Camera lightbox so tapping another camera pill properly disposes the previous stream, switches the active tab and title, mounts the new live `ha-camera-stream` / go2rtc feed, and refreshes that camera's event clips timeline.
+- **Camera Expanded Viewport Fit:** constrain expanded camera stage height (`max-height: min(56vh, 540px)`) so the toolbar, live/clip stage, and Apple Home timeline dock fit cleanly inside a single screen without scrolling.
+
+## [3.1.0-alpha.2] - 2026-12-23
+
+### Changed
+
+- **Signature Multi-Layered Nodalia Gradients (All 25 Cards):** elevate active-state card surfaces with luminous top-left focal radial blooms, subtle bottom-right counter-glows, and delicate top-edge glass specular sheens while preserving all YAML `styles.card.background` gradient overrides and Light Card's ambient outer illumination glow.
+- **Climate "Liquid Glass Bubble" Controls Suite-Wide:** propagate Climate Card's tactile crystal-glass bubble button aesthetic (frosted backdrop blur, top-left specular radial highlight, subtle upper rim bevel, and soft floating elevation) across Light, Fan, Humidifier, Cover, Alarm Panel, Lock, Vacuum, Advance Vacuum, Media Player, Room Summary, Scenes, Weather, Entity, Graph, Notifications, News, and Navigation Bar.
+- **Insignia Card Pill Redesign:** streamline `nodalia-insignia-card` into a compact borderless glass pill with a `26px` frosted tinted icon bubble, remove the redundant dot separator, and render numeric values in bold `tabular-nums` accent-tinted ink with balanced Dark & Light contrast.
+- **Tactile Circular Bubble Sliders (Light, Fan, Humidifier, Cover & Climate Compact):** replace blunt `scaleX`-squished slider bars with true pill-width fills and crisp circular white tactile thumbs (`22px` bubble centered inside the `28px` pill track with subtle lift on hover/drag) across brightness, temperature, color, fan speed, humidity, cover position, and compact climate temperature sliders.
+- **Climate Dial Geometry & Header Clarity:** re-center dial typography and cap mode button sizing/gaps inside the inner dial circle so mode buttons never touch or overlap dial arc endpoints; avoid duplicating current temperature in the header chip when it is already shown inside the dial (while keeping explicit `show_current_temperature_chip: true` and compact layout behavior intact); and group bottom steppers into a centered pill dock.
+- **Graph Card Continuous Curve & Live Endpoint Redesign:** linearly interpolate sparse history buckets and render a Fritsch-Carlson monotone cubic Bezier spline with `vector-effect: non-scaling-stroke`, replace `pathLength="1"` / `stroke-dasharray: 1` entrance drawing with GPU `clip-path` reveal so Chromium never breaks curves into dashes on stretched SVGs, and add a glowing live endpoint indicator dot.
+- **Light Card Ambient Illumination Glow:** restore the soft colored light glow radiating around active Light cards so lit bulbs illuminate the surrounding dashboard surface with their real active color/warmth.
+- **Calendar Frameless Surface & Event Polish:** remove the stray Home Assistant `--ha-card-border-width` mini-frame on `nodalia-calendar-card`, add vertical calendar-color accent bars on event pills, and soften delete buttons at rest until hovered.
+- **Comprehensive Nodalia Bubble Popup Redesign (Calendar, Climate Schedule, Camera Lightbox, Power Flow Home & Media Browser):** unify all dialogs under a cohesive `30px` borderless glass sheet system with frosted backdrop blur, top-left accent ambient glow, and hero icon-bubble headers; add today-highlighted columns, centered empty states, and a solid-accent composer CTA to Calendar; wrap Climate Schedule's toggle and days in soft recessed rounded cards with borderless luminous gradient time blocks and sticky borderless pill actions; add live status badges and interactive multi-camera switcher pills inside Camera's expanded lightbox; replace Power Flow Home's floating tile with a horizontal KPI summary pill and proportional per-device wattage bars + share percentages; and remove inner hairline borders from Media Browser controls and rows.
+- **Media Player, Camera, Vacuum, Weather, Circular Gauge, News & Navigation Bar Polish:** clean up Media Player's frosted artwork glass transport dock and controls by removing `1px` inner hairline borders; add floating frosted camera name and live pills to Camera mosaic tiles and center the expanded unavailable placeholder; center Vacuum's circular action bubbles cleanly without a stretched bar; give Weather a luminous circular condition bubble and borderless frosted alert sheet; promote News Card's hero image above the headline; highlight Navigation Bar's active tab with a luminous primary-color glass bubble; and add an ambient active-room glow to Room Summary.
+
+## [3.1.0-alpha.1] - 2026-12-22
+
+### Changed
+
+- **Borderless Nodalia Bubble Visual System (All 25 Cards):** remove default `1px` outer card borders (`border: "none"` by default, while continuing to honor explicit `styles.card.border` overrides in YAML), replace neon outer drop-shadow halos with calm neutral ambient lift, and unify single-pill sliders across Light, Fan, Humidifier, Cover, and Climate compact layouts without double-bordered outer tracks.
+- **Light, Climate, Scenes, Media Player & News Polish:** align Light's default brightness slider fill with the light's active color/warmth, keep up to three Climate dial mode buttons on a single horizontal row inside the dial, harmonize Media Player's progress bar with album cover backgrounds, calm Scenes radial spotlights while removing truncated grid hints, and align News Card headlines with the Nodalia sans-serif typography.
+- **Room Summary Hub Home Overview:** reorganize quick controls with live status badges on Lights/Covers/Fans pills, fuse climate up/down controls into a unified `[ − | target° | + ]` thermostat stepper capsule, visually frame the right navigation rail in a recessed vertical pill dock, avoid duplicating media playback toggles when the embedded media player is visible, and stretch the embedded Media Player cleanly across the full hub stage width.
+- **Calendar, Climate, Camera & Power Flow Popups:** redesign expanded overlays (Calendar agenda/detail/composer, Climate weekly schedule editor, Camera live-stream lightbox, and Power Flow home device breakdown) into cohesive borderless rounded bubble sheets with frosted backdrop blur.
+
+### Fixed
+
+- **Power Flow High-Density Chip Overlaps:** reserve dynamic vertical clearance for top (`Solar`/`Gas`) and bottom (`Battery`/`Water`/`Grid`/`Individual`) node info stacks so `Today`/`Month` consumption chips in the header never collide with `Solar`, bottom labels never clip outside the card, and the `Home` label stays readable over incoming vertical flow lines.
+
 ## [3.0.8-alpha.2] - 2026-12-15
 
 ### Security

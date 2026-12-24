@@ -58,7 +58,7 @@
   var utils_empty_state_default = ":host{display:block}*{box-sizing:border-box}[class$=--empty]{display:grid;gap:8px}[class$=__empty-title]{color:var(--primary-text-color);font-size:15px;font-weight:700}[class$=__empty-text]{color:var(--secondary-text-color);font-size:13px;line-height:1.5}";
 
   // src/shared/card-focus.css
-  var card_focus_default = "[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}";
+  var card_focus_default = ':host{--nodalia-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);--nodalia-ease-settle: cubic-bezier(0.16, 1, 0.3, 1);--nodalia-ease-bounce: cubic-bezier(0.32, 1.38, 0.56, 1);--nodalia-ease-press: cubic-bezier(0.2, 0.85, 0.3, 1);font-family:var(--nodalia-font-family, ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Quicksand", "Varela Round", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}button,input,select,textarea{font-family:inherit}ha-card{--ha-card-border-width: 0px;--ha-card-border-color: transparent;transition:background 320ms var(--nodalia-ease-spring),box-shadow 320ms var(--nodalia-ease-spring),transform 260ms var(--nodalia-ease-spring),scale 240ms var(--nodalia-ease-spring)}:is(button,[role=button],a[href]){touch-action:manipulation}:is(button,[role=button]):not(:disabled){transition-timing-function:var(--nodalia-ease-spring)}:is(button,[role=button]):not(:disabled):not(ha-card){transition-property:transform,scale,background,background-color,box-shadow,color,opacity;transition-duration:240ms}:is(button,[role=button]):not(:disabled):not(ha-card):active{scale:0.94;transition-duration:75ms;transition-timing-function:var(--nodalia-ease-press)}ha-card[role=button]:not([aria-disabled=true]):active{scale:0.985;transition-duration:85ms;transition-timing-function:var(--nodalia-ease-press)}@media(prefers-reduced-motion:reduce){ha-card,:is(button,[role=button]):not(:disabled):active{scale:none!important;transform:none!important;transition:none!important}}[data-nodalia-card-focus-frame]{display:none;position:absolute;box-sizing:border-box;border:2px solid var(--primary-color, #71c0ff);border-radius:inherit;pointer-events:none;z-index:100}:host(:focus-within) [data-nodalia-card-focus-frame],:is(ha-card,.insignia-card,.media-player-card):focus-within>[data-nodalia-card-focus-frame]{display:block}:is(ha-card,.insignia-card,.media-player-card,[data-nodalia-focus=card]){outline:none!important}:is(button,a[href],summary,[role=button],[role=slider],[tabindex]):not(input,select,textarea){outline:none}:host([data-nodalia-keyboard-focus]) :is(button,a[href],summary,[role=button],[role=slider],[tabindex]):focus-visible:not(input,select,textarea,[data-nodalia-pointer-focus],[data-nodalia-focus=card],ha-card,.insignia-card,.media-player-card){outline:2px solid var(--primary-color, #71c0ff);outline-offset:-3px}';
 
   // src/shared/config-values.ts
   var isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -142,6 +142,7 @@
       "bindEditorDialogLayoutFix",
       "releaseEditorDialogLayoutFix",
       "clampEditorDialogScroll",
+      "enhanceEditorSections",
       "renderReducedMotionStyles",
       "captureEditorFocusState",
       "restoreEditorFocusState",
@@ -718,6 +719,17 @@
       const getReal = () => {
         if (!realClass) {
           realClass = loadClass();
+          if (options.editorTag && realClass.prototype) {
+            const proto = realClass.prototype;
+            if (!proto.__nodaliaFontHooked && typeof proto.setConfig === "function") {
+              const origSetConfig = proto.setConfig;
+              proto.__nodaliaFontHooked = true;
+              proto.setConfig = function nodaliaSetConfigWithFont(config) {
+                applyCardFontFamily(this, config);
+                return origSetConfig.call(this, config);
+              };
+            }
+          }
         }
         return realClass;
       };
@@ -1901,10 +1913,261 @@
       }
       return nodes;
     }
+    const NODALIA_FONT_PRESETS = {
+      rounded: 'ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Quicksand", "Varela Round", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      system: 'var(--primary-font-family, var(--paper-font-body1_-_font-family, -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", sans-serif))',
+      geometric: '"Avenir Next", "Futura", "Century Gothic", "Trebuchet MS", "Plus Jakarta Sans", "Inter", sans-serif',
+      humanist: '"Optima", "Gill Sans", "Candara", "Segoe UI", sans-serif',
+      serif: 'ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif',
+      mono: 'ui-monospace, "SF Mono", "Menlo", "Consolas", "Roboto Mono", monospace'
+    };
+    function resolveNodaliaFontFamily(raw) {
+      const text = String(raw ?? "").trim();
+      if (!text) return "";
+      if (Object.prototype.hasOwnProperty.call(NODALIA_FONT_PRESETS, text)) {
+        return NODALIA_FONT_PRESETS[text] || "";
+      }
+      if (text.length > 120 || /[{};<>()\\@\r\n\0]/.test(text)) {
+        return "";
+      }
+      return text;
+    }
+    function applyCardFontFamily(host, config) {
+      if (!host || !host.style || typeof host.style.setProperty !== "function") return;
+      const raw = isObject(config) ? config.font_family : "";
+      const resolved = resolveNodaliaFontFamily(raw);
+      const current = host.style.getPropertyValue("--nodalia-font-family");
+      if (resolved) {
+        if (current !== resolved) host.style.setProperty("--nodalia-font-family", resolved);
+      } else if (current) {
+        host.style.removeProperty("--nodalia-font-family");
+      }
+    }
+    function syncEditorFontFamilyControl(editorHost, sections) {
+      const stylesSection = sections.find((sec) => Boolean(sec.querySelector('[data-editor-toggle="styles"], [data-field^="styles."]'))) || sections[0];
+      if (!stylesSection) return;
+      const grid = stylesSection.querySelector(":scope > .editor-grid") || stylesSection.querySelector(".editor-grid");
+      if (!grid) return;
+      const hostRecord = editorHost;
+      const rawConfig = isObject(hostRecord._config) ? hostRecord._config : isObject(hostRecord.config) ? hostRecord.config : null;
+      if (!rawConfig) return;
+      const lang = window.NodaliaI18n?.resolveLanguage?.(hostRecord._hass ?? hostRecord.hass, "") || "en";
+      const isEs = lang === "es";
+      const currentRaw = typeof rawConfig.font_family === "string" ? rawConfig.font_family.trim() : "";
+      const isPreset = currentRaw === "" || Object.prototype.hasOwnProperty.call(NODALIA_FONT_PRESETS, currentRaw);
+      const selectVal = currentRaw === "rounded" ? "" : isPreset ? currentRaw : "__custom__";
+      let wrap = grid.querySelector("[data-nodalia-font-control]");
+      if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.className = "editor-field editor-field--full";
+        wrap.setAttribute("data-nodalia-font-control", "1");
+        wrap.innerHTML = `
+        <span>${isEs ? "Tipografía de la tarjeta" : "Card font family"}</span>
+        <select data-nodalia-font-select>
+          <option value="">${isEs ? "Redondeada elegante (Nodalia 3.1)" : "Rounded cozy (Nodalia 3.1)"}</option>
+          <option value="system">${isEs ? "Sistema / Home Assistant" : "System / Home Assistant"}</option>
+          <option value="geometric">${isEs ? "Geométrica (Avenir / Futura)" : "Geometric (Avenir / Futura)"}</option>
+          <option value="humanist">${isEs ? "Humanista (Optima / Gill Sans)" : "Humanist (Optima / Gill Sans)"}</option>
+          <option value="serif">${isEs ? "Editorial (Serif)" : "Editorial (Serif)"}</option>
+          <option value="mono">${isEs ? "Monospace (Técnica)" : "Monospace"}</option>
+          <option value="__custom__">${isEs ? "Personalizada…" : "Custom…"}</option>
+        </select>
+        <input type="text" data-nodalia-font-input placeholder="${isEs ? "Ej: Avenir Next, Georgia, Futura" : "e.g. Avenir Next, Georgia, Futura"}" hidden />
+      `;
+        const emitFont = (nextVal) => {
+          const latest = isObject(hostRecord._config) ? hostRecord._config : isObject(hostRecord.config) ? hostRecord.config : rawConfig;
+          const next = { ...latest };
+          const cleaned = nextVal.trim();
+          if (cleaned) next.font_family = cleaned;
+          else delete next.font_family;
+          if (isObject(hostRecord._config)) hostRecord._config = next;
+          if (isObject(hostRecord.config)) hostRecord.config = next;
+          editorHost.dispatchEvent(new CustomEvent("config-changed", {
+            bubbles: true,
+            composed: true,
+            detail: { config: next }
+          }));
+        };
+        let customInputTimer = null;
+        const sel2 = wrap.querySelector("[data-nodalia-font-select]");
+        const inp2 = wrap.querySelector("[data-nodalia-font-input]");
+        sel2?.addEventListener("change", (event) => {
+          event.stopPropagation();
+          const v = sel2.value;
+          if (v === "__custom__") {
+            if (inp2) {
+              inp2.hidden = false;
+              inp2.focus();
+            }
+            return;
+          }
+          if (customInputTimer) {
+            clearTimeout(customInputTimer);
+            customInputTimer = null;
+          }
+          if (inp2) inp2.hidden = true;
+          emitFont(v);
+        });
+        inp2?.addEventListener("change", (event) => {
+          event.stopPropagation();
+          if (customInputTimer) {
+            clearTimeout(customInputTimer);
+            customInputTimer = null;
+          }
+          emitFont(inp2.value);
+        });
+        inp2?.addEventListener("input", (event) => {
+          event.stopPropagation();
+          if (customInputTimer) clearTimeout(customInputTimer);
+          customInputTimer = setTimeout(() => {
+            customInputTimer = null;
+            emitFont(inp2.value);
+          }, 280);
+        });
+        grid.append(wrap);
+      }
+      const sel = wrap.querySelector("[data-nodalia-font-select]");
+      const inp = wrap.querySelector("[data-nodalia-font-input]");
+      if (sel && sel !== editorHost.shadowRoot?.activeElement) {
+        sel.value = selectVal;
+      }
+      if (inp) {
+        const showCustom = selectVal === "__custom__" || sel?.value === "__custom__";
+        inp.hidden = !showCustom;
+        if (!isPreset && inp !== editorHost.shadowRoot?.activeElement) {
+          inp.value = currentRaw;
+        }
+      }
+    }
+    const editorSectionStates = /* @__PURE__ */ new WeakMap();
+    function normalizeEditorSectionHeaderLayout(header, extraControl) {
+      let heading = header.querySelector(":scope > .editor-section__heading");
+      if (!heading) {
+        const existingWrap = [...header.children].find(
+          (child) => child instanceof HTMLElement && child.tagName === "DIV" && !child.classList.contains("editor-section__actions") && !child.classList.contains("editor-section__header-controls") && Boolean(child.querySelector(".editor-section__title"))
+        );
+        if (existingWrap instanceof HTMLElement) {
+          existingWrap.classList.add("editor-section__heading");
+          heading = existingWrap;
+        } else {
+          const titleEl = header.querySelector(":scope > .editor-section__title");
+          const hintEl = header.querySelector(":scope > .editor-section__hint");
+          if (titleEl || hintEl) {
+            heading = document.createElement("div");
+            heading.className = "editor-section__heading";
+            header.insertBefore(heading, header.firstChild);
+            if (titleEl) heading.append(titleEl);
+            if (hintEl) heading.append(hintEl);
+          }
+        }
+      }
+      let controls = header.querySelector(":scope > .editor-section__header-controls");
+      const movableControls = [...header.children].filter(
+        (child) => child instanceof HTMLElement && child !== heading && child !== controls && (child.tagName === "BUTTON" || child.classList.contains("editor-section__actions"))
+      );
+      if ((movableControls.length > 0 || extraControl) && !controls) {
+        controls = document.createElement("div");
+        controls.className = "editor-section__header-controls";
+        header.append(controls);
+      }
+      if (controls) {
+        movableControls.forEach((node) => controls?.append(node));
+        if (extraControl && extraControl.parentElement !== controls) {
+          controls.append(extraControl);
+        }
+      }
+    }
+    function enhanceEditorSections(editorHost) {
+      if (!(editorHost instanceof HTMLElement) || !editorHost.shadowRoot) {
+        return;
+      }
+      const editorRoot = editorHost.shadowRoot.querySelector(".editor");
+      if (!editorRoot) {
+        return;
+      }
+      const sections = [...editorRoot.querySelectorAll(":scope > .editor-section")];
+      if (sections.length <= 1) {
+        return;
+      }
+      let stateMap = editorSectionStates.get(editorHost);
+      if (!stateMap) {
+        stateMap = /* @__PURE__ */ new Map();
+        editorSectionStates.set(editorHost, stateMap);
+      }
+      const activeEl = editorHost.shadowRoot.activeElement;
+      sections.forEach((section, index) => {
+        const header = section.querySelector(":scope > .editor-section__header");
+        if (!header) {
+          return;
+        }
+        const nativeToggle = section.querySelector("[data-editor-toggle]");
+        if (nativeToggle) {
+          section.dataset.editorAccordion = "native";
+          const isExpanded = nativeToggle.getAttribute("aria-expanded") === "true";
+          section.classList.toggle("is-collapsed", !isExpanded);
+          normalizeEditorSectionHeaderLayout(header);
+          if (header.dataset.nodaliaAccordionBound !== "1") {
+            header.dataset.nodaliaAccordionBound = "1";
+            header.addEventListener("click", (event) => {
+              const target = event.target instanceof Element ? event.target : null;
+              if (target?.closest("button, input, select, textarea, a, label")) {
+                return;
+              }
+              nativeToggle.click();
+            });
+          }
+          return;
+        }
+        const titleText = header.querySelector(".editor-section__title")?.textContent?.trim() || "";
+        const key = section.dataset.editorSectionKey || (index === 0 ? "__first__" : `sec-${index}-${titleText.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 36)}`);
+        let isOpen = stateMap.has(key) ? stateMap.get(key) === true : index === 0;
+        if (!isOpen && activeEl instanceof Node && section.contains(activeEl) && !header.contains(activeEl)) {
+          isOpen = true;
+          stateMap.set(key, true);
+        }
+        section.dataset.editorAccordion = "auto";
+        section.dataset.editorSectionKey = key;
+        let chevron = header.querySelector("[data-editor-section-toggle]");
+        if (!chevron) {
+          chevron = document.createElement("button");
+          chevron.type = "button";
+          chevron.className = "editor-section__chevron";
+          chevron.setAttribute("data-editor-section-toggle", key);
+          chevron.setAttribute("aria-label", titleText || "Toggle section");
+          chevron.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
+        }
+        normalizeEditorSectionHeaderLayout(header, chevron);
+        const applyState = (open) => {
+          stateMap?.set(key, open);
+          section.classList.toggle("is-collapsed", !open);
+          chevron?.setAttribute("aria-expanded", open ? "true" : "false");
+        };
+        applyState(isOpen);
+        if (header.dataset.nodaliaAccordionBound !== "1") {
+          header.dataset.nodaliaAccordionBound = "1";
+          header.addEventListener("click", (event) => {
+            const target = event.target instanceof Element ? event.target : null;
+            const clickedChevron = target?.closest("[data-editor-section-toggle]");
+            const clickedOtherButton = !clickedChevron && target?.closest("button, input, select, textarea, a, label");
+            if (clickedOtherButton) {
+              if (section.classList.contains("is-collapsed")) {
+                applyState(true);
+              }
+              return;
+            }
+            event.preventDefault();
+            applyState(section.classList.contains("is-collapsed"));
+            clampEditorDialogScroll(editorHost);
+          });
+        }
+      });
+      syncEditorFontFamilyControl(editorHost, sections);
+    }
     function bindEditorDialogLayoutFix(editorHost) {
       if (!(editorHost instanceof HTMLElement)) {
         return;
       }
+      enhanceEditorSections(editorHost);
       if (findParentNodaliaEditorHost(editorHost)) {
         releaseEditorDialogLayoutFix(editorHost);
         return;
@@ -2062,6 +2325,7 @@
       if (!(editorHost instanceof HTMLElement) || typeof window === "undefined") {
         return;
       }
+      enhanceEditorSections(editorHost);
       if (editorHost._nodaliaEditorDialogLayoutFrame) return;
       const frame = window.requestAnimationFrame(() => {
         if (editorHost._nodaliaEditorDialogLayoutFrame !== frame) return;
@@ -2287,6 +2551,7 @@
       bindEditorDialogLayoutFix,
       releaseEditorDialogLayoutFix,
       clampEditorDialogScroll,
+      enhanceEditorSections,
       renderReducedMotionStyles,
       composeCardSurfaceBackground,
       captureEditorFocusState,

@@ -54,7 +54,6 @@
   width: 8px;
   animation: graph-card-hover-dot-pulse calc(var(--graph-card-hover-duration, 180ms) * 2.35) ease-in-out infinite alternate;
   transform-origin: center;
-  will-change: transform;
 }
 
 .graph-card__tooltip {
@@ -71,13 +70,12 @@
   color: var(--primary-text-color);
   display: grid;
   gap: 8px;
-  max-width: min(260px, calc(100% - 20px));
+  max-width: min(260px, calc(100vw - 24px));
   min-width: 186px;
   padding: 10px 12px 11px;
   pointer-events: none;
   position: fixed;
   transform: var(--graph-tooltip-transform, translate(-50%, -100%));
-  will-change: left, top, transform;
   z-index: 2147483001;
 }
 
@@ -97,7 +95,7 @@
 }
 
 .graph-card__tooltip--entering {
-  animation: graph-card-tooltip-in var(--graph-card-hover-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  animation: graph-card-tooltip-in var(--graph-card-hover-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .graph-card__tooltip-time {

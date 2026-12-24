@@ -1,9 +1,15 @@
 import type { HomeAssistant } from "../../core/types/home-assistant";
 import type { EditorFocusState } from "../../core/types/nodalia-utils";
 import { editorControlValue, isNativeEditorInput } from "../../shared/editor-controls";
+import { EDITOR_TOGGLE_STYLES } from "../../shared/editor-toggle-styles";
 import { MAX_CAMERAS } from "./camera-constants";
 import { escapeHtml, getByPath, isObject } from "./camera-runtime";
 import { DEFAULT_CONFIG, STUB_CONFIG, normalizeConfig } from "./camera-config";
+import {
+  CAMERA_DETECTOR_EVENT_TYPES,
+  compactCameraDetectors,
+  normalizeEventRecording,
+} from "./camera-clips";
 import {
   cameraStreamName,
   compactCameraStreams,
@@ -30,6 +36,8 @@ function editorConfig(raw: unknown) {
     language: typeof config.language === "string" ? config.language : "auto",
     cameras: cameras.map(normalizeCameraEntityId),
     camera_actions: objectRows(config.camera_actions),
+    camera_detectors: objectRows(config.camera_detectors),
+    event_recording: normalizeEventRecording(config.event_recording),
     expanded_actions: objectRows(config.expanded_actions),
     camera_streams: objectRows(config.camera_streams),
     camera_tap_actions: objectRows(config.camera_tap_actions),
@@ -113,7 +121,7 @@ class NodaliaCameraCardEditor extends HTMLElement {
     return window.NodaliaUtils.editorFilteredStatesSignature?.(
       hass,
       this._config?.language,
-      id => /^(camera|light|fan|humidifier|vacuum|cover|climate|lock|switch|input_boolean)\./.test(id),
+      id => /^(camera|binary_sensor|sensor|event|light|fan|humidifier|vacuum|cover|climate|lock|switch|input_boolean)\./.test(id),
     ) ?? "";
   }
 
@@ -131,6 +139,7 @@ class NodaliaCameraCardEditor extends HTMLElement {
       ...normalized,
       camera_streams: compactCameraStreams(normalized.camera_streams),
       camera_tap_actions: compactCameraTapActions(normalized.camera_tap_actions, normalized),
+      camera_detectors: compactCameraDetectors(normalized.camera_detectors),
     });
     fireEvent(this, "config-changed", {
       config: outgoing,
@@ -202,6 +211,13 @@ class NodaliaCameraCardEditor extends HTMLElement {
         }
       });
     }
+    if (Array.isArray(this._config.camera_detectors)) {
+      this._config.camera_detectors.forEach(detector => {
+        if (detector?.camera === previous) {
+          detector.camera = next;
+        }
+      });
+    }
     if (Array.isArray(this._config.camera_tap_actions)) {
       this._config.camera_tap_actions.forEach(action => {
         if (action?.camera === previous) {
@@ -251,6 +267,7 @@ class NodaliaCameraCardEditor extends HTMLElement {
     this._emitConfig(
       field === "tap_action"
       || field === "hold_action"
+      || field === "event_recording.enabled"
       || field.includes("tap_action")
       || field.endsWith(".provider")
       || Boolean(cameraField)
@@ -315,6 +332,9 @@ class NodaliaCameraCardEditor extends HTMLElement {
         if (removedCamera && Array.isArray(this._config.camera_actions)) {
           this._config.camera_actions = this._config.camera_actions.filter(item => item?.camera !== removedCamera);
         }
+        if (removedCamera && Array.isArray(this._config.camera_detectors)) {
+          this._config.camera_detectors = this._config.camera_detectors.filter(item => item?.camera !== removedCamera);
+        }
         if (removedCamera && Array.isArray(this._config.camera_tap_actions)) {
           this._config.camera_tap_actions = this._config.camera_tap_actions.filter(item => item?.camera !== removedCamera);
         }
@@ -350,6 +370,31 @@ class NodaliaCameraCardEditor extends HTMLElement {
           this._config.camera_actions = [];
         }
         this._config.camera_actions.splice(index, 1);
+        this._emitConfig(true);
+        return;
+      }
+      if (action === "add-camera-detector") {
+        const cameras = this._editorCameras().filter(Boolean);
+        const defaultCamera = String(button.dataset.camera || cameras[0] || this._config.entity || "").trim();
+        if (!Array.isArray(this._config.camera_detectors)) {
+          this._config.camera_detectors = [];
+        }
+        if (this._config.camera_detectors.length < 16) {
+          this._config.camera_detectors.push({
+            camera: defaultCamera,
+            entity: "",
+            event_type: "person",
+            label: "",
+          });
+          if (!this._config.event_recording.enabled) {
+            this._config.event_recording.enabled = true;
+          }
+          this._render();
+        }
+        return;
+      }
+      if (action === "remove-camera-detector" && Number.isInteger(index) && index >= 0 && index < this._config.camera_detectors.length) {
+        this._config.camera_detectors.splice(index, 1);
         this._emitConfig(true);
         return;
       }
@@ -500,6 +545,90 @@ class NodaliaCameraCardEditor extends HTMLElement {
             </div>
           `).join("")}
         </div>
+      </section>
+    `;
+  }
+
+  _renderCameraDetectorsSection(config: CameraEditorConfig) {
+    const cameras = this._editorCameras().filter(Boolean);
+    const detectors = Array.isArray(config.camera_detectors) ? config.camera_detectors : [];
+    const recording = normalizeEventRecording(config.event_recording);
+    const showDetails = recording.enabled || detectors.length > 0;
+    const cameraOptions = cameras.map(camId => ({
+      value: camId,
+      label: this._hass?.states?.[camId]?.attributes?.friendly_name || camId,
+    }));
+    const eventTypeOptions = CAMERA_DETECTOR_EVENT_TYPES.map(type => ({
+      value: type,
+      label: `ed.camera.detector_type_${type}`,
+    }));
+    return `
+      <section class="editor-section">
+        <div class="editor-section__header">
+          <div>
+            <div class="editor-section__title">${escapeHtml(this._editorLabel("ed.camera.clips_section_title"))}</div>
+            <div class="editor-section__hint">${escapeHtml(this._editorLabel("ed.camera.clips_section_hint"))}</div>
+          </div>
+          <button type="button" class="editor-button--primary" data-editor-action="add-camera-detector" ${detectors.length >= 16 ? "disabled" : ""}>
+            ${escapeHtml(this._editorLabel("ed.camera.add_detector"))}
+          </button>
+        </div>
+        <div class="editor-grid editor-grid--stacked">
+          ${this._renderCheckboxField("ed.camera.clips_enabled", "event_recording.enabled", recording.enabled)}
+          ${showDetails ? this._renderCheckboxField("ed.camera.clips_auto_record", "event_recording.auto_record", recording.auto_record !== false) : ""}
+        </div>
+        ${detectors.length ? `
+          <div class="editor-list">
+            ${detectors.map((detector, index) => `
+              <div class="editor-card">
+                <div class="editor-card__header">
+                  <strong>${escapeHtml(this._editorLabel("ed.camera.detector_item"))} ${index + 1}</strong>
+                  <button type="button" class="danger" data-editor-action="remove-camera-detector" data-index="${index}">
+                    ${escapeHtml(this._editorLabel("ed.camera.remove_detector"))}
+                  </button>
+                </div>
+                <div class="editor-grid">
+                  ${cameraOptions.length > 1
+                    ? `<label class="editor-field editor-field--full">
+                        <span>${escapeHtml(this._editorLabel("ed.camera.detector_camera"))}</span>
+                        <select data-field="camera_detectors.${index}.camera">
+                          ${cameraOptions.map(opt => `<option value="${escapeHtml(opt.value)}" ${String(detector.camera || cameras[0]) === opt.value ? "selected" : ""}>${escapeHtml(opt.label)}</option>`).join("")}
+                        </select>
+                      </label>`
+                    : ""}
+                  ${this._renderCameraEntityField(
+                    "ed.camera.detector_entity",
+                    `camera_detectors.${index}.entity`,
+                    detector.entity,
+                    "binary_sensor,sensor,event,input_boolean,switch",
+                  )}
+                  ${this._renderSelectField(
+                    "ed.camera.detector_event_type",
+                    `camera_detectors.${index}.event_type`,
+                    detector.event_type || "motion",
+                    eventTypeOptions,
+                  )}
+                  ${this._renderTextField(
+                    "ed.camera.detector_label",
+                    `camera_detectors.${index}.label`,
+                    detector.label,
+                    { placeholder: this._editorLabel("ed.camera.detector_label_placeholder") },
+                  )}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+        ${showDetails ? `
+          <div class="editor-grid">
+            ${this._renderTextField("ed.camera.clips_duration", "event_recording.duration", recording.duration, { placeholder: "20" })}
+            ${this._renderTextField("ed.camera.clips_lookback", "event_recording.lookback", recording.lookback, { placeholder: "4" })}
+            ${this._renderTextField("ed.camera.clips_cooldown", "event_recording.cooldown", recording.cooldown, { placeholder: "30" })}
+            ${this._renderTextField("ed.camera.clips_max_clips", "event_recording.max_clips", recording.max_clips, { placeholder: "24" })}
+            ${this._renderTextField("ed.camera.clips_storage_path", "event_recording.storage_path", recording.storage_path, { placeholder: "/media/nodalia_clips", fullWidth: true })}
+            ${this._renderTextField("ed.camera.clips_media_source_dir", "event_recording.media_source_dir", recording.media_source_dir, { placeholder: "media-source://media_source/local/nodalia_clips", fullWidth: true })}
+          </div>
+        ` : ""}
       </section>
     `;
   }
@@ -699,123 +828,7 @@ class NodaliaCameraCardEditor extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       <style>
-        :host { display: block; }
-        * { box-sizing: border-box; }
-        .editor { color: var(--primary-text-color); display: grid; gap: 16px; }
-        .editor-section {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 18px;
-          display: grid;
-          gap: 14px;
-          padding: 16px;
-        }
-        .editor-section:last-child { margin-bottom: 0; }
-        .editor-section__header { align-items: start; display: flex; gap: 12px; justify-content: space-between; }
-        .editor-section__title { font-size: 15px; font-weight: 700; }
-        .editor-section__hint { color: var(--secondary-text-color); font-size: 12px; line-height: 1.45; }
-        .editor-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .editor-grid--stacked, .editor-field--full { grid-column: 1 / -1; }
-        .editor-field, .editor-toggle { display: grid; gap: 6px; min-width: 0; }
-        .editor-field > span, .editor-toggle > span:not(.editor-toggle__switch) {
-          color: var(--secondary-text-color);
-          font-size: 12px;
-          font-weight: 600;
-        }
-        .editor-field input, .editor-field select, .editor-field textarea {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 12px;
-          color: var(--primary-text-color);
-          font: inherit;
-          min-height: 40px;
-          padding: 10px 12px;
-          width: 100%;
-        }
-        .editor-field textarea { min-height: 76px; resize: vertical; }
-        .editor-control-host, .editor-control-host > * { display: block; width: 100%; }
-        .editor-toggle {
-          align-items: center;
-          column-gap: 10px;
-          cursor: pointer;
-          grid-template-columns: auto minmax(0, 1fr);
-          min-height: 40px;
-          position: relative;
-        }
-        .editor-toggle input {
-          block-size: 1px;
-          inline-size: 1px;
-          margin: 0;
-          opacity: 0;
-          pointer-events: none;
-          position: absolute;
-        }
-        .editor-toggle__switch {
-          background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 12%, transparent);
-          border-radius: 999px;
-          display: inline-flex;
-          height: 22px;
-          position: relative;
-          transition: background 160ms ease, border-color 160ms ease;
-          width: 40px;
-        }
-        .editor-toggle__switch::before {
-          background: rgba(255, 255, 255, 0.92);
-          border-radius: 999px;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
-          content: "";
-          height: 18px;
-          left: 1px;
-          position: absolute;
-          top: 1px;
-          transition: transform 160ms ease;
-          width: 18px;
-        }
-        .editor-toggle input:checked + .editor-toggle__switch {
-          background: var(--primary-color);
-          border-color: var(--primary-color);
-        }
-        .editor-toggle input:checked + .editor-toggle__switch::before {
-          transform: translateX(18px);
-        }
-        .editor-section__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .editor-section__header button,
-        .editor-card__header button {
-          appearance: none;
-          background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-          border-radius: 999px;
-          color: var(--primary-text-color);
-          cursor: pointer;
-          font: inherit;
-          font-size: 12px;
-          font-weight: 700;
-          min-height: 34px;
-          padding: 0 12px;
-        }
-        .editor-section__header button.danger,
-        .editor-card__header button.danger { color: var(--error-color); }
-        .editor-section__header button:disabled { cursor: default; opacity: 0.45; }
-        .editor-list { display: grid; gap: 12px; }
-        .editor-camera-group { display: grid; gap: 10px; padding-block: 4px 12px; }
-        .editor-camera-group + .editor-camera-group { border-top: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent); padding-top: 16px; }
-        .editor-card {
-          background: color-mix(in srgb, var(--primary-text-color) 2%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border-radius: 14px;
-          display: grid;
-          gap: 12px;
-          padding: 12px;
-        }
-        .editor-card__header {
-          align-items: center;
-          display: flex;
-          gap: 10px;
-          justify-content: space-between;
-        }
-        @media (max-width: 640px) { .editor-grid { grid-template-columns: 1fr; } }
+        ${EDITOR_TOGGLE_STYLES}
       </style>
       <div class="editor">
         <section class="editor-section">
@@ -836,8 +849,9 @@ class NodaliaCameraCardEditor extends HTMLElement {
           </div>
         </section>
         ${this._renderCameraListSection(config)}
-        ${this._renderCameraTapActionsSection(config)}
+        ${this._renderCameraDetectorsSection(config)}
         ${this._renderCameraStreamsSection(config)}
+        ${this._renderCameraTapActionsSection(config)}
         ${this._renderExpandedActionsSection(config)}
       </div>
     `;

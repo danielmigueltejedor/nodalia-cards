@@ -341,7 +341,22 @@
     "noCameraEntity": "Geen camera-entiteit",
     "openCamera": "Camera openen",
     "close": "Dichtbij",
-    "expand": "Uitbreiden"
+    "expand": "Uitbreiden",
+    "eventType_motion": "Beweging",
+    "eventType_person": "Persoon",
+    "eventType_vehicle": "Voertuig",
+    "eventType_animal": "Dier",
+    "eventType_package": "Pakket",
+    "eventType_doorbell": "Deurbel",
+    "eventType_custom": "Gebeurtenis",
+    "clipsTimeline": "Tijdlijn",
+    "clipsAll": "Alle",
+    "clipsCount": "{count} opnames",
+    "clipsWaiting": "Wachten op detecties",
+    "clipPrev": "Vorige clip",
+    "clipNext": "Volgende clip",
+    "clipLoading": "Clip laden...",
+    "clipSnapshotReady": "Momentopname · {time}"
   },
   "roomSummaryCard": {
     "cardDescription": "Kameroverzicht met klimaat, aanwezigheid, verlichting, raambekleding, beveiliging en snelle acties.",

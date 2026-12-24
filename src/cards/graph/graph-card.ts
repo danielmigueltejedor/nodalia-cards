@@ -20,9 +20,7 @@ import {
 } from "./graph-runtime";
 import { DEFAULT_CONFIG, STUB_CONFIG, normalizeConfig } from "./graph-config";
 import {
-  buildAreaPath,
   buildInterpolatedSamples,
-  buildSmoothPath,
   escapeSelectorValue,
   formatHoverTimestamp,
   formatNumberValue,
@@ -59,6 +57,127 @@ const finiteSample = (item: { ts: number | null; value: number | null }): item i
 const graphSeriesElement = (node: EventTarget): node is HTMLElement => node instanceof HTMLElement && Boolean(node.dataset.graphSeries);
 const graphSurfaceElement = (node: EventTarget): node is HTMLElement => node instanceof HTMLElement && node.dataset.graphSurface === "chart";
 const graphPrimaryElement = (node: EventTarget): node is HTMLElement => node instanceof HTMLElement && node.dataset.graphAction === "primary";
+
+/** Resample history events into evenly spaced timestamps with linear interpolation across empty buckets (eliminating stair-step artifacts). */
+function buildSmoothGraphSamples(
+  events: HistorySample[],
+  startMs: number,
+  endMs: number,
+  pointsCount: number,
+  fallbackValue: number | null = null,
+): HistorySample[] {
+  if (!events.length || pointsCount < 2 || endMs <= startMs) {
+    return buildInterpolatedSamples(events, startMs, endMs, pointsCount, fallbackValue);
+  }
+  const spanMs = Math.max(endMs - startMs, 1);
+  const stepMs = spanMs / Math.max(pointsCount - 1, 1);
+  const buckets: number[][] = Array.from({ length: pointsCount }, () => []);
+  events.forEach(event => {
+    const clampedTs = clamp(event.ts, startMs, endMs);
+    const idx = clamp(Math.round((clampedTs - startMs) / stepMs), 0, pointsCount - 1);
+    buckets[idx]?.push(event.value);
+  });
+  const means: Array<number | null> = buckets.map(bucket =>
+    bucket.length ? bucket.reduce((sum, v) => sum + v, 0) / bucket.length : null,
+  );
+  const populatedIndices: number[] = [];
+  means.forEach((v, i) => {
+    if (v !== null && Number.isFinite(v)) populatedIndices.push(i);
+  });
+  if (!populatedIndices.length) {
+    return buildInterpolatedSamples(events, startMs, endMs, pointsCount, fallbackValue);
+  }
+  const firstIdx = populatedIndices[0] ?? 0;
+  const lastIdx = populatedIndices[populatedIndices.length - 1] ?? (pointsCount - 1);
+  const firstVal = means[firstIdx] ?? (fallbackValue ?? 0);
+  const lastVal = means[lastIdx] ?? firstVal;
+  let cursor = 0;
+  return means.map((val, index) => {
+    const ts = startMs + (stepMs * index);
+    if (val !== null && Number.isFinite(val)) {
+      return { ts, value: val };
+    }
+    if (index <= firstIdx) {
+      return { ts, value: firstVal };
+    }
+    if (index >= lastIdx) {
+      return { ts, value: lastVal };
+    }
+    while (cursor + 1 < populatedIndices.length && (populatedIndices[cursor + 1] ?? 0) < index) {
+      cursor += 1;
+    }
+    const leftIdx = populatedIndices[cursor] ?? firstIdx;
+    const rightIdx = populatedIndices[cursor + 1] ?? lastIdx;
+    const leftVal = means[leftIdx] ?? firstVal;
+    const rightVal = means[rightIdx] ?? lastVal;
+    const t = rightIdx > leftIdx ? (index - leftIdx) / (rightIdx - leftIdx) : 0;
+    return { ts, value: leftVal + ((rightVal - leftVal) * t) };
+  });
+}
+
+/** Fritsch-Carlson monotone cubic Hermite spline path — fluid, crisp, zero ringing or overshoot. */
+function buildMonotoneCubicPath(points: GraphPoint[]): string {
+  const n = points.length;
+  const first = points[0];
+  if (!first) return "";
+  if (n === 1) return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
+  const second = points[1];
+  if (n === 2 && second) {
+    return `M ${first.x.toFixed(2)} ${first.y.toFixed(2)} L ${second.x.toFixed(2)} ${second.y.toFixed(2)}`;
+  }
+
+  const dx: number[] = [];
+  const dy: number[] = [];
+  const slopes: number[] = [];
+  for (let i = 0; i < n - 1; i += 1) {
+    const p1 = points[i]!;
+    const p2 = points[i + 1]!;
+    const segDx = Math.max(p2.x - p1.x, 1e-4);
+    const segDy = p2.y - p1.y;
+    dx.push(segDx);
+    dy.push(segDy);
+    slopes.push(segDy / segDx);
+  }
+
+  const tangents: number[] = new Array<number>(n).fill(0);
+  tangents[0] = slopes[0] ?? 0;
+  tangents[n - 1] = slopes[n - 2] ?? 0;
+  for (let i = 1; i < n - 1; i += 1) {
+    const mPrev = slopes[i - 1] ?? 0;
+    const mNext = slopes[i] ?? 0;
+    if (mPrev * mNext <= 0) {
+      tangents[i] = 0;
+    } else {
+      const w1 = (2 * (dx[i] ?? 1)) + (dx[i - 1] ?? 1);
+      const w2 = (dx[i] ?? 1) + (2 * (dx[i - 1] ?? 1));
+      tangents[i] = (w1 + w2) / ((w1 / mPrev) + (w2 / mNext));
+    }
+  }
+
+  let path = `M ${first.x.toFixed(2)} ${first.y.toFixed(2)}`;
+  for (let i = 0; i < n - 1; i += 1) {
+    const p1 = points[i]!;
+    const p2 = points[i + 1]!;
+    const stepX = (dx[i] ?? 1) / 3;
+    const cp1x = p1.x + stepX;
+    const cp1y = p1.y + ((tangents[i] ?? 0) * stepX);
+    const cp2x = p2.x - stepX;
+    const cp2y = p2.y - ((tangents[i + 1] ?? 0) * stepX);
+    path += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+  return path;
+}
+
+function buildMonotoneAreaPath(points: GraphPoint[], bottomY: number, rightEdgeX?: number): string {
+  if (!points.length || !Number.isFinite(bottomY)) return "";
+  const first = points[0];
+  const last = points[points.length - 1];
+  if (!first || !last) return "";
+  const linePath = buildMonotoneCubicPath(points);
+  const edgeX = typeof rightEdgeX === "number" && Number.isFinite(rightEdgeX) && rightEdgeX > last.x ? rightEdgeX : last.x;
+  const tail = edgeX > last.x ? ` L ${edgeX.toFixed(2)} ${last.y.toFixed(2)}` : "";
+  return `${linePath}${tail} L ${edgeX.toFixed(2)} ${bottomY.toFixed(2)} L ${first.x.toFixed(2)} ${bottomY.toFixed(2)} Z`;
+}
 let _lazyNodaliaGraphCard: CustomElementConstructor | undefined;
 export function loadNodaliaGraphCard(): CustomElementConstructor {
   if (_lazyNodaliaGraphCard) {
@@ -1366,7 +1485,7 @@ class NodaliaGraphCard extends HTMLElement {
           events.push({ ts: nowTs, value: currentValue });
         }
       }
-      const samples = buildInterpolatedSamples(events, startMs, endMs, pointsCount, currentValue);
+      const samples = buildSmoothGraphSamples(events, startMs, endMs, pointsCount, currentValue);
 
       return {
         ...entry,
@@ -1613,10 +1732,10 @@ class NodaliaGraphCard extends HTMLElement {
     const width = 100;
     const height = 56;
     const paddingX = -5.5;
-    const paddingTop = 4;
+    const paddingTop = 5;
     // Reserve extra bottom headroom so min values and stroke/glow
     // never get clipped by the rounded chart container.
-    const paddingBottom = 14;
+    const paddingBottom = 13;
     const spanX = width - (paddingX * 2);
     const xMin = paddingX;
     const xMax = paddingX + spanX;
@@ -1642,7 +1761,7 @@ class NodaliaGraphCard extends HTMLElement {
         }
 
         const points = entry.samples.map((sample, index) => {
-          const x = paddingX + (spanX * index) / Math.max(entry.samples.length - 1, 1);
+          const x = xMin + (spanX * index) / Math.max(entry.samples.length - 1, 1);
           const normalized = clamp((sample.value - bounds.min) / range, 0, 1);
           const y = paddingTop + ((height - paddingTop - paddingBottom) * (1 - normalized));
           return { x, y };
@@ -1651,8 +1770,8 @@ class NodaliaGraphCard extends HTMLElement {
         return {
           ...entry,
           points,
-          linePath: buildSmoothPath(points),
-          fillPath: buildAreaPath(points, height - paddingBottom),
+          linePath: buildMonotoneCubicPath(points),
+          fillPath: buildMonotoneAreaPath(points, height - paddingBottom),
         };
       }),
     };
@@ -1890,11 +2009,8 @@ class NodaliaGraphCard extends HTMLElement {
     const chartBleedBottom = Math.round(padEdges.bottom);
     // Tint layered over the configured background: color-mix() would reject a gradient.
     const cardBackground = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 10%, transparent) 52%, transparent 100%), ${styles.card.background}`;
-    const computedCardBorder = `1px solid color-mix(in srgb, ${accentColor} 32%, var(--divider-color))`;
-    const cardBorder = String(styles.card.border || "").trim() && styles.card.border !== DEFAULT_CONFIG.styles.card.border
-      ? styles.card.border
-      : computedCardBorder;
-    const cardShadow = `${styles.card.box_shadow}, 0 16px 32px color-mix(in srgb, ${accentColor} 18%, rgba(0, 0, 0, 0.18))`;
+    const cardBorder = styles.card.border;
+    const cardShadow = `${styles.card.box_shadow}, 0 12px 28px rgba(0, 0, 0, 0.14)`;
     const tooltipTint = hover?.values?.[0]?.color || accentColor;
     const animations = this._getAnimationSettings();
     const shouldAnimateEntrance = animations.enabled && this._animateContentOnNextRender;
@@ -1958,7 +2074,7 @@ class NodaliaGraphCard extends HTMLElement {
         }
 
         .graph-card::before {
-          background: linear-gradient(180deg, color-mix(in srgb, ${accentColor} 22%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), rgba(255, 255, 255, 0));
+          background: linear-gradient(180deg, color-mix(in srgb, ${accentColor} 10%, color-mix(in srgb, #ffffff 8%, transparent)) 0%, color-mix(in srgb, #ffffff 2%, transparent) 24%, transparent 56%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -1968,8 +2084,9 @@ class NodaliaGraphCard extends HTMLElement {
 
         .graph-card::after {
           background:
-            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 52%),
-            linear-gradient(135deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%);
+            radial-gradient(circle at 18% 20%, color-mix(in srgb, ${accentColor} 10%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 48%, transparent 86%),
+            radial-gradient(ellipse 85% 70% at 86% 108%, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 66%),
+            linear-gradient(145deg, color-mix(in srgb, ${accentColor} 14%, transparent) 0%, transparent 64%);
           content: "";
           inset: 0;
           pointer-events: none;
@@ -1990,7 +2107,7 @@ class NodaliaGraphCard extends HTMLElement {
         }
 
         .graph-card__content--entering {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.25) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.25) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .graph-card__header {
@@ -2002,7 +2119,7 @@ class NodaliaGraphCard extends HTMLElement {
         }
 
         .graph-card__content--entering .graph-card__header {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 35ms;
         }
 
@@ -2059,11 +2176,13 @@ class NodaliaGraphCard extends HTMLElement {
           -webkit-backdrop-filter: blur(14px);
           align-items: center;
           backdrop-filter: blur(14px);
-          background: color-mix(in srgb, ${accentColor} 24%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%),
+            linear-gradient(180deg, color-mix(in srgb, ${accentColor} 32%, transparent) 0%, color-mix(in srgb, ${accentColor} 18%, transparent) 100%);
+          border: 0;
           border-radius: 999px;
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
             0 10px 24px rgba(0, 0, 0, 0.16);
           color: ${iconGlyphColor};
           display: inline-flex;
@@ -2128,23 +2247,25 @@ class NodaliaGraphCard extends HTMLElement {
 
         .graph-card__content--entering > .graph-card__value,
         .graph-card__content--entering .graph-card__primary-row .graph-card__value {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.2) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.2) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 75ms;
         }
 
         .graph-card__value-number {
           font-size: ${valueSize};
-          font-weight: 520;
+          font-variant-numeric: tabular-nums;
+          font-weight: 540;
           letter-spacing: -0.042em;
           line-height: 0.86;
           min-width: 0;
         }
 
         .graph-card__value-unit {
+          color: var(--secondary-text-color);
           font-size: ${unitSize};
-          font-weight: 560;
+          font-weight: 600;
           line-height: 0.92;
-          opacity: 0.9;
+          opacity: 0.88;
           padding-top: 1px;
         }
 
@@ -2161,7 +2282,7 @@ class NodaliaGraphCard extends HTMLElement {
 
         .graph-card__content--entering > .graph-card__legend,
         .graph-card__content--entering .graph-card__primary-row .graph-card__legend {
-          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-fade-up calc(var(--graph-card-hover-duration) * 2.1) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: 105ms;
         }
 
@@ -2170,12 +2291,14 @@ class NodaliaGraphCard extends HTMLElement {
           align-items: center;
           backdrop-filter: blur(12px);
           background:
-            linear-gradient(135deg, color-mix(in srgb, var(--legend-color) 10%, color-mix(in srgb, var(--primary-text-color) 6%, transparent)), color-mix(in srgb, var(--primary-text-color) 4%, transparent));
-          border: 1px solid color-mix(in srgb, var(--legend-color) 20%, color-mix(in srgb, var(--primary-text-color) 8%, transparent));
+            radial-gradient(circle at 24% 18%, rgba(255, 255, 255, 0.14), transparent 58%),
+            color-mix(in srgb, var(--legend-color) 14%, color-mix(in srgb, var(--primary-text-color) 5%, transparent));
+          border: 0;
           border-radius: ${chipBorderRadius};
           box-shadow:
-            inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent),
-            0 8px 18px rgba(0, 0, 0, 0.1);
+            inset 0 1px 0 rgba(255, 255, 255, 0.18),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+            0 6px 14px rgba(0, 0, 0, 0.12);
           color: var(--primary-text-color);
           cursor: pointer;
           display: inline-flex;
@@ -2183,12 +2306,11 @@ class NodaliaGraphCard extends HTMLElement {
           gap: 6px;
           max-width: min(100%, 184px);
           min-width: 0;
-          opacity: 0.9;
-          padding: 4px 8px;
+          opacity: 0.94;
+          padding: 5px 10px;
           transform: translateZ(0);
           transform-origin: center;
           transition: opacity 160ms ease, transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
-          will-change: transform;
         }
 
         .graph-card__content--entering .graph-card__legend-item {
@@ -2262,7 +2384,7 @@ class NodaliaGraphCard extends HTMLElement {
         }
 
         .graph-card__chart-series-fill--entering {
-          animation: graph-card-area-in var(--graph-card-line-draw-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-area-in var(--graph-card-line-draw-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(40ms + var(--series-delay, 0ms));
         }
 
@@ -2270,96 +2392,112 @@ class NodaliaGraphCard extends HTMLElement {
           display: block;
           fill: none;
           filter: url(#graph-glow);
-          opacity: 0.12;
+          opacity: 0.34;
           stroke-linecap: round;
           stroke-linejoin: round;
-          stroke-width: calc(${lineWidth} * 1.8);
+          stroke-width: calc(${lineWidth}px * 3.4);
+          vector-effect: non-scaling-stroke;
         }
 
         .graph-card__chart-series-line {
           fill: none;
           stroke-linecap: round;
           stroke-linejoin: round;
-          stroke-opacity: 0.96;
-          stroke-width: ${lineWidth};
+          stroke-opacity: 1;
+          stroke-width: calc(${lineWidth}px * 1.15);
+          vector-effect: non-scaling-stroke;
+        }
+
+        .graph-card__live-points-layer {
+          inset: 0;
+          pointer-events: none;
+          position: absolute;
+          z-index: 2;
+        }
+
+        .graph-card__live-point {
+          height: 9px;
+          pointer-events: none;
+          position: absolute;
+          transform: translate(-50%, -50%);
+          width: 9px;
+        }
+
+        .graph-card__live-dot {
+          background: color-mix(in srgb, var(--dot-color) 72%, #ffffff);
+          border-radius: 999px;
+          box-shadow:
+            0 0 0 3.5px color-mix(in srgb, var(--dot-color) 28%, transparent),
+            0 0 14px color-mix(in srgb, var(--dot-color) 62%, transparent);
+          display: block;
+          height: 100%;
+          width: 100%;
         }
 
         .graph-card__chart-series-glow--entering {
-          animation: graph-card-glow-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-glow-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(70ms + var(--series-delay, 0ms));
-          stroke-dasharray: 1;
-          stroke-dashoffset: 1;
         }
 
         .graph-card__chart-series-line--entering {
-          animation: graph-card-line-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-line-draw var(--graph-card-line-draw-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
           animation-delay: calc(70ms + var(--series-delay, 0ms));
-          stroke-dasharray: 1;
-          stroke-dashoffset: 1;
         }
 
         .graph-card__hover-points-layer--entering .graph-card__hover-point {
-          animation: graph-card-hover-point-in var(--graph-card-hover-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-hover-point-in var(--graph-card-hover-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .graph-card__hover-line--entering {
-          animation: graph-card-hover-line-in var(--graph-card-hover-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-hover-line-in var(--graph-card-hover-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .graph-card__legend-item.is-pressing,
         .graph-card__content.is-pressing {
-          animation: graph-card-button-bounce var(--graph-card-button-bounce-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: graph-card-button-bounce var(--graph-card-button-bounce-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         @keyframes graph-card-fade-up {
           0% {
             opacity: 0;
-            transform: translateY(12px) scale(0.97);
+            transform: translate3d(0, 7px, 0) scale(0.988);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes graph-card-item-rise {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.94);
-          }
-          62% {
-            opacity: 1;
-            transform: translateY(0) scale(1.018);
+            transform: translate3d(0, 6px, 0) scale(0.986);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes graph-card-legend-in {
           0% {
             opacity: 0;
-            transform: translateY(8px) scale(0.94);
-          }
-          68% {
-            opacity: 1;
-            transform: translateY(0) scale(1.018);
+            transform: translate3d(0, 5px, 0) scale(0.985);
           }
           100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
           }
         }
 
         @keyframes graph-card-bubble-bloom {
           0% {
             opacity: 0;
-            transform: scale(0.92);
+            transform: scale(0.94);
           }
-          58% {
+          65% {
             opacity: 1;
-            transform: scale(1.04);
+            transform: scale(1.015);
           }
           100% {
             opacity: 1;
@@ -2370,7 +2508,7 @@ class NodaliaGraphCard extends HTMLElement {
         @keyframes graph-card-area-in {
           0% {
             opacity: 0;
-            transform: scaleY(0.74);
+            transform: scaleY(0.88);
           }
           100% {
             opacity: 1;
@@ -2380,45 +2518,47 @@ class NodaliaGraphCard extends HTMLElement {
 
         @keyframes graph-card-line-draw {
           0% {
+            clip-path: inset(0 100% 0 0);
             opacity: 0;
-            stroke-dashoffset: 1;
           }
-          36% {
+          24% {
             opacity: 1;
           }
           100% {
+            clip-path: inset(0 0 0 0);
             opacity: 1;
-            stroke-dashoffset: 0;
           }
         }
 
         @keyframes graph-card-glow-draw {
           0% {
+            clip-path: inset(0 100% 0 0);
             opacity: 0;
-            stroke-dashoffset: 1;
           }
-          36% {
-            opacity: 0.14;
+          24% {
+            opacity: 0.34;
           }
           100% {
-            opacity: 0.14;
-            stroke-dashoffset: 0;
+            clip-path: inset(0 0 0 0);
+            opacity: 0.34;
           }
         }
 
         @keyframes graph-card-tooltip-in {
           0% {
             opacity: 0;
+            scale: 0.96;
           }
           100% {
             opacity: 1;
+            scale: 1;
           }
         }
 
         @keyframes graph-card-hover-point-in {
           0% {
             opacity: 0;
-            transform: translate(-50%, -50%) scale(0.72);
+            transform: translate(-50%, -50%) scale(0.76);
           }
           100% {
             opacity: 1;
@@ -2433,7 +2573,7 @@ class NodaliaGraphCard extends HTMLElement {
           }
           100% {
             opacity: 0.94;
-            transform: scale(1.14);
+            transform: scale(1.08);
           }
         }
 
@@ -2444,7 +2584,8 @@ class NodaliaGraphCard extends HTMLElement {
 
         @keyframes graph-card-button-bounce {
           0% { transform: scale(1); }
-          40% { transform: scale(1.08); }
+          36% { transform: scale(0.935); }
+          72% { transform: scale(1.022); }
           100% { transform: scale(1); }
         }
 
@@ -2596,8 +2737,8 @@ class NodaliaGraphCard extends HTMLElement {
                     ? `<path class="graph-card__chart-series-fill ${shouldAnimateChart ? "graph-card__chart-series-fill--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" d="${entry.fillPath}" fill="url(#graph-fill-${index})"></path>`
                     : ""
                 }
-                <path class="graph-card__chart-series-glow ${shouldAnimateChart ? "graph-card__chart-series-glow--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" pathLength="1" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
-                <path class="graph-card__chart-series-line ${shouldAnimateChart ? "graph-card__chart-series-line--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" pathLength="1" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
+                <path class="graph-card__chart-series-glow ${shouldAnimateChart ? "graph-card__chart-series-glow--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
+                <path class="graph-card__chart-series-line ${shouldAnimateChart ? "graph-card__chart-series-line--entering" : ""}" style="--series-delay:${Math.min(index, 8) * 42}ms;" d="${entry.linePath}" stroke="${escapeHtml(entry.color)}"></path>
               `).join("")}
             </svg>
             ${
@@ -2619,7 +2760,34 @@ class NodaliaGraphCard extends HTMLElement {
                     }).join("")}
                   </div>
                 `
-                : ""
+                : hasGraphData
+                  ? `
+                    <div class="graph-card__live-points-layer" aria-hidden="true">
+                      ${chart.entries.map(entry => {
+                        if (!entry.points.length) return "";
+                        const targetX = chart.width * 0.962;
+                        let anchor = entry.points[entry.points.length - 1]!;
+                        for (let i = 0; i < entry.points.length - 1; i += 1) {
+                          const p1 = entry.points[i]!;
+                          const p2 = entry.points[i + 1]!;
+                          if (p1.x <= targetX && p2.x >= targetX) {
+                            const span = Math.max(p2.x - p1.x, 1e-4);
+                            const t = clamp((targetX - p1.x) / span, 0, 1);
+                            anchor = { x: targetX, y: p1.y + ((p2.y - p1.y) * t) };
+                            break;
+                          }
+                        }
+                        const left = clamp(graphChartXToPercent(anchor.x, chart), 1.5, 97.5);
+                        const top = clamp((anchor.y / chart.height) * 100, 3, 97);
+                        return `
+                          <span class="graph-card__live-point" style="left:${left}%; top:${top}%; --dot-color:${escapeHtml(entry.color)};">
+                            <span class="graph-card__live-dot"></span>
+                          </span>
+                        `;
+                      }).join("")}
+                    </div>
+                  `
+                  : ""
             }
             ${hasGraphData ? "" : `<div class="graph-card__chart-empty">${escapeHtml(window.NodaliaI18n?.translateGraphEmptyHistory?.(this._hass, this._config?.language ?? "auto") || "No history available")}</div>`}
           </div>

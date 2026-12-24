@@ -341,7 +341,22 @@
     "noCameraEntity": "无相机实体",
     "openCamera": "打开相机",
     "close": "关闭",
-    "expand": "扩张"
+    "expand": "扩张",
+    "eventType_motion": "移动",
+    "eventType_person": "人物",
+    "eventType_vehicle": "车辆",
+    "eventType_animal": "动物",
+    "eventType_package": "包裹",
+    "eventType_doorbell": "门铃",
+    "eventType_custom": "事件",
+    "clipsTimeline": "事件时间轴",
+    "clipsAll": "全部",
+    "clipsCount": "{count} 个片段",
+    "clipsWaiting": "等待检测事件",
+    "clipPrev": "上一个片段",
+    "clipNext": "下一个片段",
+    "clipLoading": "正在加载片段...",
+    "clipSnapshotReady": "事件快照 · {time}"
   },
   "roomSummaryCard": {
     "cardDescription": "房间概览，包含气候、占用情况、灯光、窗帘、安全和快捷操作。",

@@ -1,4 +1,8 @@
-.media-player__idle-hero {
+.media-player-card--idle {
+          container-type: inline-size;
+        }
+
+        .media-player__idle-hero {
           align-items: center;
           display: grid;
           gap: 12px;
@@ -71,4 +75,47 @@
            name should not crowd its circular idle artwork. TV idle stays unchanged. */
         .media-player-card--idle:not(.media-player-card--tv) .media-player__idle-hero {
           column-gap: 16px;
+        }
+
+        @container (max-width: 225px) {
+          .media-player-card--idle {
+            padding: 11px 11px;
+          }
+          .media-player__idle-hero,
+          .media-player-card--tv.media-player-card--idle .media-player__idle-hero--tv-off,
+          .media-player-card--idle:not(.media-player-card--tv) .media-player__idle-hero {
+            column-gap: 10px;
+            gap: 10px;
+            grid-template-columns: 32px minmax(0, 1fr) auto;
+          }
+          .media-player__artwork--idle {
+            flex: 0 0 32px;
+            height: 32px;
+            width: 32px;
+          }
+          .media-player__artwork--idle ha-icon {
+            --mdc-icon-size: 16px;
+            height: 16px;
+            width: 16px;
+          }
+          .media-player__idle-name {
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            display: -webkit-box;
+            font-size: clamp(11px, 5.6cqi, 12.5px);
+            font-weight: 650;
+            letter-spacing: -0.015em;
+            line-height: 1.16;
+            white-space: normal;
+          }
+          .media-player-card--idle .media-player__control {
+            height: 32px;
+            min-width: 32px;
+            width: 32px;
+          }
+          .media-player-card--idle .media-player__control ha-icon {
+            --mdc-icon-size: 15px;
+            height: 15px;
+            width: 15px;
+          }
         }

@@ -1,7 +1,7 @@
 export const DEFAULT_LOCK_STYLES = {
   card: {
     background: "var(--ha-card-background, var(--card-background-color, #1c1c20))",
-    border: "1px solid var(--divider-color, #ffffff18)",
+    border: "none",
     border_radius: "var(--nodalia-card-border-radius, 28px)",
     box_shadow: "var(--ha-card-box-shadow, 0 8px 24px #0002)",
     padding: "var(--lock-card-padding, 16px)",

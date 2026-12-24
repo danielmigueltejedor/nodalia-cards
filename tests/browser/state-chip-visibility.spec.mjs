@@ -72,6 +72,7 @@ for (const item of cards) {
       editor.setConfig(window.stateChipConfig); editor.hass = window.makeHass(window.stateChipStates);
       editor.addEventListener('config-changed', event => { window.stateChipSaved = event.detail.config; window.stateChipCard.setConfig(event.detail.config); });
       document.querySelector('#fixture').append(editor);
+      editor.shadowRoot?.querySelectorAll('[data-editor-section-toggle][aria-expanded="false"]').forEach(button => button.click());
     }, item);
     const editor = page.locator(`nodalia-${item.domain}-card-editor`);
     const label = editor.locator(`label:has(input[data-field="${item.option}"])`);

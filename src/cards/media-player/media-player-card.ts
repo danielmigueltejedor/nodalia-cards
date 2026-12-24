@@ -3583,30 +3583,26 @@ class NodaliaMediaPlayer extends HTMLElement {
     const idleCompactChanged = wasIdleCompact !== nextIdleCompact;
     const collapsedToIdle = idleCompactChanged && nextIdleCompact;
     const cardTopHighlight = isLightThemeSurface
-      ? "linear-gradient(180deg, color-mix(in srgb, var(--ha-card-background) 34%, transparent), rgba(255, 255, 255, 0))"
+      ? "linear-gradient(180deg, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1e26)) 34%, transparent), rgba(255, 255, 255, 0))"
       : "linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 6%, transparent), rgba(255, 255, 255, 0))";
     // Soft rounded elevation — Material --ha-card-box-shadow reads as a hard
     // square frame once album art fills the card on light themes.
     const albumCardShadow = "0 1px 2px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.16)";
-    const activeTintPrimaryStrength = isLightThemeSurface ? 52 : 46;
-    const activeTintSecondaryStrength = isLightThemeSurface ? 34 : 30;
-    const activeTintTopStrength = isLightThemeSurface ? 40 : 34;
-    const activeTintBaseStrength = isLightThemeSurface ? 56 : 48;
-    const activeTintMidStrength = isLightThemeSurface ? 34 : 30;
+    const activeTintPrimaryStrength = isLightThemeSurface ? 32 : 26;
+    const activeTintSecondaryStrength = isLightThemeSurface ? 20 : 16;
+    const activeTintTopStrength = isLightThemeSurface ? 22 : 18;
+    const activeTintBaseStrength = isLightThemeSurface ? 34 : 28;
+    const activeTintMidStrength = isLightThemeSurface ? 18 : 14;
     const activeCardBaseBackground = "var(--ha-card-background, var(--card-background-color, #111827))";
     const activeCardBackground = `
-      radial-gradient(circle at 18% 20%, color-mix(in srgb, ${activeTintColor} ${activeTintPrimaryStrength}%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 56%),
-      radial-gradient(circle at top left, color-mix(in srgb, ${activeTintColor} ${activeTintPrimaryStrength}%, transparent) 0%, transparent 62%),
-      radial-gradient(circle at 50% 38%, color-mix(in srgb, ${activeTintColor} ${activeTintSecondaryStrength}%, transparent) 0%, transparent 68%),
-      linear-gradient(180deg, color-mix(in srgb, ${activeTintColor} ${activeTintTopStrength}%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)) 0%, transparent 44%),
-      linear-gradient(135deg, color-mix(in srgb, ${activeTintColor} ${activeTintBaseStrength}%, ${activeCardBaseBackground}) 0%, color-mix(in srgb, ${activeTintColor} ${activeTintMidStrength}%, ${activeCardBaseBackground}) 58%, ${activeCardBaseBackground} 100%)
+      radial-gradient(ellipse 140% 115% at 0% 0%, color-mix(in srgb, ${activeTintColor} ${activeTintPrimaryStrength}%, transparent) 0%, color-mix(in srgb, ${activeTintColor} ${activeTintSecondaryStrength}%, transparent) 48%, transparent 82%),
+      linear-gradient(155deg, color-mix(in srgb, ${activeTintColor} ${activeTintBaseStrength}%, ${activeCardBaseBackground}) 0%, color-mix(in srgb, ${activeTintColor} ${activeTintMidStrength}%, ${activeCardBaseBackground}) 55%, ${activeCardBaseBackground} 100%)
     `.trim();
-    const activeCardBorder = `color-mix(in srgb, ${activeTintColor} 52%, var(--divider-color))`;
-    const activeCardShadow = `inset 0 0 0 999px color-mix(in srgb, ${activeTintColor} ${isLightThemeSurface ? 18 : 16}%, transparent), 0 0 0 1px color-mix(in srgb, ${activeTintColor} 22%, color-mix(in srgb, var(--primary-text-color) 8%, transparent)), ${albumCardShadow}`;
+    const activeCardBorder = "transparent";
+    const activeCardShadow = `${albumCardShadow}`;
     const activeCardHighlight = `
-      radial-gradient(circle at 18% 20%, color-mix(in srgb, ${activeTintColor} 34%, color-mix(in srgb, var(--primary-text-color) 12%, transparent)) 0%, transparent 54%),
-      linear-gradient(135deg, color-mix(in srgb, ${activeTintColor} 24%, transparent) 0%, transparent 68%),
-      linear-gradient(180deg, color-mix(in srgb, ${activeTintColor} ${activeTintTopStrength}%, color-mix(in srgb, var(--primary-text-color) 5%, transparent)), rgba(255, 255, 255, 0))
+      radial-gradient(ellipse 140% 115% at 0% 0%, color-mix(in srgb, ${activeTintColor} ${activeTintTopStrength}%, transparent) 0%, transparent 72%),
+      linear-gradient(160deg, transparent 52%, color-mix(in srgb, #000000 8%, transparent) 100%)
     `.trim();
 
     const markup = `
@@ -3835,8 +3831,17 @@ class NodaliaMediaPlayer extends HTMLElement {
 
         .media-player__progress-fill {
           background: ${playerStyles.progress_color};
+          border-radius: 999px;
           display: block;
           height: 100%;
+        }
+
+        .media-player-card.has-album-background .media-player__progress {
+          background: ${playerStyles.progress_background === DEFAULT_CONFIG.styles.player.progress_background ? "rgba(255, 255, 255, 0.22)" : playerStyles.progress_background};
+        }
+
+        .media-player-card.has-album-background .media-player__progress-fill {
+          background: ${playerStyles.progress_color === DEFAULT_CONFIG.styles.player.progress_color ? "rgba(255, 255, 255, 0.9)" : playerStyles.progress_color};
         }
 
         .media-player__content,
@@ -3854,7 +3859,7 @@ class NodaliaMediaPlayer extends HTMLElement {
         }
 
         .media-player-card:has(.media-player__content--entering) {
-          animation: media-player-rise-in var(--media-player-content-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: media-player-rise-in var(--media-player-content-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .media-player__content--idle {
@@ -3884,7 +3889,7 @@ class NodaliaMediaPlayer extends HTMLElement {
           align-items: center;
           appearance: none;
           background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-          border: 1px solid color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+          border: 0 solid transparent;
           border-radius: 999px;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 6%, transparent), 0 10px 24px rgba(0, 0, 0, 0.16);
           color: inherit;
@@ -4122,7 +4127,7 @@ class NodaliaMediaPlayer extends HTMLElement {
         }
 
         .media-player__tv-source-panel--entering {
-          animation: media-player-panel-in var(--media-player-panel-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: media-player-panel-in var(--media-player-panel-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .media-player__footer {
@@ -4169,7 +4174,7 @@ class NodaliaMediaPlayer extends HTMLElement {
         }
 
         .media-player__tv-volume-wrap--entering {
-          animation: media-player-panel-in var(--media-player-panel-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: media-player-panel-in var(--media-player-panel-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .media-player__volume-slider-shell {
@@ -4373,7 +4378,6 @@ class NodaliaMediaPlayer extends HTMLElement {
         .media-browser__item-main {
           transform: translateZ(0);
           transform-origin: center;
-          will-change: transform;
         }
 
         :is(
@@ -4385,7 +4389,7 @@ class NodaliaMediaPlayer extends HTMLElement {
           .media-browser__item-play,
           .media-browser__item-main
         ).is-pressing {
-          animation: media-player-button-bounce var(--media-player-button-bounce-duration) cubic-bezier(0.22, 0.84, 0.26, 1);
+          animation: media-player-button-bounce var(--media-player-button-bounce-duration) cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .media-player__control,
@@ -4395,8 +4399,8 @@ class NodaliaMediaPlayer extends HTMLElement {
           appearance: none;
           -webkit-backdrop-filter: blur(22px) saturate(1.35);
           backdrop-filter: blur(22px) saturate(1.35);
-          background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c20)) 72%, color-mix(in srgb, var(--primary-text-color, #f4f4f4) 16%, transparent));
-          border: 1px solid color-mix(in srgb, var(--primary-text-color, #f4f4f4) 22%, transparent);
+          background: color-mix(in srgb, var(--primary-text-color, #f4f4f4) 4.5%, transparent);
+          border: 0 solid transparent;
           border-radius: 999px;
           box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color, #f4f4f4) 14%, transparent), 0 10px 24px rgba(0, 0, 0, 0.28);
           color: var(--primary-text-color, #f4f4f4);
@@ -4483,6 +4487,8 @@ class NodaliaMediaPlayer extends HTMLElement {
         }
 
         .media-browser-backdrop {
+          -webkit-backdrop-filter: blur(18px) saturate(1.12);
+          backdrop-filter: blur(18px) saturate(1.12);
           background: ${browserStyles.backdrop};
           inset: 0;
           position: fixed;
@@ -4490,7 +4496,7 @@ class NodaliaMediaPlayer extends HTMLElement {
         }
 
         .media-browser-backdrop--entering {
-          animation: media-player-browser-backdrop-in var(--media-player-browser-duration) cubic-bezier(0.22, 0.84, 0.26, 1) both;
+          animation: media-player-browser-backdrop-in var(--media-player-browser-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .media-browser-panel {
@@ -4498,16 +4504,16 @@ class NodaliaMediaPlayer extends HTMLElement {
           background-color: var(--ha-card-background, var(--card-background-color, #fff));
           border: ${browserStyles.border};
           border-radius: ${browserStyles.border_radius};
-          box-shadow: ${playerStyles.box_shadow}, ${browserStyles.box_shadow};
+          box-shadow: 0 30px 76px rgba(0, 0, 0, 0.4), inset 0 1px 0 color-mix(in srgb, var(--primary-text-color) 9%, transparent);
           display: flex;
           flex-direction: column;
-          gap: 14px;
+          gap: 16px;
           inset: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)) 12px max(16px, calc(env(safe-area-inset-bottom, 0px) + 12px)) 12px;
           isolation: isolate;
           margin: 0 auto;
           max-width: 560px;
           overflow: hidden;
-          padding: 14px;
+          padding: 20px;
           position: fixed;
           z-index: ${Number(config.layout.z_index) + 11};
         }
@@ -4590,15 +4596,60 @@ class NodaliaMediaPlayer extends HTMLElement {
           }
 
           .media-player-card--idle .media-player__control {
-            height: 44px;
-            min-width: 44px;
-            width: 44px;
+            height: 40px;
+            min-width: 40px;
+            width: 40px;
           }
 
           .media-player-card--idle .media-player__control ha-icon {
-            --mdc-icon-size: 20px;
-            height: 20px;
-            width: 20px;
+            --mdc-icon-size: 18px;
+            height: 18px;
+            width: 18px;
+          }
+        }
+
+        @container (max-width: 225px) {
+          .media-player-card--idle {
+            padding: 11px 11px;
+          }
+          .media-player__idle-hero,
+          .media-player-card--tv.media-player-card--idle .media-player__idle-hero--tv-off,
+          .media-player-card--idle:not(.media-player-card--tv) .media-player__idle-hero {
+            column-gap: 10px;
+            gap: 10px;
+            grid-template-columns: 34px minmax(0, 1fr) auto;
+          }
+          .media-player__artwork--idle,
+          .media-player-card--tv.media-player-card--idle .media-player__artwork--idle {
+            flex: 0 0 34px;
+            height: 34px;
+            width: 34px;
+          }
+          .media-player-card--tv.media-player-card--idle .media-player__artwork > ha-icon,
+          .media-player__artwork--idle > ha-icon {
+            --mdc-icon-size: 17px;
+            height: 17px;
+            width: 17px;
+          }
+          .media-player__idle-name {
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            display: -webkit-box;
+            font-size: clamp(11.5px, 6cqi, 13px);
+            font-weight: 650;
+            letter-spacing: -0.015em;
+            line-height: 1.18;
+            white-space: normal;
+          }
+          .media-player-card--idle .media-player__control {
+            height: 34px;
+            min-width: 34px;
+            width: 34px;
+          }
+          .media-player-card--idle .media-player__control ha-icon {
+            --mdc-icon-size: 16px;
+            height: 16px;
+            width: 16px;
           }
         }
 

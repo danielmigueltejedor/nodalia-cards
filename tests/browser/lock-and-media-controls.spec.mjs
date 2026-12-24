@@ -107,6 +107,7 @@ test("Lock editor saves layout, entity and visibility settings", async ({ page }
     editor.hass = window.hass; editor.setConfig({ entity: "lock.front" });
     editor.addEventListener("config-changed", event => { window.savedConfig = event.detail.config; });
     document.querySelector("#fixture").append(editor);
+    editor.shadowRoot?.querySelectorAll('[data-editor-section-toggle][aria-expanded="false"]').forEach(b => b.click());
   });
   const editor = page.locator("nodalia-lock-card-editor");
   await editor.locator("select").selectOption("compact");
@@ -574,6 +575,7 @@ test("Lock editor uses the shared switches and style presets, preserving nested 
     editor.setConfig({ entity: "lock.front", styles: { card: { padding: "18px" } } });
     editor.addEventListener("config-changed", event => { window.savedConfig = event.detail.config; window.card.setConfig(event.detail.config); });
     document.querySelector("#fixture").append(editor);
+    editor.shadowRoot?.querySelectorAll('[data-editor-section-toggle][aria-expanded="false"]').forEach(b => b.click());
   });
   const editor = page.locator("nodalia-lock-card-editor");
   const stateSwitch = editor.locator('[data-field="show_state"]');

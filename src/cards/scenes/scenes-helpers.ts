@@ -213,9 +213,10 @@ export function scheduleDashboardScrollRestore(snapshot: DashboardScrollSnapshot
   };
 
   restore();
-  window.requestAnimationFrame(() => {
+  let rafB = 0;
+  const rafA = window.requestAnimationFrame(() => {
     restore();
-    window.requestAnimationFrame(restore);
+    rafB = window.requestAnimationFrame(restore);
   });
   const timeoutA = window.setTimeout(restore, 0);
   const timeoutB = window.setTimeout(restore, 48);
@@ -224,6 +225,8 @@ export function scheduleDashboardScrollRestore(snapshot: DashboardScrollSnapshot
     if (generation === dashboardScrollRestoreGeneration) {
       dashboardScrollRestoreGeneration += 1;
     }
+    window.cancelAnimationFrame(rafA);
+    if (rafB) window.cancelAnimationFrame(rafB);
     window.clearTimeout(timeoutA);
     window.clearTimeout(timeoutB);
   };

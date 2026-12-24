@@ -341,7 +341,22 @@
     "noCameraEntity": "Δεν υπάρχει οντότητα κάμερας",
     "openCamera": "Ανοίξτε την κάμερα",
     "close": "Κοντά",
-    "expand": "Διαστέλλω"
+    "expand": "Διαστέλλω",
+    "eventType_motion": "Κίνηση",
+    "eventType_person": "Άτομο",
+    "eventType_vehicle": "Όχημα",
+    "eventType_animal": "Ζώο",
+    "eventType_package": "Δέμα",
+    "eventType_doorbell": "Κουδούνι",
+    "eventType_custom": "Συμβάν",
+    "clipsTimeline": "Χρονολόγιο",
+    "clipsAll": "Όλα",
+    "clipsCount": "{count} κλιπ",
+    "clipsWaiting": "Αναμονή για ανιχνεύσεις",
+    "clipPrev": "Προηγούμενο κλιπ",
+    "clipNext": "Επόμενο κλιπ",
+    "clipLoading": "Φόρτωση κλιπ...",
+    "clipSnapshotReady": "Στιγμιότυπο συμβάντος · {time}"
   },
   "roomSummaryCard": {
     "cardDescription": "Επισκόπηση δωματίου με κλίμα, παρουσία, φώτα, ρολά, ασφάλεια και γρήγορες ενέργειες.",
