@@ -8,6 +8,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.1.0-alpha.6] - 2026-12-24
+
+### Fixed
+
+- **Weather Card Forecast Popup Stacking Order:** isolate `.weather-card__hero` (`z-index: 1`) and elevate `.weather-card__forecast` (`z-index: 10`) and `.weather-card__forecast-chart` (`z-index: 20`) so forecast detail popups and hover previews always render cleanly above the animated hero weather icon instead of letting the icon bleed through.
+- **Synced Slider Thumb Fill & Empty Animations:** animate circular slider thumbs alongside their colored fill bars during power-on fill and power-off collapse across Light (`light-card-brightness-thumb-fill` / `empty`), Fan (`fan-card-percentage-thumb-fill` / `empty`), and Humidifier (`humidifier-card-humidity-thumb-fill` / `empty`) with matching spring curves, durations, and delays so the thumb travels locked to the bar cap instead of sitting frozen at its end position.
+- **Instant Zero-Lag Linear Slider Dragging:** toggle `.is-dragging` on linear slider shells in Fan, Humidifier, and Cover (and suppress active transitions on Compact Climate sliders) so pointer drags track the finger at 0ms latency while programmatic and preset updates retain smooth spring gliding.
+- **Scenes Scroll Restore Cleanup:** store and cancel pending `requestAnimationFrame` handles in `scenes-helpers.ts` cleanup to avoid dangling frame callbacks on rapid dashboard navigation.
+
 ## [3.1.0-alpha.5] - 2026-12-23
 
 ### Changed
