@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   // src/version.ts
-  var CARD_VERSION = "3.1.0-alpha.6";
+  var CARD_VERSION = "3.1.0";
 
   // src/shared/date-time-format.ts
   var CACHE_LIMIT = 48;

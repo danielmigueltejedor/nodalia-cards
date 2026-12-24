@@ -8,6 +8,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [3.1.0] - 2026-12-24
+
+Feature and design release **3.1.0** elevates the entire Nodalia Cards suite with a unified borderless bubble & planar crystal-lens visual system, Apple Home–style camera clip timelines, compact collapsible visual editors with per-card typography control, fluid critically-damped spring animations, and deep runtime performance optimizations (validated across `3.1.0-alpha.1` through `3.1.0-alpha.6`). Existing YAML, resource paths, and controls remain fully compatible.
+
+### Added
+
+- **Camera Card Apple Home–Style Clip Timeline & Motion/Event Recording:** configure binary sensors (motion, person, vehicle, pet, doorbell, etc.) directly from the visual editor to trigger automatic clip recording and browse captured events in a clean timeline inside the expanded Camera viewer, with one-tap switching between live view and recorded clips.
+- **Per-Card Typography Selector & Global Theme Inheritance:** choose between distinct built-in font styles (*Rounded cozy*, *System / Home Assistant*, *Geometric*, *Humanist*, *Editorial Serif*, *Monospace*) or a custom font family directly from every card's visual editor, while respecting global `--nodalia-font-family` theme overrides across all 25 cards, embedded child cards, buttons, and body-portaled popups.
+
+### Changed
+
+- **Borderless Bubble Identity & Planar Crystal-Lens Finish:** remove outer card frames (`--ha-card-border-width: 0px`) and harsh wireframe rings across all 25 cards while preserving rich ambient light/climate glows, refined silk gradients in both Light and Dark Mode, and a crisp flat planar crystal-lens button aesthetic (`linear-gradient(180deg, ...)`) across controls, tinted badges, active presets, navigation dock tabs, and Media Player frosted-artwork buttons (`backdrop-filter: blur(22px) saturate(1.35)`).
+- **Comprehensive Card & Popup Refinements:**
+  - **Room Summary & Advance Vacuum:** cleaner integrated room layouts, refined mobile typography scaling, and redesigned map/control hierarchy without overlapping chips or overflowing titles on phone viewports.
+  - **Sliders, Dials & Graphs:** redesigned tactile pill sliders with circular crystal thumbs across Light, Fan, Humidifier, Cover, and Compact Climate; smoother Graph Card curves and clamped floating tooltips; and cleaner glass modal/sheet presentations for Calendar, Climate Schedule, Camera, Energy, and Weather popups.
+  - **Compact Collapsible Visual Editors:** reorganize all 25 visual editors into tidy collapsible accordion sections so complex configurations stay uncluttered and easy to navigate.
+- **Suite-Wide Spring Motion & Tactile Feedback:** standardize critically-damped Apple spring curves (`cubic-bezier(0.22, 1, 0.36, 1)`), GPU-composited `translate3d` entrances, individual CSS `scale` press feedback (`75ms` press, `240ms` spring settle), global `touch-action: manipulation` (zero 300 ms iOS tap delay), and liquid spring-gliding slider transitions with instant 0 ms finger tracking during `.is-dragging`.
+
+### Performance
+
+- **Lower GPU & Runtime Overhead:** remove 24 permanent idle `will-change` GPU layer promotions, rewrite `src/shared/view-reconcile.ts` for zero-allocation DOM reconciliation on frequent Home Assistant state ticks, avoid redundant `--nodalia-font-family` style invalidations, immediately pause/unload detached `<video>` elements and cancel stale clip requests in Camera Card, and clean up pending `requestAnimationFrame` handles in Scenes scroll restoration.
+
+### Fixed
+
+- **Climate Card Tint & Crystal Dial:** preserve full warm/cool tinted backgrounds in Light and Dark Mode (fixing missing `display: block` on `ha-card`, `--card-background-color` fallbacks, and removing the muddy lower gray wash), and keep crystal dial elevation and specular bevels intact even when animations are disabled or `prefers-reduced-motion` is active.
+- **Mobile Hover Tooltips & Weather Popup Stacking:** animate Graph and Weather hover tooltips using `opacity` and `scale` without overwriting `transform: translate(-50%, ...)` so mobile tooltips always stay clamped within viewport edges, and isolate Weather hero stacking order so forecast popups always render cleanly above the animated weather icon.
+- **Synced Slider Thumbs & Energy Chip Overflow:** lock circular slider thumbs to their colored fill bars during power-on fill and power-off collapse across Light, Fan, and Humidifier, and prevent Energy / Power Flow metric chips from overlapping with dense datasets.
+- **Calendar & Typography Consistency:** harden Calendar dark-mode background fallbacks, fix Camera expanded live-view switching and lock dock alignment, ensure `<button>`/`<input>`/`<select>` elements inherit `font-family` across all cards, and propagate `--nodalia-font-family` to News Card and Camera's expanded portal.
+
 ## [3.0.8] - 2026-12-15
 
 Maintenance and security release **3.0.8** consolidates a two-pass security, reliability, and performance audit across all cards and shared helpers (previously tested in `3.0.8-alpha.1` and `3.0.8-alpha.2`). Existing YAML, resource paths, and controls stay the same.
